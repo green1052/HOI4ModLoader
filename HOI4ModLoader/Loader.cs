@@ -33,6 +33,7 @@ public static class Loader
     /// <summary>Every plugin found in the plugins folder at the last load, loaded or not, by id.</summary>
     internal static IReadOnlyList<PluginAttribute> Known { get; private set; } = [];
     private static long _reloadAt = long.MaxValue; // a requested reload runs once nothing new was requested for a moment
+    private static bool _reloadWaiting; // ...which waits for the game to end: said so in the log
     private static string _loadedFiles = "", _changedFiles = "";
     private static FileSystemWatcher? _pluginWatcher;
     private static volatile bool _pluginsTouched = true; // a DLL in plugins\ was written: check (on the main thread) until it settles
@@ -115,6 +116,7 @@ public static class Loader
 
             Patches.Owner = "HOI4ModLoader";
             if (followMultiplayer) MainThread.Every(TimeSpan.FromMilliseconds(250), FollowMultiplayer);
+            MainThread.Every(TimeSpan.FromMinutes(1), Logger.ReportRepeats); // what failed again since it was last logged
             if (hotReload)
             {
                 // Listing the plugin files each second cost the main thread a few ms; the watcher only flags a change.
@@ -130,7 +132,14 @@ public static class Loader
             MainThread.Every(TimeSpan.FromMilliseconds(100), () =>
             {
                 if (Environment.TickCount64 < _reloadAt) return;
-                if (Multiplayer) return; // FollowMultiplayer reloads on return to single player
+                if (Multiplayer) { _reloadAt = long.MaxValue; return; } // FollowMultiplayer reloads on return to single player
+                if (Game.HasStarted) // in play: a reload rewrites hooks that game threads run (see ReloadIfChanged)
+                {
+                    if (!_reloadWaiting) Log.Info("plugins reload once this game is left");
+                    _reloadWaiting = true;
+                    _reloadAt = Environment.TickCount64 + 1000;
+                    return;
+                }
                 _reloadAt = long.MaxValue;
                 Reload();
             });
@@ -164,7 +173,8 @@ public static class Loader
 
     // Reloads once the plugin DLLs changed and then stayed the same for a tick (a build may still be copying them).
     // Never in multiplayer. ponytail: hooks are rewritten while game threads run, which can crash a thread inside a hooked
-    // prologue; suspend the other threads if that bites.
+    // prologue; suspend the other threads if that bites. The Mods tab's reloads wait for the game to end; this is the
+    // developer's own rebuild.
     private static void ReloadIfChanged()
     {
         if (Multiplayer || !_pluginsTouched) return;
@@ -201,7 +211,14 @@ public static class Loader
     /// <summary>
     /// Reloads every plugin once no further request came for half a second, so a burst of clicks costs one reload.
     /// </summary>
-    internal static void RequestReload() => _reloadAt = Environment.TickCount64 + 500;
+    internal static void RequestReload()
+    {
+        _reloadAt = Environment.TickCount64 + 500;
+        _reloadWaiting = false;
+    }
+
+    /// <summary>A requested reload waits for the game to end: enabled plugins load then, not now.</summary>
+    internal static bool ReloadWaiting => _reloadAt != long.MaxValue && Game.HasStarted;
 
     /// <summary>A plugin's config file.</summary>
     internal static ConfigFile Config(string id) => new(Path.Combine(ModsDir, "config", id + ".cfg"));
@@ -218,13 +235,20 @@ public static class Loader
     /// <summary>Whether the plugins were last loaded for multiplayer.</summary>
     internal static bool Multiplayer { get; private set; }
 
+    // [General] Enabled of each plugin as last loaded: the Mods tab asks per frame while the mouse is over a plugin's name.
+    private static Dictionary<string, bool> _enabled = [];
+
     /// <summary>Whether the plugin's config lets it load ([General] Enabled).</summary>
-    internal static bool IsEnabled(string id) => IsEnabled(Config(id));
+    internal static bool IsEnabled(string id) => _enabled.TryGetValue(id, out var on) && on;
 
     private static bool IsEnabled(ConfigFile config) => config.Bind("General", "Enabled", true, EnabledDescription);
 
     /// <summary>Switches the plugin on or off in its config, from the next reload.</summary>
-    internal static void SetEnabled(string id, bool on) => Config(id).Set("General", "Enabled", on, EnabledDescription);
+    internal static void SetEnabled(string id, bool on)
+    {
+        Config(id).Set("General", "Enabled", on, EnabledDescription);
+        _enabled[id] = on;
+    }
 
     private const string EnabledDescription = "Load this plugin.";
 
@@ -238,7 +262,7 @@ public static class Loader
     }
 
     private static string PluginFiles() => !Directory.Exists(PluginsDir) ? "" :
-        string.Join("|", Directory.EnumerateFiles(PluginsDir, "*.dll").Order().Select(f => $"{f}@{File.GetLastWriteTimeUtc(f).Ticks}"));
+        string.Join("|", Directory.EnumerateFiles(PluginsDir, "*.dll").Order(StringComparer.Ordinal).Select(f => $"{f}@{File.GetLastWriteTimeUtc(f).Ticks}"));
 
     private static void LoadPlugins()
     {
@@ -281,6 +305,7 @@ public static class Loader
             }
         }
 
+        _enabled = found.Keys.ToDictionary(id => id, id => IsEnabled(Config(id)));
         Known = [.. found.Values.Select(f => f.Info).OrderBy(i => i.Id, StringComparer.Ordinal)];
         Loc.Load([typeof(Loader).Assembly, .. found.Values.Select(f => f.Type.Assembly)]); // disabled plugins too, for their names
         if (AtStartup) // the game reads its interface files once, after this
@@ -290,7 +315,7 @@ public static class Loader
             if (allRead && !Directory.Exists(Updater.Staged)) RemoveOrphanConfigs(found.Keys);
         }
         var state = new Dictionary<string, bool?>(); // null while loading, so a dependency cycle fails
-        foreach (var id in found.Keys.Order()) Load(id);
+        foreach (var id in found.Keys.Order(StringComparer.Ordinal)) Load(id);
 
         bool Load(string id)
         {
@@ -345,7 +370,7 @@ public static class Loader
             catch (Exception e)
             {
                 Patches.Revert(info.Id);
-                log.Error($"FAILED, all its patches reverted: {(e as TargetInvocationException)?.InnerException?.Message ?? e.Message}");
+                log.Error($"FAILED, all its patches reverted: {e}"); // with its stack: where it threw
                 return false;
             }
             finally

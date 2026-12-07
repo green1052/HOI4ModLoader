@@ -1,6 +1,6 @@
 namespace HOI4ModLoader;
 
-/// <summary>Strategic (air) regions and a country's air war in them. Offsets for HOI4 1.19.3.</summary>
+/// <summary>Strategic (air) regions and a country's air war in them. Offsets for HOI4 1.20.1.0.</summary>
 public static unsafe class AirRegions
 {
     /// <summary>CStrategicAir::GetRegionAirData: superiority records at sa+0xE0, 0xA0 each, by region+0x60 (pins those offsets).</summary>
@@ -82,7 +82,7 @@ public static unsafe class AirRegions
 /// <summary>
 /// More Ground Crews: NAir.AIR_MORE_GROUND_CREWS_COST command power buys AIR_MORE_GROUND_CREWS_BOOST air efficiency in one
 /// strategic region. While on, the cost is spent and the command power cap is lower by as much; turning it off refunds it.
-/// Offsets for HOI4 1.19.3.
+/// Offsets for HOI4 1.20.1.0.
 /// </summary>
 public static unsafe class GroundCrews
 {

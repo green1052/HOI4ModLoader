@@ -1,7 +1,7 @@
 namespace HOI4ModLoader;
 
 /// <summary>
-/// CProvince: fields, terrain, buildings, and its relation to a country (enemy, friendly, supply). Offsets for HOI4 1.19.3.
+/// CProvince: fields, terrain, buildings, and its relation to a country (enemy, friendly, supply). Offsets for HOI4 1.20.1.0.
 /// Read only, so safe on AI threads.
 /// </summary>
 public static unsafe class Province
@@ -284,7 +284,7 @@ public static unsafe class Province
     }
 }
 
-/// <summary>CState. Offsets for HOI4 1.19.3.</summary>
+/// <summary>CState. Offsets for HOI4 1.20.1.0.</summary>
 public static unsafe class State
 {
     public const int ProvincesOffset = 0x18, IdOffset = 0x58, BuildingsOffset = 0x120;
@@ -306,7 +306,7 @@ public static unsafe class State
     }
 }
 
-/// <summary>Building types (CBuildingDatabase) and buildings in a container. Offsets for HOI4 1.19.3.</summary>
+/// <summary>Building types (CBuildingDatabase) and buildings in a container. Offsets for HOI4 1.20.1.0.</summary>
 public static unsafe class Buildings
 {
     /// <summary>BuildingContainer::Find(container, CBuildingType*) -> CBuilding* or null (+0x40 level, +0x42 working level).</summary>
@@ -363,7 +363,7 @@ public static unsafe class Buildings
     }
 }
 
-/// <summary>CArmy: a unit; a land division when <see cref="IsLand"/>. Offsets for HOI4 1.19.3.</summary>
+/// <summary>CArmy: a unit; a land division when <see cref="IsLand"/>. Offsets for HOI4 1.20.1.0.</summary>
 public static unsafe class Division
 {
     public const int KindOffset = 0x08, RefOffset = 0x18, GroupOffset = 0xC0, StatsOffset = 0x138, CombatsOffset = 0x1A8;
@@ -462,7 +462,7 @@ public static unsafe class Division
     }
 }
 
-/// <summary>COrder: a front, an offensive line, an invasion, a paradrop... of an orders group. Offsets for HOI4 1.19.3.</summary>
+/// <summary>COrder: a front, an offensive line, an invasion, a paradrop... of an orders group. Offsets for HOI4 1.20.1.0.</summary>
 public static unsafe class Order
 {
     public const int TypeOffset = 0x30, MembersOffset = 0x210, IdOffset = 0x244, ExecutingOffset = 0x248;
@@ -507,7 +507,7 @@ public static unsafe class ProductionLine
     public static int ArchetypeIndex(nint archetype) => *(int*)(archetype + IndexOfArchetype);
 }
 
-/// <summary>CLandCombat: a land battle, its defending side and the attacker's share. Offsets for HOI4 1.19.3.</summary>
+/// <summary>CLandCombat: a land battle, its defending side and the attacker's share. Offsets for HOI4 1.20.1.0.</summary>
 public static unsafe class LandCombat
 {
     [VTable] public const string Class = "CLandCombat";

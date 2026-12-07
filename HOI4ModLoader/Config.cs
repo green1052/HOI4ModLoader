@@ -60,7 +60,7 @@ public sealed class ConfigFile
             _lines.InsertRange(end, entry);
         }
         Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-        File.WriteAllLines(_path, _lines);
+        Save();
         return defaultValue;
     }
 
@@ -91,7 +91,7 @@ public sealed class ConfigFile
         Bind(section, key, value, description);
         Reload();
         _lines[Find(section, key).Key] = $"{key} = {Convert.ToString(value, CultureInfo.InvariantCulture)}";
-        File.WriteAllLines(_path, _lines);
+        Save();
     }
 
     /// <summary>
@@ -139,8 +139,15 @@ public sealed class ConfigFile
         }
         _lines.Clear();
         _lines.AddRange(kept);
-        File.WriteAllLines(_path, _lines);
+        Save();
         return removed;
+    }
+
+    // Through a .tmp moved into place, so a crash mid-write leaves the old file, not half of the new one.
+    private void Save()
+    {
+        File.WriteAllLines(_path + ".tmp", _lines);
+        File.Move(_path + ".tmp", _path, true);
     }
 
     // A trimmed line is a [section] header, a # comment or a `key = value` entry; anything else is ignored.

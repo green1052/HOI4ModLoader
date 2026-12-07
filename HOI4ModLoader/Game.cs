@@ -436,7 +436,7 @@ public static unsafe partial class Native
     }
 }
 
-/// <summary>COrdersGroup (hoi4/source/ordersgroup.cpp): an army or an army group. Offsets for HOI4 1.19.3.</summary>
+/// <summary>COrdersGroup (hoi4/source/ordersgroup.cpp): an army or an army group. Offsets for HOI4 1.20.1.0.</summary>
 public readonly unsafe struct OrdersGroup(nint ptr)
 {
     public const int RefOffset = 0x08;             // CRef {id, index}: what commands name it by
@@ -502,7 +502,7 @@ public sealed class PerGame(Action reset)
     }
 }
 
-/// <summary>An army card: the leader cards in the army list, one per army or army group. Offsets for HOI4 1.19.3.</summary>
+/// <summary>An army card: the leader cards in the army list, one per army or army group. Offsets for HOI4 1.20.1.0.</summary>
 public static unsafe class ArmyCard
 {
     /// <summary>Right-click on a card (card): attaches selected air wings or assigns selected railway guns to its group, among others.</summary>

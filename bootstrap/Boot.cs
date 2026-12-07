@@ -28,19 +28,28 @@ internal static unsafe class Boot
         try
         {
             var mods = Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "HOI4ModLoader");
-            Optional(() => Profiler.Start(mods)); // first, to see the whole start-up
+            Optional(() => OpenCrashLog(mods)); // first, so a failure of the other two is noted in it
+            Optional(() => Profiler.Start(mods));
             Optional(() => Prefetch.Start(mods));
-            Optional(() => OpenCrashLog(mods));
             return StartDotnet(Path.Combine(mods, "core"));
         }
         catch (Exception e) { return Fail($"HOI4ModLoader failed to start: {e.Message}"); } // never into native code
     }
 
-    /// <summary>Runs an optional part; its failure doesn't stop the mods.</summary>
+    /// <summary>Runs an optional part; its failure doesn't stop the mods, but is noted in the crash log.</summary>
     private static void Optional(Action start)
     {
         try { start(); }
-        catch (Exception) { }
+        catch (Exception e) { Trace($"HOI4ModLoader: {e}\r\n"); }
+    }
+
+    /// <summary>Appends <paramref name="text"/> to the crash log, if it is open.</summary>
+    private static void Trace(string text)
+    {
+        if (_crashLog == -1) return;
+        var bytes = Encoding.ASCII.GetBytes(text);
+        fixed (byte* b = bytes)
+            WriteFile(_crashLog, b, (uint)bytes.Length, out _, 0);
     }
 
     private static nint StartDotnet(string core)
@@ -96,6 +105,8 @@ internal static unsafe class Boot
     [UnmanagedCallersOnly]
     private static void OnHostError(char* message) => HostError.Append(new string(message)).Append('\n');
 
+    private static nint _crashLog = -1; // crash.log, from OpenCrashLog on
+
     /// <summary>
     /// Opens HOI4ModLoader\crash.log, kept across starts and deleted past 1 MB. native.c's fault handler writes to it, and
     /// it is stderr for .NET's fatal errors.
@@ -108,15 +119,12 @@ internal static unsafe class Boot
             if (new FileInfo(path) is { Exists: true, Length: > 1 << 20 }) File.Delete(path);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        nint file;
         fixed (char* name = path)
-            file = CreateFileW(name, FileAppendData, 7 /* share read, write, delete */, 0, 4 /* OPEN_ALWAYS */, 0x80 /* normal */, 0);
-        if (file == -1) return;
-        SetStdHandle(-12 /* STD_ERROR_HANDLE */, file); // before .NET starts (Console.Error caches it)
-        var header = Encoding.ASCII.GetBytes($"---- {DateTime.Now:HH:mm:ss.fff} hoi4.exe started, pid {Environment.ProcessId}\r\n");
-        fixed (byte* bytes = header)
-            WriteFile(file, bytes, (uint)header.Length, out _, 0);
-        hm_crash_log(file);
+            _crashLog = CreateFileW(name, FileAppendData, 7 /* share read, write, delete */, 0, 4 /* OPEN_ALWAYS */, 0x80 /* normal */, 0);
+        if (_crashLog == -1) return;
+        SetStdHandle(-12 /* STD_ERROR_HANDLE */, _crashLog); // before .NET starts (Console.Error caches it)
+        Trace($"---- {DateTime.Now:HH:mm:ss.fff} hoi4.exe started, pid {Environment.ProcessId}\r\n");
+        hm_crash_log(_crashLog);
     }
 
     private static nint Fail(string message)

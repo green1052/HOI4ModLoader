@@ -16,10 +16,8 @@ public sealed class Logger(string source)
     private static readonly Lock Gate = new();
     private static StreamWriter? _writer; // kept open: AI plugins log many lines
 
-    private readonly HashSet<string> _failed = [];
-
     /// <summary>Writes an INFO line: what a plugin did.</summary>
-    public void Info(string message) => Write("INFO ", message);
+    public void Info(string message) => Write(source, "INFO ", message);
 
     /// <summary>
     /// Writes a DEBUG line, only with [Debug] VerboseLog on: frequent detail (each division moved, each front's numbers)
@@ -27,15 +25,16 @@ public sealed class Logger(string source)
     /// </summary>
     public void Debug(string message)
     {
-        if (Verbose) Write("DEBUG", message);
+        if (Verbose) Write(source, "DEBUG", message);
     }
 
     /// <summary>Writes an ERROR line: something failed or is missing (a signature, a file, a setting).</summary>
-    public void Error(string message) => Write("ERROR", message);
+    public void Error(string message) => Write(source, "ERROR", message);
 
     /// <summary>
-    /// Runs <paramref name="action"/>, logging its first exception per <paramref name="what"/> instead of throwing. For code
-    /// after a hook's original (the hook guard would run the original again), timers and UI callbacks.
+    /// Runs <paramref name="action"/>, logging its first exception per <paramref name="what"/> (then, once a minute, how
+    /// often it repeated) instead of throwing. For code after a hook's original (the hook guard would run the original
+    /// again), timers and UI callbacks.
     /// </summary>
     public void Guard(string what, Action action)
     {
@@ -53,14 +52,25 @@ public sealed class Logger(string source)
         catch (Exception e) { Failed(what, e); }
     }
 
+    // Guard failures per source and what, counted since each was last logged. Static: AI threads guard too.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Source, string What), int> Failures = new();
+
     private void Failed(string what, Exception e)
     {
-        bool first;
-        lock (_failed) first = _failed.Add(what); // AI threads guard too
-        if (first) Error($"{what}: {e}");
+        if (Failures.AddOrUpdate((source, what), 1, (_, count) => count + 1) == 1) Error($"{what}: {e}");
     }
 
-    private void Write(string level, string message)
+    /// <summary>
+    /// Logs how often each guarded action failed again since it was last logged, so a repeat is not silent. Once a minute,
+    /// on the main thread.
+    /// </summary>
+    internal static void ReportRepeats()
+    {
+        foreach (var ((source, what), count) in Failures)
+            if (count > 1 && Failures.TryUpdate((source, what), 1, count)) Write(source, "ERROR", $"{what}: failed {count - 1} more times since it was last logged");
+    }
+
+    private static void Write(string source, string level, string message)
     {
         try
         {
@@ -106,9 +116,11 @@ public static unsafe class Breadcrumb
     private static readonly delegate* unmanaged[SuppressGCTransition]<nint, void> LeaveFn = (delegate* unmanaged[SuppressGCTransition]<nint, void>)Export("hm_leave");
     private static readonly nint Exe = NativeLibrary.GetMainProgramHandle();
     private static readonly int ExeSize = *(int*)(Exe + *(int*)(Exe + 0x3C) + 0x50); // IMAGE_NT_HEADERS64.OptionalHeader.SizeOfImage
+    // One copy per text: every reload labels the same hooks and timers again.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, nint> Labels = new();
 
-    /// <summary>A label for <see cref="Enter"/>: a native copy, never freed.</summary>
-    public static nint Label(string text) => Marshal.StringToHGlobalAnsi(text);
+    /// <summary>A label for <see cref="Enter"/>: a native copy, never freed (the crash handler reads it on any thread).</summary>
+    public static nint Label(string text) => Labels.GetOrAdd(text, static t => Marshal.StringToHGlobalAnsi(t));
 
     /// <summary>"hoi4.exe+0x1A2B3C" for an address in the exe, else the absolute address.</summary>
     public static string Where(nint at) => at >= Exe && at - Exe < ExeSize ? $"hoi4.exe+0x{at - Exe:X}" : $"0x{at:X}";

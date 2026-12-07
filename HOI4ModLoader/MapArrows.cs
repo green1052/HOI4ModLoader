@@ -6,7 +6,7 @@ namespace HOI4ModLoader;
 
 /// <summary>
 /// Tinted map arrows in the supply map's style, shown in any map mode, made by the game's map arrow manager. The manager
-/// is caught from the game's own CreateArrow calls, once per game. Main thread only. Offsets for HOI4 1.19.3.
+/// is caught from the game's own CreateArrow calls, once per game. Main thread only. Offsets for HOI4 1.20.1.0.
 /// </summary>
 public static unsafe class MapArrows
 {

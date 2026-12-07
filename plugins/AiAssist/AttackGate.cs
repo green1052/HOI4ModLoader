@@ -207,8 +207,12 @@ public unsafe partial class AiAssist
         var country = tag <= 0 || tag == Game.ControlledTag ? 0 : Game.Country(tag);
         var location = Division.Location(unit);
         if (country == 0 || location == 0) return false;
-        var onLine = Province.NextToEnemy(country, tag, location)
-                     || Game.Neighbours(location).Any(id => Game.Province(id) is var p && p != 0 && Province.Controller(p) == tag && Province.NextToEnemy(country, tag, p));
+        var onLine = Province.NextToEnemy(country, tag, location); // a loop, not Any: AI threads, no closure per redeployment
+        foreach (var id in Game.Neighbours(location))
+        {
+            var p = Game.Province(id);
+            if (p != 0 && Province.Controller(p) == tag && Province.NextToEnemy(country, tag, p)) { onLine = true; break; }
+        }
         if (!onLine || !EnemyDivisionsNear(country, tag, location, RedeployEnemyRadius)) return false;
         _log?.Debug($"#{tag}: kept a division in province {Game.Id(location)} on a live line from a strategic redeployment");
         return true;

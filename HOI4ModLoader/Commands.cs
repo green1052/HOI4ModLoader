@@ -117,6 +117,11 @@ public static unsafe class Commands
 
     private const int MaxWaySearch = 4000; // provinces looked at before giving up (and moving anyway)
 
+    // Kept per thread: AI threads call this for every move, and a Gen0 collection stops the game's main thread. Nothing
+    // below calls ClearWay again, so one pair per thread is enough.
+    [ThreadStatic] private static HashSet<int>? _seen;
+    [ThreadStatic] private static Queue<nint>? _queue;
+
     /// <summary>
     /// Whether a land path reaches <paramref name="target"/> without passing enemy divisions (the target itself may hold
     /// them). Also true when the search gives up, leaving long walks to the game.
@@ -127,8 +132,11 @@ public static unsafe class Commands
         var tag = Division.Commander(unit);
         var country = Game.Country(tag);
         if (from == 0 || country == 0 || Game.Id(from) == target) return true;
-        var seen = new HashSet<int> { Game.Id(from) };
-        var queue = new Queue<nint>();
+        var seen = _seen ??= [];
+        var queue = _queue ??= new();
+        seen.Clear();
+        queue.Clear();
+        seen.Add(Game.Id(from));
         queue.Enqueue(from);
         while (queue.Count > 0 && seen.Count < MaxWaySearch)
             foreach (var id in Game.Neighbours(queue.Dequeue()))

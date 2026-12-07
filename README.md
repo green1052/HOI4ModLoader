@@ -26,7 +26,7 @@ There is no mod to enable in the launcher. The few interface files the plugins c
 Delete `version.dll` and the `HOI4ModLoader` folder from the game folder.
 
 ## Usage
-- **Settings → Mods tab:** turn plugins on or off and change their settings. Hover a plugin for its description.
+- **Settings → Mods tab:** turn plugins on or off and change their settings. Hover a plugin for its description. In a game, a change loads once the game is left.
 - **Main menu version label:** hover it for the list of loaded plugins.
 - Each plugin's settings file is created in `HOI4ModLoader\config\` on first start.
 

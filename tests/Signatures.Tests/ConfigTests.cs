@@ -19,6 +19,7 @@ public class ConfigTests
             Assert.Equal(["A.First", "A.Second", "A.Third", "B.Other"],
                 new ConfigFile(path).Entries().Select(e => $"{e.Section}.{e.Key}"));
             Assert.Equal(2, new ConfigFile(path).Bind("A", "Second", 0, "3"));
+            Assert.False(File.Exists(path + ".tmp")); // saved through a .tmp, moved into place
         }
         finally { File.Delete(path); }
     }
@@ -40,6 +41,7 @@ public class ConfigTests
             Assert.Equal(["A.Gone", "B.AlsoGone"], now.RemoveUnbound("General").Order());
             Assert.Equal(["General.Enabled", "A.Kept"], new ConfigFile(path).Entries().Select(e => $"{e.Section}.{e.Key}"));
             Assert.DoesNotContain("gone", File.ReadAllText(path));
+            Assert.False(File.Exists(path + ".tmp"));
             Assert.Empty(now.RemoveUnbound("General"));
         }
         finally { File.Delete(path); }
