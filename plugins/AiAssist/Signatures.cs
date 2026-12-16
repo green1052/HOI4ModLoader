@@ -44,10 +44,10 @@ public static class Signatures
     [Signature] public const string RiverPenalty = "4C 8B 81 38 01 00 00 48 8B 15 ? ? ? ? 48 0F 45 15 ? ? ? ?";
 
     /// <summary>
-    /// AIAir: scores every strategic region for the country's air force (aiObj, CCountry*, scratch, buffer, CPdxArray&lt;entry 0x4E8&gt;*
+    /// AIAir: scores every strategic region for the country's air force (aiObj, CCountry*, scratch, buffer, CPdxArray&lt;entry 0x4F8&gt;*
     /// entries, bases, long totals[18], buffer). entry+0x10 is the score: its share of planes (&lt;= 0: none).
     /// </summary>
-    [Signature] public const string UpdateRegionPriorities = "48 89 5C 24 ? 4C 89 4C 24 ? 4C 89 44 24 ? 48 89 54 24 ? 55 56 57 41 54 41 55 41 56 41 57 48 8B EC 48 83 EC 70 80 3D ? ? ? ? 00 0F 84";
+    [Signature] public const string UpdateRegionPriorities = "48 89 5C 24 ? 4C 89 4C 24 ? 4C 89 44 24 ? 48 89 54 24 ? 55 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 ? 48 81 EC ? ? 00 00 C7 45 ? 00 00 00 00";
 
     /// <summary>
     /// CAIGeneral::UpdateFrontUnitRequests(general): every front of the theatre sets its Min/Desired/Max divisions
@@ -82,19 +82,19 @@ public static class Signatures
     [Signature] public const string IsNaval = "40 53 48 83 EC 20 48 8B D9 48 8B 89 ? ? ? ? 48 3B CB 74 ? E8 ? ? ? ? 84 C0 74 ? B0 01 48 83 C4 20 5B C3 48 8B 83 ? ? ? ? 48 8B 8B ? ? ? ? 48 85 C0 75 ? 48 8B 83 ? ? ? ? 48 8B 80 ? ? ? ? 48 0B C8 E8 ? ? ? ? 48 B9 C1 03 40 00 80 00 00 00";
 
     /// <summary>
-    /// NAIAirEvaluation, sea neighbours of land regions: `mov rax,[gs+2E0h]` regions, `cmp [region+0A0h],50000` water share,
-    /// `movsxd r14,[region+0BCh]; mov rax,[region+0B0h]` neighbour regions, `movsxd r8,[neighbour+60h]` region id. Pins those offsets.
+    /// NAIAirEvaluation, sea neighbours of land regions: `mov rax,[gs+2E0h]` regions, `cmp [region+0A8h],50000` water share,
+    /// `movsxd r14,[region+0C4h]; mov rax,[region+0B8h]` neighbour regions, `movsxd r8,[neighbour+60h]` region id. Pins those offsets.
     /// </summary>
-    [Signature] public const string RegionNeighbours = "45 3B A5 EC 02 00 00 7D ? 49 8B 85 E0 02 00 00 48 8B 2C F8 48 8B 44 24 ? EB ? 33 ED 48 81 BD A0 00 00 00 50 C3 00 00 0F 8D ? ? ? ? 4C 63 B5 BC 00 00 00 33 DB 4D 85 F6 0F 8E ? ? ? ? 4C 8B AC 24 ? ? ? ? 4C 8B A4 24 ? ? ? ? 0F 1F 44 00 00 48 8B 85 B0 00 00 00 4C 8B 0C D8 4D 63 41 60";
+    [Signature] public const string RegionNeighbours = "45 3B A5 EC 02 00 00 7D ? 49 8B 85 E0 02 00 00 48 8B 2C F8 48 8B 44 24 ? EB ? 33 ED 48 81 BD A8 00 00 00 50 C3 00 00 0F 8D ? ? ? ? 4C 63 B5 C4 00 00 00 33 DB 4D 85 F6 0F 8E ? ? ? ? 4C 8B AC 24 ? ? ? ? 4C 8B A4 24 ? ? ? ? 0F 1F 44 00 00 48 8B 85 B8 00 00 00 4C 8B 0C D8 4D 63 41 60";
 
-    /// <summary>Strategic bombing region scorer, plane wishes by mission: `add [entry+68h]` escorts, `add [entry+80h]` strategic bombing, `add [entry+0B0h]` logistics strike. Pins those offsets.</summary>
-    [Signature] public const string StrBombWishes = "B9 1A 00 00 00 4C 01 4B 68 4C 01 83 80 00 00 00 48 01 93 B0 00 00 00 E8";
+    /// <summary>Strategic bombing region scorer, plane wishes by mission: `add [entry+78h]` escorts, `add [entry+90h]` strategic bombing, `add [entry+0C0h]` logistics strike. Pins those offsets.</summary>
+    [Signature] public const string StrBombWishes = "B9 1A 00 00 00 4C 01 4B 78 4C 01 83 90 00 00 00 48 01 93 C0 00 00 00 E8";
 
     /// <summary>
     /// CAirMission::CollectTacticalTargets(mission, CPdxArray&lt;STacticalTarget&gt;* targets, ...): the battles a close air
     /// support mission sees, in region province-list order (the order its planes are spent in). Main thread.
     /// </summary>
-    [Signature] public const string CollectTacticalTargets = "4C 8B DC 49 89 4B 08 56 57 41 55 48 81 EC C0 00 00 00 83 79 44 00 41 8B F9 49 63 F0 4C 8B EA 0F 84 ? ? ? ? 48 8B 41 30 48 83 B8 98 00 00 00 00";
+    [Signature] public const string CollectTacticalTargets = "4C 8B DC 49 89 4B 08 56 57 41 55 48 81 EC C0 00 00 00 83 79 44 00 41 8B F9 49 63 F0 4C 8B EA 0F 84 ? ? ? ? 48 8B 41 30 48 83 B8 A0 00 00 00 00";
 
     /// <summary>
     /// Per-candidate body of CAIFront::CalcNavalInvasionTarget's parallel_for (closure, CProvince* candidate): skips excluded ids and
@@ -160,7 +160,7 @@ public static class Signatures
     [Signature] public const string MoveShips = "48 89 5C 24 18 48 89 4C 24 08 55 56 57 41 54 41 55 41 56 41 57 48 83 EC 40 0F 29 74 24 30 41 0F B6 D9 49 8B F8 4C 8B FA 4C 8B F1 C6 41 08 00 C7 41 0C FF FF FF FF 33 F6 48 89 71 10 C7 41 18 FF FF 00 00 48 89 71 1C";
 
     /// <summary>CShip (ship, long* out) -> out: its shore bombardment.</summary>
-    [Signature] public const string ShipShoreBombardment = "48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 41 56 41 57 48 83 EC 30 4C 8B 81 28 07 00 00 48 8D B9 80 00 00 00";
+    [Signature] public const string ShipShoreBombardment = "48 89 5C 24 10 48 89 6C 24 18 48 89 74 24 20 57 41 56 41 57 48 83 EC 30 4C 8B 81 30 07 00 00 48 8D B9 80 00 00 00";
 
     /// <summary>
     /// Naval AI allocator after CollectObjectives (call at +11). The old filter is inlined: its CPdxArray&lt;slot*&gt;

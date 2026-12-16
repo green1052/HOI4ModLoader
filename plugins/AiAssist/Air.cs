@@ -8,7 +8,7 @@ public unsafe partial class AiAssist
 {
     // ---- Air retreat: regions the AI is losing get a lower score, so its allocator moves the planes ----
 
-    private const int RegionEntrySize = 0x4E8, RegionOfEntry = 0x00, KindOfEntry = 0x08, ScoreOfEntry = 0x10, IgnoredRegion = 5;
+    private const int RegionEntrySize = 0x4F8, RegionOfEntry = 0x00, KindOfEntry = 0x08, ScoreOfEntry = 0x10, IgnoredRegion = 5;
     private const int WindowHours = 168, MinLosses = 20;
     private const long MinShare = 35_000, PullOutShare = 15_000; // our share of the region's air superiority
     private const int LossesPerKillPercent = 150;
@@ -64,8 +64,8 @@ public unsafe partial class AiAssist
     // ---- Bombing targets: strategic bombers go for the enemy regions next to the front ----
 
     private const int StrategicBombingRegion = 4;                      // entry kind the STR_BOMB_* rules score: enemy-held region
-    private const int WishesOfEntry = 0x68, StrategicBombing = 3;      // planes wanted per mission (fixed point), by mission bit
-    private const int WaterOfRegion = 0xA0, NeighboursOfRegion = 0xB0; // water share (> 50 %: sea region); CPdxArray<CStrategicRegion*>
+    private const int WishesOfEntry = 0x78, StrategicBombing = 3;      // planes wanted per mission (fixed point), by mission bit
+    private const int WaterOfRegion = 0xA8, NeighboursOfRegion = 0xB8; // water share (> 50 %: sea region); CPdxArray<CStrategicRegion*>
     private const long SeaShare = 50_000, MinScore = 100;              // MinScore: vanilla's floor for a scored region
     private const int NextToFrontWishPercent = 200, FarPercent = 50;
     private static bool _bombingTargets;
@@ -135,8 +135,8 @@ public unsafe partial class AiAssist
 
     // ---- Breakthrough axis, in the air: battles on the axis get close air support first ----
 
-    // The wing's owner as the game reads it (0x140F5AAD0): wing+0x9C4 when set, else *(*(wing+0x38)+0x40)+0x90.
-    private const int MissionBitsOfAirMission = 0x14, WingOfAirMission = 0x28, OwnerOfWing = 0x9C4, EquipmentOfWing = 0x38, OwnerOfEquipment = 0x40, TagOfOwner = 0x90;
+    // The wing's owner as the game reads it (0x140FEB690): wing+0x9CC when set, else *(*(wing+0x38)+0x40)+0x90.
+    private const int MissionBitsOfAirMission = 0x10, WingOfAirMission = 0x28, OwnerOfWing = 0x9CC, EquipmentOfWing = 0x38, OwnerOfEquipment = 0x40, TagOfOwner = 0x90;
     private const int CasMission = 2, TargetSize = 40, ProvinceOfTarget = 0x10; // STacticalTarget: inline, province id within
 
     [Function(CallingConventions.Microsoft)] public delegate nint TacticalFn(nint mission, nint targets, int chanceBase, int seed, byte includeDivisions, byte firstOnly);

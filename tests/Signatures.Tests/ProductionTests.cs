@@ -29,13 +29,13 @@ public unsafe class ProductionTests
             var variant = memory + 0x1000;
             var type = memory + 0x2000;
             var archetype = memory + 0x3000;
-            // Actual 1.19.4.1 layout, including the scalar which produced the logged 0x5AE fault.
+            // The 1.20.2.0 layout, plus the old type+0x4D8 field (a scalar since 1.19.4.1, which produced the logged 0x5AE fault).
             *(nint*)(line + 0x88) = variant;
-            *(nint*)(variant + 0x3F0) = type;
+            *(nint*)(variant + 0x3F8) = type;
             *(nint*)(type + 0x4D8) = 0x16;
-            *(nint*)(type + 0x538) = archetype;
-            *(nint*)(archetype + 0x538) = archetype;
-            *(int*)(archetype + 0x598) = 7;
+            *(nint*)(type + 0x540) = archetype;
+            *(nint*)(archetype + 0x540) = archetype;
+            *(int*)(archetype + 0x5A0) = 7;
 
             Assert.Equal(variant, ProductionLine.Variant(line));
             Assert.Equal(archetype, ProductionLine.Archetype(variant));

@@ -1,7 +1,7 @@
 namespace HOI4ModLoader;
 
 /// <summary>
-/// CProvince: fields, terrain, buildings, and its relation to a country (enemy, friendly, supply). Offsets for HOI4 1.20.1.0.
+/// CProvince: fields, terrain, buildings, and its relation to a country (enemy, friendly, supply). Offsets for HOI4 1.20.2.0.
 /// Read only, so safe on AI threads.
 /// </summary>
 public static unsafe class Province
@@ -284,7 +284,7 @@ public static unsafe class Province
     }
 }
 
-/// <summary>CState. Offsets for HOI4 1.20.1.0.</summary>
+/// <summary>CState. Offsets for HOI4 1.20.2.0.</summary>
 public static unsafe class State
 {
     public const int ProvincesOffset = 0x18, IdOffset = 0x58, BuildingsOffset = 0x120;
@@ -306,7 +306,7 @@ public static unsafe class State
     }
 }
 
-/// <summary>Building types (CBuildingDatabase) and buildings in a container. Offsets for HOI4 1.20.1.0.</summary>
+/// <summary>Building types (CBuildingDatabase) and buildings in a container. Offsets for HOI4 1.20.2.0.</summary>
 public static unsafe class Buildings
 {
     /// <summary>BuildingContainer::Find(container, CBuildingType*) -> CBuilding* or null (+0x40 level, +0x42 working level).</summary>
@@ -363,7 +363,7 @@ public static unsafe class Buildings
     }
 }
 
-/// <summary>CArmy: a unit; a land division when <see cref="IsLand"/>. Offsets for HOI4 1.20.1.0.</summary>
+/// <summary>CArmy: a unit; a land division when <see cref="IsLand"/>. Offsets for HOI4 1.20.2.0.</summary>
 public static unsafe class Division
 {
     public const int KindOffset = 0x08, RefOffset = 0x18, GroupOffset = 0xC0, StatsOffset = 0x138, CombatsOffset = 0x1A8;
@@ -462,7 +462,7 @@ public static unsafe class Division
     }
 }
 
-/// <summary>COrder: a front, an offensive line, an invasion, a paradrop... of an orders group. Offsets for HOI4 1.20.1.0.</summary>
+/// <summary>COrder: a front, an offensive line, an invasion, a paradrop... of an orders group. Offsets for HOI4 1.20.2.0.</summary>
 public static unsafe class Order
 {
     public const int TypeOffset = 0x30, MembersOffset = 0x210, IdOffset = 0x244, ExecutingOffset = 0x248;
@@ -480,15 +480,15 @@ public static unsafe class Order
     public static bool Executing(nint order) => *(byte*)(order + ExecutingOffset) != 0;
 }
 
-/// <summary>CProductionLine (military) and its equipment. Offsets verified against HOI4 1.20.1.0.</summary>
+/// <summary>CProductionLine (military) and its equipment. Offsets verified against HOI4 1.20.2.0.</summary>
 public static unsafe class ProductionLine
 {
     public const int MilitaryLinesOffset = 88; // CCountryProduction: CPdxArray<CProductionLine*>
-    internal const int VariantOfLine = 0x88, TypeOfVariant = 0x3F0, ArchetypeOfType = 0x538, IndexOfArchetype = 0x598;
+    internal const int VariantOfLine = 0x88, TypeOfVariant = 0x3F8, ArchetypeOfType = 0x540, IndexOfArchetype = 0x5A0;
 
     // The AI's production counter reads line -> variant -> type -> archetype -> index, in that order.
     // Pin the operands too: the old 0x4D8 field now contains a number, not an equipment pointer.
-    [Signature] public const string EquipmentLayout = "4D 8B BC 24 88 00 00 00 49 8B BF F0 03 00 00 48 8B 87 38 05 00 00 48 89 44 24 ? 8B 80 98 05 00 00";
+    [Signature] public const string EquipmentLayout = "4D 8B BC 24 88 00 00 00 49 8B BF F8 03 00 00 48 8B 87 40 05 00 00 48 89 44 24 ? 8B 80 A0 05 00 00";
 
     /// <summary>Check the equipment layout before installing production hooks or timers.</summary>
     public static void ResolveLayout() => Sig.Find(EquipmentLayout);
@@ -507,7 +507,7 @@ public static unsafe class ProductionLine
     public static int ArchetypeIndex(nint archetype) => *(int*)(archetype + IndexOfArchetype);
 }
 
-/// <summary>CLandCombat: a land battle, its defending side and the attacker's share. Offsets for HOI4 1.20.1.0.</summary>
+/// <summary>CLandCombat: a land battle, its defending side and the attacker's share. Offsets for HOI4 1.20.2.0.</summary>
 public static unsafe class LandCombat
 {
     [VTable] public const string Class = "CLandCombat";

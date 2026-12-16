@@ -34,7 +34,7 @@ public unsafe partial class ArmySupport
     private const int ModeOfTool = 144, GroupOfTool = 136, ArmyGroupOfTool = 128, OrderOfTool = 560, ProvinceOfTool = 0x268, ParadropMode = 4;
     private const int ParadropOrder = 4, SourceOfOrder = 184, TargetsOfOrder = 112, InvasionOrders = 0xC8, MemberOfUnit = Division.MemberOffset;
     private const int OrderCounterOfCountry = 0x1B0, SourceCommandSize = 0x50;
-    private const int UnitTransport = 0x9E8, UnitTransportCapacity = 0x9DC; // CAirWing: non-zero when it can carry divisions
+    private const int UnitTransport = 0x9F0, UnitTransportCapacity = 0x9E4; // CAirWing: non-zero when it can carry divisions (1.20.2.0: moved +8)
     private const int ParadropMission = 0x40;
 
     [Function(CallingConventions.Microsoft)] public delegate byte PlanToolClickFn(nint tool, nint input, nint hits);

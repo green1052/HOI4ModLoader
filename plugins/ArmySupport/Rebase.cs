@@ -34,9 +34,9 @@ public static partial class Signatures
 /// </summary>
 public unsafe partial class ArmySupport
 {
-    // Layouts for HOI4 1.19.3.
+    // Layouts for HOI4 1.20.2.0 (the wing's fields from 0x9B8 on moved +8).
     private const int BasesOfAir = 0x10, PoolsOfAir = 0x58, WingsOfPool = 0x28;
-    private const int MissionMask = 0xA0, MissionRegion = 0xC0, Coverage = 0xE0, AttachedArmy = 0x9B8;
+    private const int MissionMask = 0xA0, MissionRegion = 0xC0, Coverage = 0xE0, AttachedArmy = 0x9C0;
     private const int StateOfBase = 0x68;
     private const uint Exercise = 0x800;
 

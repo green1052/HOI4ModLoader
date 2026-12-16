@@ -10,11 +10,11 @@ public unsafe partial class AiAssist
     private const int DefenseOfStats = 0xA8, BreakthroughOfStats = 0xB0, HardnessOfStats = 0xB8, SoftAttackOfStats = 0xC0,
                       HardAttackOfStats = 0xC8, MaxOrgOfStats = 0x280, ArmorOfStats = 0x298, PiercingOfStats = 0x2A0;
 
-    // NDefines globals by RVA (hoi4.exe 1.19.4, uniform +0xAFCB8 shift of the 1.19.3 defines block, verified on the ground-crews
-    // cost define) that CCombatLand reads. Read on use: Lua fills them after plugins load.
-    // The 1.19.4.x hotfixes moved only code: the defines block (cost define checked) sits at the same RVAs.
-    // An implausible value falls back to vanilla's.
-    private const int BaseAvoidRva = 0x33EBD08, NoDefAvoidRva = 0x33EBD18, FortPenaltyRva = 0x33EC940, RiverRva = 0x33EC4C0, LargeRiverRva = 0x33EC570;
+    // NDefines.NMilitary globals by RVA (hoi4.exe 1.20.2.0), each located by its define name: BASE_CHANCE_TO_AVOID_HIT,
+    // CHANCE_TO_AVOID_HIT_AT_NO_DEF, BASE_FORT_PENALTY, RIVER_CROSSING_PENALTY, RIVER_CROSSING_PENALTY_LARGE. Read on use:
+    // Lua fills them after plugins load. The defines block doesn't shift uniformly between versions (1.20.2.0 reordered it):
+    // re-locate each by name. An implausible value falls back to vanilla's.
+    private const int BaseAvoidRva = 0x33F18D8, NoDefAvoidRva = 0x33F1960, FortPenaltyRva = 0x33F2410, RiverRva = 0x33F2038, LargeRiverRva = 0x33F20E0;
     private static double BaseAvoid => Define(BaseAvoidRva, 1, 100, 90);
     private static double NoDefAvoid => Define(NoDefAvoidRva, 1, 100, 60);
     private static double FortPenalty => Define(FortPenaltyRva, -1, -0.001, -0.15);

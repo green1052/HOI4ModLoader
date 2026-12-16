@@ -9,7 +9,7 @@ public unsafe partial class AiAssist
 {
     // ---- Air training: green wings the AI would send where nothing happens train instead ----
 
-    private const int MissionsOfWing = 0xA0, DestinationOfWing = 0x48, AttachedArmyOfWing = 0x9B8; // CAirWing: mission bits, transfer target CRef, army
+    private const int MissionsOfWing = 0xA0, DestinationOfWing = 0x48, AttachedArmyOfWing = 0x9C0; // CAirWing: mission bits, transfer target CRef, army
     private const int PoolsOfAir = 0x58, WingsOfPool = 0x28;                                        // CStrategicAir: wing pools; their wings
     private const int DiplomacyOfCountry = 0xF88;
     private const int TrainingMission = 0x800, SetMissionSize = 0x48, StopAtMaxOfSetMission = 0x46;
