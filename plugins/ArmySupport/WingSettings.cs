@@ -19,7 +19,7 @@ public static partial class Signatures
 /// </summary>
 public unsafe partial class ArmySupport
 {
-    // Layouts for HOI4 1.20.2.0. Both commands: the wing's reference, then the value, as the game's constructors set them.
+    // Layouts for HOI4 1.20.2.1. Both commands: the wing's reference, then the value, as the game's constructors set them.
     private const int SettingSize = 0x38, WingOfSetting = 0x28, ValueOfSetting = 0x30;
     private const int DayNightOfWing = 0xA8, AggressivenessOfWing = 0xAC; // CAirWing: a byte, an int
     private const int NoRetreat = 1, Off = 0; // the choices' numbers: off, then the game's values from 0

@@ -6,7 +6,7 @@ namespace ArmySupport;
 /// Army helpers, one file each: field marshal attachments, railway gun placement, airbase capacity, auto rebase, auto
 /// aggressiveness and flying hours, auto ground crews, auto aces, paradrops, invasion support and the Ctrl+Alt+G army organizer.
 /// </summary>
-[Plugin("com.green1052.armysupport", "Army Support", "1.0.0", GameVersion = "1.20.2.0")]
+[Plugin("com.green1052.armysupport", "Army Support", "1.0.0", GameVersion = "1.20.2.1")]
 public partial class ArmySupport : Plugin
 {
     public override void Load()
