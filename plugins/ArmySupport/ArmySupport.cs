@@ -4,7 +4,7 @@ namespace ArmySupport;
 
 /// <summary>
 /// Army helpers, one file each: field marshal attachments, railway gun placement, airbase capacity, auto rebase, auto
-/// ground crews, auto aces, paradrops, invasion support and the Ctrl+Alt+G army organizer.
+/// aggressiveness and flying hours, auto ground crews, auto aces, paradrops, invasion support and the Ctrl+Alt+G army organizer.
 /// </summary>
 [Plugin("com.green1052.armysupport", "Army Support", "1.0.0", GameVersion = "1.20.2.0")]
 public partial class ArmySupport : Plugin
@@ -25,6 +25,10 @@ public partial class ArmySupport : Plugin
             "Auto ground crews never spends command power below this."), 0, 1000);
         var aces = Config.Bind("Air", "AutoAces", true,
             "Puts your idle aces on air wings without a living ace, wings on a mission first. Also takes fallen aces off their wings (every country's in single player).");
+        var aggressiveness = WingSetting("AutoAggressiveness", AggressivenessNames, NoRetreat,
+            "An air wing you put on a mission gets this aggressiveness (No retreat, Normal operations, Low intensity). Off: the game's default. Works in multiplayer.");
+        var dayNight = WingSetting("AutoDayNight", DayNightNames, Off,
+            "An air wing you put on a mission flies at this time (Day, Night, Day and night). Off: the game's default. Works in multiplayer.");
         var splitDrops = Config.Bind("Paradrop", "SplitDrops", true,
             "With several paratrooper divisions on a paradrop, each further destination click takes its share of them.");
         var transports = Config.Bind("Paradrop", "AutoTransports", true,
@@ -42,6 +46,7 @@ public partial class ArmySupport : Plugin
         if (organize) LoadOrganize();
         if (groundCrews) LoadGroundCrews(crewsReserve);
         if (aces) LoadAces();
+        if (aggressiveness >= 0 || dayNight >= 0) LoadWingSettings(aggressiveness, dayNight);
         if (splitDrops || transports) LoadParadrop(splitDrops, transports);
         if (splitInvasions) LoadInvasionSplit();
         if (invasionSupport) LoadInvasionSupport();

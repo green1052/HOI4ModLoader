@@ -36,7 +36,7 @@ Delete `version.dll` and the `HOI4ModLoader` folder from the game folder.
 | Queues | National focus and research queues: Shift+click to reserve, numbers show the order | ✅ |
 | AutoConstruction | Auto construction targets per building, auto supply, auto production | ✅ |
 | FrontLine | Front line micro (rotation, plugging, cordons, escape, attacks, reserves) plus battle plan and operation (blitz, pincer) hotkeys | ✅ |
-| ArmySupport | Air wings and railway guns for field marshals, railway gun positioning, airbase capacity, auto rebase, auto ground crews and aces, paradrops and invasions to several targets with auto support, battle plan keys for them, army organizer | ✅ (field marshals: spread over armies; railway gun positioning: single player) |
+| ArmySupport | Air wings and railway guns for field marshals, railway gun positioning, airbase capacity, auto rebase, auto aggressiveness and day/night, auto ground crews and aces, paradrops and invasions to several targets with auto support, battle plan keys for them, army organizer | ✅ (field marshals: spread over armies; railway gun positioning: single player) |
 | ChecksumPatcher | Keeps achievements with mods | ✅ |
 | Fonts | The game's text in an installed font or a .ttf/.otf/.ttc file | ✅ |
 | Reroll | A fresh random seed at every load, so reloading doesn't replay the same dice | Single player only |
@@ -155,6 +155,9 @@ Settings: every threshold, each feature on/off.
 - **Auto rebase:** a wing whose airbase covers less than `Coverage` (100 %; 0: off) of its mission region moves to a base with room that covers more.
 - **Auto aces** (`AutoAces`, on): daily, idle aces are put on air wings without an ace, wings on a mission first.
   - Fallen aces are taken off their wings, which vanilla never does (in single player, for every country).
+- **Auto aggressiveness** (`AutoAggressiveness`, No retreat): an air wing you put on a mission gets that level of the wing panel's aggressiveness dropdown (No retreat / Normal operations / Low intensity).
+  - Put on a mission again after training or waiting: applied again. A level you pick while the wing keeps its mission is left alone, as are wings already on a mission when a game loads.
+- **Auto day/night** (`AutoDayNight`, off): an air wing you put on a mission gets that entry of the wing panel's period dropdown (Day / Night / Day and night), the same way as auto aggressiveness.
 - **Auto ground crews** (`AutoGroundCrews`, off): turns More Ground Crews on in the two regions where your wings fight hardest.
   - Only while command power stays above `GroundCrewsReserve` (50).
   - Turned off where the fighting stops for three days. Regions you turn off yourself are left alone.
