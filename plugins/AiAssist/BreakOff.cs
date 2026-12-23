@@ -13,7 +13,7 @@ public unsafe partial class AiAssist
 
     private void LoadBreakOff()
     {
-        var cancel = Sig.Find(Signatures.CancelMovement) + 28;
+        var cancel = Sig.Find(Commands.CancelMovementSig) + 28;
         if (*(byte*)cancel != 0xE8) throw new InvalidOperationException("break off: no call to the cancel movement constructor");
         _cancelMovement = (delegate* unmanaged<nint, nint, byte, nint>)(cancel + 5 + *(int*)(cancel + 1));
         MainThread.Every(TimeSpan.FromSeconds(1), BreakOff);

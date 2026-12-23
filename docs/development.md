@@ -12,7 +12,7 @@
 | `tests/Signatures.Tests/` | Checks every `[Signature]` and `[assembly: GuiPatch]` against the installed game (without running it), the performance engine's struct offsets, and its logic. |
 
 ## Building
-Requirements: .NET 10 SDK, Visual Studio's "Desktop development with C++" (for `bootstrap`) with its "vcpkg package manager" component (it brings in `version.dll`'s third-party libraries; GitHub's Windows runners have it too), and the Steam version of HOI4 to deploy into.
+Requirements: a .NET SDK, version 10 or later (the projects target .NET 10 and no `global.json` pins the SDK; `.github/workflows/release.yml` builds releases with 11.0.101), Visual Studio's "Desktop development with C++" (for `bootstrap`) with its "vcpkg package manager" component (it brings in `version.dll`'s third-party libraries; GitHub's Windows runners have it too), and the Steam version of HOI4 to deploy into.
 
 ```
 dotnet build

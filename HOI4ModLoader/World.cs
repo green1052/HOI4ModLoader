@@ -555,8 +555,8 @@ public static unsafe class LandCombat
 }
 
 /// <summary>
-/// A country's construction: where it may build, its construction lines, and the construction tab's command. Offsets for
-/// HOI4 1.19.3.
+/// A country's construction: where it may build, its construction lines, and the construction tab's command.
+/// Offsets for HOI4 1.20.2.1.
 /// </summary>
 public static unsafe class Construction
 {
@@ -623,6 +623,29 @@ public static unsafe class Construction
         *(byte*)(cmd + InsertionOfCommand) = AtEnd;
         return Commands.TryPost(cmd, force);
     }
+}
+
+/// <summary>
+/// The navy: a country's fleets, their task forces and the task forces' missions. Offsets for HOI4 1.20.2.1, read by
+/// ArmySupport and AiAssist.
+/// </summary>
+public static class Naval
+{
+    /// <summary>CCountry: CPdxArray&lt;CFleet*&gt;. CFleet: CPdxArray&lt;CTaskForce*&gt;, its home base.</summary>
+    public const int FleetsOfCountry = 0x278, TaskForcesOfFleet = 0xB8, HomeOfFleet = 0xD8;
+
+    /// <summary>
+    /// CTaskForce: its CRef (what the naval AI's slots hold), whether it is in combat, where it is, its fleet, its mission,
+    /// its parent (0: not detached), its activity (repairing, refitting).
+    /// </summary>
+    public const int RefOfTaskForce = 0x18, CombatOfTaskForce = 0x1B4, LocationOfTaskForce = 0x1F0;
+    public const int FleetOfTaskForce = 0x340, MissionOfTaskForce = 0x374, ParentOfTaskForce = 0x4B0, ActivityOfTaskForce = 0x4B8;
+
+    /// <summary>NNavalMission::EMissionType values.</summary>
+    public const int HoldMission = 0, NavalTrainingMission = 7, ReserveFleetMission = 8;
+
+    /// <summary>CNavalMissionSetTypeCommand and CNavalMissionMoveCommand; at +0x44: stop training at max XP.</summary>
+    public const int NavalCommandSize = 0x48, StopAtMaxOfNavalCommand = 0x44;
 }
 
 /// <summary>

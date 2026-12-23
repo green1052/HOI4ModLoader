@@ -4,7 +4,7 @@ using Reloaded.Hooks.Definitions.X64;
 
 namespace Reroll;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static class Signatures
 {
     /// <summary>

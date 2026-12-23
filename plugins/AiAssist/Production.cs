@@ -31,7 +31,7 @@ public unsafe partial class AiAssist
         _isNaval = (delegate* unmanaged<nint, byte>)Sig.Find(Signatures.IsNaval);
         _applyTargets = Patches.Hook<ApplyTargetsFn>(Sig.Find(Signatures.ApplyFactoryTargets), (minister, lines, byArchetype, byRole) =>
         {
-            Safely(() => Stick(minister, lines, byArchetype));
+            Safely("production lines", () => Stick(minister, lines, byArchetype));
             _applyTargets!.OriginalFunction(minister, lines, byArchetype, byRole);
         });
     }

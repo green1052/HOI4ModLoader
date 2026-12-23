@@ -2,7 +2,7 @@ using HOI4ModLoader;
 
 namespace AiAssist;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static class Signatures
 {
     /// <summary>PostAICommand(command, int* postingTag) -> bool: every AI command, from every AI path; an invalid one is deleted and 0 returned.</summary>
@@ -141,9 +141,6 @@ public static class Signatures
     /// </summary>
     [Signature] public const string UnassignedTaskForces = "48 89 54 24 ? 48 89 4C 24 ? 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 ? 48 81 EC 48 01 00 00 0F 29 B4 24 ? ? ? ? 4C 8B E9";
 
-    /// <summary>CNavalMissionSetTypeCommand ctor (mem[0x48], CTaskForce*, int mission); the word at +0x44 (+0x45 stop training at max) is hardcoded to 1.</summary>
-    [Signature] public const string SetNavalMission = "48 89 5C 24 20 48 89 4C 24 08 55 56 57 48 83 EC 30 41 8B D8 48 8B F2 48 8B F9 C6 41 08 00 C7 41 0C FF FF FF FF 33 C0 48 89 41 10 33 C9 48 89 4F 10 C7 47 18 FF FF 00 00 48 89 4F 1C 48 8D 05 ? ? ? ? 48 89 07 48 8D 4F 28 E8 ? ? ? ? 90 89 5F 40 66 C7 47 44 00 01";
-
     /// <summary>CNavalMissionMoveCommand ctor (mem[0x48], CTaskForce*, int sea province, bool).</summary>
     [Signature] public const string NavalMove = "48 89 4C 24 ? 53 55 56 57 41 56 48 83 EC 30 41 0F B6 D9 41 8B F8";
 
@@ -168,10 +165,6 @@ public static class Signatures
     /// mov rbx,r12; mov ecx,r12d; mov r9d,[rbp+2FCh]. No live volatile registers at this call boundary.
     /// </summary>
     [Signature] public const string FilterTaskForces = "49 8D 4D 68 48 8D 95 E0 06 00 00 E8 ? ? ? ? 49 8B DC 41 8B CC 44 8B 8D FC 02 00 00 45 85 C9";
-
-    /// <summary>`mov ecx,48h; call alloc; ...; mov r8b,1; mov rdx,rsi; mov rcx,rax; call CCancelMovementCommand ctor (mem[0x48], CArmy*, bool)`
-    /// (+28: the call): stops a division's move or attack, as the UI's stop does.</summary>
-    [Signature] public const string CancelMovement = "B9 48 00 00 00 E8 ? ? ? ? 48 89 45 ? 48 85 C0 74 ? 41 B0 01 48 8B D6 48 8B C8 E8";
 
     /// <summary>
     /// AI leader score (0x14194B960), a candidate who commands another group: `cmp rbp,rax; je; call InCombat(group); test al,al;

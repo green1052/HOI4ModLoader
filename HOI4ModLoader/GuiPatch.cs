@@ -81,9 +81,6 @@ public static class GameFiles
         });
     }
 
-    /// <summary><see cref="Add(string, string)"/> with the file's contents (e.g. a plugin's embedded resource).</summary>
-    public static void Add(string path, byte[] contents) => File.WriteAllBytes(Target(path), contents);
-
     /// <summary>
     /// Serves <paramref name="source"/> as game file <paramref name="path"/> (e.g. "gfx/fonts/korean/hoi_18mbs.dds"), over its
     /// own and mods' copies. Call from Load: the game reads most files once at startup. Hard link if possible, else a copy.

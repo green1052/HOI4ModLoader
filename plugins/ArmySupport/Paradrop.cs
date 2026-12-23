@@ -158,7 +158,7 @@ public unsafe partial class ArmySupport
             var to = targets.Length == 0 ? 0 : Game.Province(targets[0]);
             var airbase = from == 0 ? 0 : BaseOf(bases, Province.State(from));
             var region = to == 0 ? 0 : Province.StrategicRegion(to);
-            if (airbase == 0 || region == 0 || TransportWings(air).Any(w => AirWing.Base(w) == airbase && (*(uint*)(w + MissionMask) & ParadropMission) != 0)) continue;
+            if (airbase == 0 || region == 0 || TransportWings(air).Any(w => AirWing.Base(w) == airbase && (*(uint*)(w + AirWing.Missions) & ParadropMission) != 0)) continue;
             if (SendTransportsTo(air, airbase, region) is var sent and > 0)
                 Log.Info($"paradrop: {sent} transport wing(s) to the airbase in province {source} for the drop on {targets[0]}");
         }
@@ -168,8 +168,8 @@ public unsafe partial class ArmySupport
     private static List<nint> TransportWings(nint air)
     {
         var wings = new List<nint>();
-        foreach (var pool in Native.PdxArray(air + PoolsOfAir))
-        foreach (var wing in pool == 0 ? [] : Native.PdxArray(pool + WingsOfPool))
+        foreach (var pool in Native.PdxArray(air + AirWing.PoolsOfAir))
+        foreach (var wing in pool == 0 ? [] : Native.PdxArray(pool + AirWing.WingsOfPool))
             if (wing != 0 && (*(int*)(wing + UnitTransport) != 0 || *(int*)(wing + UnitTransportCapacity) != 0)) wings.Add(wing);
         return wings;
     }
@@ -182,7 +182,7 @@ public unsafe partial class ArmySupport
         // ponytail: every idle transport that reaches goes; count planes per division if they should be shared out.
         foreach (var wing in TransportWings(air))
         {
-            if (*(uint*)(wing + MissionMask) != 0 || *(long*)(wing + Destination) != 0 || *(nint*)(wing + AttachedArmy) != 0) continue; // busy
+            if (*(uint*)(wing + AirWing.Missions) != 0 || *(long*)(wing + AirWing.Destination) != 0 || *(nint*)(wing + AirWing.AttachedArmy) != 0) continue; // busy
             long rangeOut;
             if (_maxSize(wing) > room || _inRange(0, region, airbase, *_range(wing, &rangeOut), 0) == 0) continue;
             var cmd = Allocator.AllocZeroed(0x48);
@@ -196,7 +196,7 @@ public unsafe partial class ArmySupport
 
     private static nint BaseOf(ReadOnlySpan<nint> bases, nint state)
     {
-        foreach (var b in bases) if (b != 0 && *(nint*)(b + StateOfBase) == state) return b;
+        foreach (var b in bases) if (b != 0 && *(nint*)(b + AirWing.StateOfBase) == state) return b;
         return 0;
     }
 }

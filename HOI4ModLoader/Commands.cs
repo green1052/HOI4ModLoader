@@ -39,12 +39,10 @@ public static unsafe class Commands
     /// </summary>
     public static bool CanExecute(nint cmd) => ((delegate* unmanaged<nint, nint, byte>)(*(nint**)cmd)[CanExecuteSlot])(cmd, 0) != 0;
 
-    /// <summary>Hands the command to the session, which owns and eventually frees it. False (command freed): no session.</summary>
-    public static bool Post(nint cmd) => Post(cmd, false);
-
     /// <summary>
-    /// <see cref="Post(nint)"/>; <paramref name="force"/> posts as the AI does (PostAICommand), so the session takes it even
-    /// where it would drop a player's command. Use it for commands on an AI country's behalf (single player).
+    /// Hands the command to the session, which owns and eventually frees it. False (command freed): no session.
+    /// <paramref name="force"/> posts as the AI does (PostAICommand), so the session takes it even where it would drop a
+    /// player's command. Use it for commands on an AI country's behalf (single player).
     /// </summary>
     public static bool Post(nint cmd, bool force)
     {
@@ -188,6 +186,16 @@ public static unsafe class Commands
         Native.WithPdxArray([unit], units => _assign(cmd, units, group, orderId, 0)); // a refused one is freed whole by its destructor
         return TryPost(cmd, force);
     }
+
+    /// <summary>
+    /// The map's right-click on a division's own province: `mov ecx,48h; call alloc; ...; mov r8b,1; mov rdx,rsi; mov rcx,rax;
+    /// call CCancelMovementCommand ctor (mem[0x48], CArmy*, bool)` (+28: the call). Stops a division's move or attack, as the
+    /// UI's stop does; support attacks too.
+    /// </summary>
+    [Signature] public const string CancelMovementSig = "B9 48 00 00 00 E8 ? ? ? ? 48 89 45 ? 48 85 C0 74 ? 41 B0 01 48 8B D6 48 8B C8 E8";
+
+    /// <summary>CNavalMissionSetTypeCommand ctor (mem[0x48], CTaskForce*, int mission); the word at +0x44 (+0x45 stop training at max) is hardcoded to 1.</summary>
+    [Signature] public const string SetNavalMissionSig = "48 89 5C 24 20 48 89 4C 24 08 55 56 57 48 83 EC 30 41 8B D8 48 8B F2 48 8B F9 C6 41 08 00 C7 41 0C FF FF FF FF 33 C0 48 89 41 10 33 C9 48 89 4F 10 C7 47 18 FF FF 00 00 48 89 4F 1C 48 8D 05 ? ? ? ? 48 89 07 48 8D 4F 28 E8 ? ? ? ? 90 89 5F 40 66 C7 47 44 00 01";
 
     /// <summary>The battle plan's play button: (group CRef, order id 0 = the whole group, execute, also its armies).</summary>
     [VTable] public const string ExecuteOrder = "COrderExecuteCommand";

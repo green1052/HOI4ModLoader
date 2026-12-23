@@ -38,14 +38,14 @@ public unsafe partial class AiAssist
             _candidate!.OriginalFunction(closure, province);
             if (!SheepMod.Active) return;
             try { Rescore(closure, province); } // no closure: once per candidate beach
-            catch (Exception e) { Failed(e); }
+            catch (Exception e) { Failed("invasion beach rescoring", e); }
         });
         _supportValid = Patches.Hook<ObjectiveFn>(Sig.Find(Signatures.InvasionSupportValid), objective =>
         {
             var valid = _supportValid!.OriginalFunction(objective);
             if (valid == 0 || !SheepMod.Active) return valid;
             try { TrackRoute(objective); }
-            catch (Exception e) { Failed(e); }
+            catch (Exception e) { Failed("invasion route tracking", e); }
             return valid;
         });
     }

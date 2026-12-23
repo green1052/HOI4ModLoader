@@ -2,7 +2,7 @@ using HOI4ModLoader;
 
 namespace AiAssist;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3) for railway guns, supply hubs and railways, checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1 (railway guns, supply hubs and railways), checked by tests\Signatures.Tests.</summary>
 public static class AiSignatures2
 {
     /// <summary>

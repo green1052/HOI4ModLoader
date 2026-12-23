@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Runtime.InteropServices;
 using HOI4ModLoader;
 
@@ -9,9 +8,7 @@ public unsafe class ProductionTests
     [Fact]
     public void EquipmentLayoutOperandsMatchInstalledGame()
     {
-        var dir = typeof(ProductionTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-            .Single(a => a.Key == "HOI4Dir").Value!;
-        var image = Image.Load(Path.Combine(dir, "hoi4.exe"));
+        var image = Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe"));
         var at = image.FindAll(ProductionLine.EquipmentLayout)[0];
         Assert.Equal(ProductionLine.VariantOfLine, *(int*)(at + 4));
         Assert.Equal(ProductionLine.TypeOfVariant, *(int*)(at + 11));

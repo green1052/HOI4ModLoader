@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace HOI4ModLoader;
 
-/// <summary>What is running, one bit per feature: the loader's "perf: 0x..." log line shows the mask of the `PerfFeature` bits).</summary>
+/// <summary>What is running, one bit per feature: the loader's "perf: 0x..." log line shows the mask of the `PerfFeature` bits.</summary>
 [Flags]
 internal enum PerfFeature
 {

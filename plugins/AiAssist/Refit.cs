@@ -47,7 +47,7 @@ public unsafe partial class AiAssist
             if (tag <= 0 || tag == Game.ControlledTag || !SheepMod.Active || !FrontLine(army, tag)) return;
             *(long*)score *= FrontFactor; // the (1 - fill) factor stays: a nearly full division still yields to empty ones
         }
-        catch (Exception e) { Failed(e); }
+        catch (Exception e) { Failed("refit priority", e); }
     }
 
     /// <summary>The division is fighting or next to enemy-held ground; cached for the day.</summary>

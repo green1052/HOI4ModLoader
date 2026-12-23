@@ -57,9 +57,9 @@ public unsafe partial class ArmySupport
         var air = tag == 0 ? 0 : Game.StrategicAir(tag);
         if (air == 0) return;
         var wings = new List<nint>();
-        foreach (var pool in Native.PdxArray(air + PoolsOfAir))
-            foreach (var wing in pool == 0 ? [] : Native.PdxArray(pool + WingsOfPool))
-                if (wing != 0 && *(uint*)(wing + MissionMask) is not (0 or Exercise)) wings.Add(wing);
+        foreach (var pool in Native.PdxArray(air + AirWing.PoolsOfAir))
+            foreach (var wing in pool == 0 ? [] : Native.PdxArray(pool + AirWing.WingsOfPool))
+                if (wing != 0 && *(uint*)(wing + AirWing.Missions) is not (0 or AirWing.TrainingMission)) wings.Add(wing);
         if (_deployedWorld != Game.Generation) // another game: its wings on a mission were deployed before we looked
         {
             (_deployedWorld, _deployed) = (Game.Generation, [.. wings]);

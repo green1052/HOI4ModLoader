@@ -2,7 +2,7 @@ using HOI4ModLoader;
 
 namespace ArmySupport;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static partial class Signatures
 {
     /// <summary>
@@ -40,7 +40,7 @@ public unsafe partial class ArmySupport
 {
     private static class Org
     {
-        // Layouts for HOI4 1.19.3: CArmy, COrdersGroup, CCountry, CUnitLeader. The rest are the loader's Division and OrdersGroup.
+        // Layouts for HOI4 1.20.2.1: CArmy, COrdersGroup, CCountry, CUnitLeader. The rest are the loader's Division and OrdersGroup.
         public const int Provider = 0x2A0;                                    // CArmy: its provider (an orders group manager, one per theatre)
         public const int ProviderOfGroup = 0x40, MemberCount = 0x5C, Leader = 0x88;
         public const int LeaderHolder = 0xFF0, Leaders = 0x70;

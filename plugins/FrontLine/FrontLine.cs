@@ -20,7 +20,7 @@ namespace FrontLine;
 [Plugin("com.green1052.frontline", "Front Line", "1.0.0", GameVersion = "1.20.2.1")]
 public unsafe partial class FrontLine : Plugin
 {
-    // Layouts for HOI4 1.19.3 (the rest are in the loader's Division, Province, Order, OrdersGroup, LandCombat).
+    // Layouts for HOI4 1.20.2.1 (the rest are in the loader's Division, Province, Order, OrdersGroup, LandCombat).
     private const int MemberOfUnit = Division.MemberOffset; // CArmy: its COrdersGroupMember
     private const int BorderWar = 0x1B0;   // COrdersGroup
     private static readonly int[] OrderLists = [OrdersGroup.RootOrdersOffset, 0xB0, 0xC8]; // root (fronts, offensive lines), fallback lines, invasions/paradrops

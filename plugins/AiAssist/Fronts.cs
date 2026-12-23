@@ -242,7 +242,7 @@ public unsafe partial class AiAssist
         _unitRequests = Patches.Hook<GeneralRetFn>(Sig.Find(Signatures.UpdateFrontUnitRequests), general =>
         {
             var result = _unitRequests!.OriginalFunction(general);
-            Safely(() => TrackFronts(general));
+            Safely("front tracking", () => TrackFronts(general));
             return result;
         });
         if (!_holdLine) return;
@@ -251,7 +251,7 @@ public unsafe partial class AiAssist
         _areaDefense = Patches.Hook<GeneralRetFn>(Sig.Find(Signatures.UpdateAreaDefense), general =>
         {
             var skip = false;
-            Safely(() => skip = GeneralCantBeInvaded(general));
+            Safely("area defence", () => skip = GeneralCantBeInvaded(general));
             return skip ? 0 : _areaDefense!.OriginalFunction(general);
         });
         // The regrouping drains fronts through here, which no front request can block: pinned divisions (a province's last
@@ -259,7 +259,7 @@ public unsafe partial class AiAssist
         _collect = Patches.Hook<CollectFn>(Sig.Find(Signatures.CollectReassignableUnits), (context, list) =>
         {
             var result = _collect!.OriginalFunction(context, list);
-            Safely(() =>
+            Safely("reassignment filter", () =>
             {
                 var data = *(nint*)list;
                 int n = *(int*)(list + 0xC), kept = 0;
@@ -284,7 +284,7 @@ public unsafe partial class AiAssist
         // Army balancing regroups the same divisions into new armies.
         _armyBalancing = Patches.Hook<BalanceFn>(Sig.Find(Signatures.ApplyArmiesBalancing), (front, units, partitions, specs, log) =>
         {
-            Safely(() =>
+            Safely("army balancing", () =>
             {
                 var unit = Native.PdxArray(units);
                 for (int p = 0, parts = *(int*)(partitions + 0xC); p < parts; p++)

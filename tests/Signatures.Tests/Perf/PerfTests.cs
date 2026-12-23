@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using HOI4ModLoader;
 using Reloaded.Hooks.Definitions;
@@ -10,10 +9,7 @@ namespace Signatures.Tests;
 
 public unsafe partial class PerfTests
 {
-    private static readonly string GameDir = typeof(PerfTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-        .Single(a => a.Key == "HOI4Dir").Value!;
-
-    private static readonly Lazy<Image> Game = new(() => Image.Load(Path.Combine(GameDir, "hoi4.exe")));
+    private static readonly Lazy<Image> Game = new(() => Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe")));
 
     /// <summary>
     /// The struct offsets, decoded from the installed exe's code as the loader does at startup: the known 1.20.2.1 layout,

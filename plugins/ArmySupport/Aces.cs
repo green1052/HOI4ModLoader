@@ -81,14 +81,14 @@ public unsafe partial class ArmySupport
         var air = Game.StrategicAir(tag);
         if (air == 0) return;
         var free = new List<nint>();
-        foreach (var pool in Native.PdxArray(air + PoolsOfAir))
-        foreach (var wing in pool == 0 ? [] : Native.PdxArray(pool + WingsOfPool))
+        foreach (var pool in Native.PdxArray(air + AirWing.PoolsOfAir))
+        foreach (var wing in pool == 0 ? [] : Native.PdxArray(pool + AirWing.WingsOfPool))
         {
             if (wing == 0) continue;
             var ace = _aceOfWing(wing);
             if (ace == 0 || *(byte*)(ace + _alive) == 0) free.Add(wing);
         }
-        free = [.. free.OrderByDescending(w => *(uint*)(w + MissionMask) is not (0 or Exercise)).ThenByDescending(w => *(int*)(w + Planes))];
+        free = [.. free.OrderByDescending(w => *(uint*)(w + AirWing.Missions) is not (0 or AirWing.TrainingMission)).ThenByDescending(w => *(int*)(w + Planes))];
         foreach (var ace in idle)
         {
             var wing = free.FirstOrDefault(w => _canAssign(ace, w, 0) != 0);

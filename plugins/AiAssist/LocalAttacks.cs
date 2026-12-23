@@ -80,7 +80,7 @@ public unsafe partial class AiAssist
         }
         catch (Exception e)
         {
-            Failed(e);
+            Failed("local attack filter", e);
             return _cantMove(us, from, to);
         }
         finally { Breadcrumb.Leave(crumb); }

@@ -28,7 +28,7 @@ public unsafe partial class AiAssist
         _priorities = Patches.Hook<PrioritiesFn>(Sig.Find(Signatures.UpdateRegionPriorities), (aiObj, country, scratch, buffer, entries, bases, totals, buffer2) =>
         {
             _priorities!.OriginalFunction(aiObj, country, scratch, buffer, entries, bases, totals, buffer2);
-            Safely(() =>
+            Safely("region priorities", () =>
             {
                 if (_bombingTargets) BombingTargets(country, entries, totals); // first, so air retreat can still lower a lost region
                 if (_strategicInvasions) EscortInvasions(country, entries, totals);
@@ -152,7 +152,7 @@ public unsafe partial class AiAssist
             // 0 targets: the game only counts them. No closure: every air mission, hourly.
             if (targets == 0 || !SheepMod.Active || (*(int*)(mission + MissionBitsOfAirMission) & CasMission) == 0) return result;
             try { ConcentrateCas(mission, targets); }
-            catch (Exception e) { Failed(e); }
+            catch (Exception e) { Failed("close air support", e); }
             return result;
         });
     }

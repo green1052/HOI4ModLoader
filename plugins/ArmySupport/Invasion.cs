@@ -7,9 +7,6 @@ namespace ArmySupport;
 /// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static partial class Signatures
 {
-    /// <summary>CNavalMissionSetTypeCommand ctor (mem[0x48], CTaskForce*, int mission); the word at +0x44 (+0x45 stop training at max) is hardcoded to 1.</summary>
-    [Signature] public const string SetNavalMission = "48 89 5C 24 20 48 89 4C 24 08 55 56 57 48 83 EC 30 41 8B D8 48 8B F2 48 8B F9 C6 41 08 00 C7 41 0C FF FF FF FF 33 C0 48 89 41 10 33 C9 48 89 4F 10 C7 47 18 FF FF 00 00 48 89 4F 1C 48 8D 05 ? ? ? ? 48 89 07 48 8D 4F 28 E8 ? ? ? ? 90 89 5F 40 66 C7 47 44 00 01";
-
     /// <summary>Adds a strategic region (+0x30: its id) to a task force's mission (+0x28: its CRef, the task force's +0x08).</summary>
     [VTable] public const string AddNavalRegion = "CNavalMissionAddRegionCommand";
 
@@ -36,11 +33,9 @@ public static partial class Signatures
 /// </summary>
 public unsafe partial class ArmySupport
 {
-    // Layouts for HOI4 1.20.2.1.
+    // Layouts for HOI4 1.20.2.1 (the fleets and task forces are the loader's Naval).
     private const int InvasionOrder = 3;
-    private const int FleetsOfCountry = 0x278, TaskForcesOfFleet = 0xB8, CombatOfTaskForce = 0x1B4, MissionOfTaskForce = 0x374;
-    private const int ParentOfTaskForce = 0x4B0, ActivityOfTaskForce = 0x4B8;
-    private const int HoldMission = 0, InvasionSupportMission = 9, NavalCommandSize = 0x48, AddRegionSize = 0x38, CRefOfTaskForce = 0x08;
+    private const int InvasionSupportMission = 9, AddRegionSize = 0x38, CRefOfTaskForce = 0x08;
 
     private const int InvasionMode = 3, InvasionOfTool = 552, InvasionSourceSize = 0x60;
 
@@ -129,7 +124,7 @@ public unsafe partial class ArmySupport
 
     private void LoadInvasionSupport()
     {
-        _setNavalMission = (delegate* unmanaged<nint, nint, int, nint>)Sig.Find(Signatures.SetNavalMission);
+        _setNavalMission = (delegate* unmanaged<nint, nint, int, nint>)Sig.Find(Commands.SetNavalMissionSig);
         _invasionGame = new PerGame(_supported.Clear);
         MainThread.Every(TimeSpan.FromSeconds(10), SupportInvasions);
     }
@@ -141,11 +136,11 @@ public unsafe partial class ArmySupport
         if (country == 0) return;
         _invasionGame.Check();
         var taskForces = new List<nint>();
-        foreach (var fleet in Native.PdxArray(country + FleetsOfCountry))
+        foreach (var fleet in Native.PdxArray(country + Naval.FleetsOfCountry))
             if (fleet != 0)
-                foreach (var tf in Native.PdxArray(fleet + TaskForcesOfFleet))
+                foreach (var tf in Native.PdxArray(fleet + Naval.TaskForcesOfFleet))
                     if (tf != 0) taskForces.Add(tf);
-        if (taskForces.Any(tf => *(int*)(tf + MissionOfTaskForce) == InvasionSupportMission)) return; // already covered by the player
+        if (taskForces.Any(tf => *(int*)(tf + Naval.MissionOfTaskForce) == InvasionSupportMission)) return; // already covered by the player
 
         var groups = new HashSet<nint>();
         foreach (var unit in Game.Units(country))
@@ -159,12 +154,12 @@ public unsafe partial class ArmySupport
             // ponytail: the seas next to the port and the beaches, not the whole route; the route is sub_14103CA80's path.
             var regions = new HashSet<int>();
             foreach (var id in beaches.ToArray().Append(source)) SeaRegionsNext(id, regions);
-            var idle = taskForces.Where(tf => *(int*)(tf + MissionOfTaskForce) == HoldMission && *(long*)(tf + ParentOfTaskForce) == 0
-                                               && *(int*)(tf + CombatOfTaskForce) <= 0 && *(int*)(tf + ActivityOfTaskForce) == 0).ToList();
+            var idle = taskForces.Where(tf => *(int*)(tf + Naval.MissionOfTaskForce) == Naval.HoldMission && *(long*)(tf + Naval.ParentOfTaskForce) == 0
+                                               && *(int*)(tf + Naval.CombatOfTaskForce) <= 0 && *(int*)(tf + Naval.ActivityOfTaskForce) == 0).ToList();
             if (regions.Count == 0 || idle.Count == 0) continue;
             foreach (var tf in idle)
             {
-                var cmd = Allocator.AllocZeroed(NavalCommandSize);
+                var cmd = Allocator.AllocZeroed(Naval.NavalCommandSize);
                 _setNavalMission(cmd, tf, InvasionSupportMission);
                 if (!Commands.TryPost(cmd)) continue;
                 foreach (var region in regions)

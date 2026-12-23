@@ -9,10 +9,8 @@ public unsafe partial class AiAssist
 {
     // ---- Air training: green wings the AI would send where nothing happens train instead ----
 
-    private const int MissionsOfWing = 0xA0, DestinationOfWing = 0x48, AttachedArmyOfWing = 0x9C0; // CAirWing: mission bits, transfer target CRef, army
-    private const int PoolsOfAir = 0x58, WingsOfPool = 0x28;                                        // CStrategicAir: wing pools; their wings
     private const int DiplomacyOfCountry = 0xF88;
-    private const int TrainingMission = 0x800, SetMissionSize = 0x48, StopAtMaxOfSetMission = 0x46;
+    private const int SetMissionSize = 0x48, StopAtMaxOfSetMission = 0x46;
     private const int AirSuperiorityIndex = 0, InterceptionIndex = 2; // mission indices (bit = 1 << index)
     private const int TrainedLevel = 2;                                // AIR_WING_XP_LEVELS reached; 2 = training's cap (300)
     private const int MaxTrainingPercent = 50;                         // of a country's wings training at once
@@ -48,21 +46,19 @@ public unsafe partial class AiAssist
             if (SheepMod.Active)
             {
                 try { train = Train(wing, airbase, region, mission); }
-                catch (Exception e) { Failed(e); }
+                catch (Exception e) { Failed("air training", e); }
                 if (!train)
                     try { keep = MovingBack(wing, airbase); }
-                    catch (Exception e) { Failed(e); }
+                    catch (Exception e) { Failed("air wing moves", e); }
             }
             return train || keep ? (byte)1 : _assignWing!.OriginalFunction(wing, airbase, region, mission, cancelTransfer);
         });
         MainThread.Every(TimeSpan.FromSeconds(1), TrainIdleWings);
     }
 
-    private const int StateOfAirBase = 0x68; // CAirBase: its state; none for a carrier's
-
     // 1.19.4 hands back base pointers that are no longer readable (it crashed the game); such a wing counts as a carrier's and is left alone.
     private static bool OnCarrier(nint airbase) =>
-        airbase != 0 && (!Native.Readable(airbase + StateOfAirBase) || *(nint*)(airbase + StateOfAirBase) == 0);
+        airbase != 0 && (!Native.Readable(airbase + AirWing.StateOfBase) || *(nint*)(airbase + AirWing.StateOfBase) == 0);
 
     private const int IdleWingsHours = 24;
     private static int _idleWingsAt;
@@ -81,12 +77,12 @@ public unsafe partial class AiAssist
             var air = tag <= 0 || tag == player ? 0 : Game.StrategicAir(tag);
             if (air == 0) continue;
             var room = TrainingRoom(tag, day); // once per country: it walks every wing
-            foreach (var pool in Native.PdxArray(air + PoolsOfAir).ToArray())
+            foreach (var pool in Native.PdxArray(air + AirWing.PoolsOfAir).ToArray())
             {
                 if (pool == 0) continue;
-                foreach (var wing in Native.PdxArray(pool + WingsOfPool).ToArray())
+                foreach (var wing in Native.PdxArray(pool + AirWing.WingsOfPool).ToArray())
                 {
-                    if (wing == 0 || *(int*)(wing + MissionsOfWing) != 0 || *(long*)(wing + DestinationOfWing) != 0 || *(nint*)(wing + AttachedArmyOfWing) != 0) continue;
+                    if (wing == 0 || *(int*)(wing + AirWing.Missions) != 0 || *(long*)(wing + AirWing.Destination) != 0 || *(nint*)(wing + AirWing.AttachedArmy) != 0) continue;
                     if (OnCarrier(AirWing.Base(wing))) continue; // a carrier's wings fly with it
                     if (room <= 0) break;
                     if (_canTrain(wing) == 0 || _xpLevel(wing) >= TrainedLevel) continue;
@@ -111,7 +107,7 @@ public unsafe partial class AiAssist
     /// </summary>
     private static bool Train(nint wing, nint airbase, nint region, int mission)
     {
-        if (mission < 0 || region == 0 || *(nint*)(wing + AttachedArmyOfWing) != 0) return false;
+        if (mission < 0 || region == 0 || *(nint*)(wing + AirWing.AttachedArmy) != 0) return false;
         if (_canTrain(wing) == 0 || _xpLevel(wing) >= TrainedLevel || OnCarrier(AirWing.Base(wing))) return false; // a carrier's wings fly its missions
         var tag = WingOwner(wing);
         if (tag <= 0 || tag == Game.ControlledTag) return false;
@@ -120,9 +116,9 @@ public unsafe partial class AiAssist
         if (diplomacy == 0) return false;
         var atWar = _atWarAny(diplomacy, 0) != 0;
         // At war a wing being moved goes (its base may be lost); at peace the AI moves idle wings for nothing.
-        if (atWar && (*(long*)(wing + DestinationOfWing) != 0 || airbase == 0 || AirWing.Base(wing) != airbase)) return false;
+        if (atWar && (*(long*)(wing + AirWing.Destination) != 0 || airbase == 0 || AirWing.Base(wing) != airbase)) return false;
         if (atWar && !(mission is AirSuperiorityIndex or InterceptionIndex && LandRegion(region) && Quiet(tag, region))) return false;
-        if ((*(int*)(wing + MissionsOfWing) & TrainingMission) != 0) return true; // already training: kept
+        if ((*(int*)(wing + AirWing.Missions) & AirWing.TrainingMission) != 0) return true; // already training: kept
         var day = Game.Hour / 24;
         if (TrainingRoom(tag, day) <= 0 || !Post(TrainingCommand(wing), tag)) return false;
         CountTraining(tag, day);
@@ -133,7 +129,7 @@ public unsafe partial class AiAssist
     private static nint TrainingCommand(nint wing)
     {
         var cmd = Allocator.AllocZeroed(SetMissionSize);
-        _setMission(cmd, wing, TrainingMission, 1, 1);
+        _setMission(cmd, wing, AirWing.TrainingMission, 1, 1);
         *(byte*)(cmd + StopAtMaxOfSetMission) = 1;
         return cmd;
     }
@@ -191,14 +187,14 @@ public unsafe partial class AiAssist
         var air = Game.StrategicAir(tag);
         if (air == 0) return 0;
         int wings = 0, training = 0;
-        foreach (var pool in Native.PdxArray(air + PoolsOfAir))
+        foreach (var pool in Native.PdxArray(air + AirWing.PoolsOfAir))
         {
             if (pool == 0) continue;
-            foreach (var w in Native.PdxArray(pool + WingsOfPool))
+            foreach (var w in Native.PdxArray(pool + AirWing.WingsOfPool))
             {
                 if (w == 0) continue;
                 wings++;
-                if ((*(int*)(w + MissionsOfWing) & TrainingMission) != 0) training++;
+                if ((*(int*)(w + AirWing.Missions) & AirWing.TrainingMission) != 0) training++;
             }
         }
         if (!TrainingPosted.TryGetValue(tag, out var sent) || sent.Day != day) TrainingPosted[tag] = sent = (day, training, 0);

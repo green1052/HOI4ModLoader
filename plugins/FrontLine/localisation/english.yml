@@ -1,4 +1,4 @@
-l_english:
+﻿l_english:
     com.green1052.frontline.desc:0 "Does the front line micro you would otherwise do by hand.\n- Rotation, plugging gaps, encirclement escape\n- Opportunity attacks and assaults\n- Fire brigade, defence in depth, front shuffle\n- Ctrl+Alt+E / Ctrl+Alt+H: start / halt every battle plan\n- Ctrl+Alt+B / Ctrl+Alt+P: blitz / pincer with the selected units\nWorks in multiplayer."
     com.green1052.frontline.Rotation:0 "Rotation (rest)"
     com.green1052.frontline.Rotation.desc:0 "Worn front divisions rest behind the line and come back once recovered.\n- Only where another division of the same front holds their province, so it never empties"

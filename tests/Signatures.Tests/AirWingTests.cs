@@ -1,4 +1,3 @@
-using System.Reflection;
 using HOI4ModLoader;
 
 namespace Signatures.Tests;
@@ -8,9 +7,7 @@ public unsafe class AirWingTests
     [Fact]
     public void SimulationBaseLookupOnlyResolvesAReference()
     {
-        var dir = typeof(AirWingTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-            .Single(a => a.Key == "HOI4Dir").Value!;
-        var image = Image.Load(Path.Combine(dir, "hoi4.exe"));
+        var image = Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe"));
         var getter = image.FindAll(AirWing.PoolBaseGetterSig)[0];
         Assert.Equal(getter, AirWing.PoolBaseGetterAt(image.FindAll(AirWing.BaseLookupSig)[0]));
         Assert.Equal(image.FindAll(Game.ResolveRefSig)[0], AirWing.ReferenceResolverAt(getter));

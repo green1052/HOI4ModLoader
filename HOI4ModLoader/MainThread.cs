@@ -28,8 +28,8 @@ public static class MainThread
     {
         Patches.RequireOwner();
         if (_hook == null) Install();
-        var timer = new Timer(action, (long)interval.TotalMilliseconds,
-            Breadcrumb.Label($"{Patches.Owner} timer {action.Method.DeclaringType?.FullName}.{action.Method.Name}"));
+        var what = $"{Patches.Owner} timer {action.Method.DeclaringType?.FullName}.{action.Method.Name}";
+        var timer = new Timer(action, (long)interval.TotalMilliseconds, Breadcrumb.Label(what), what);
         Timers.Add(timer);
         Patches.Record(() => Timers.Remove(timer));
     }
@@ -73,24 +73,19 @@ public static class MainThread
                 timer.Next = now + timer.IntervalMs;
                 var crumb = Breadcrumb.Enter(timer.Label);
                 try { timer.Action(); }
-                catch (Exception e)
-                {
-                    if (timer.Failed) continue;
-                    timer.Failed = true; // log once
-                    Log.Error(e.ToString());
-                }
+                catch (Exception e) { Log.Once(timer.What, e); } // in full the first time, then once a minute how often it repeated
                 finally { Breadcrumb.Leave(crumb); }
             }
         }
         finally { _inPass = false; }
     }
 
-    private sealed class Timer(Action action, long intervalMs, nint label)
+    private sealed class Timer(Action action, long intervalMs, nint label, string what)
     {
         public Action Action { get; } = action;
         public long IntervalMs { get; } = intervalMs;
         public nint Label { get; } = label;
+        public string What { get; } = what;
         public long Next;
-        public bool Failed;
     }
 }

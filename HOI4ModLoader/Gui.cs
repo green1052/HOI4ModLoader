@@ -192,15 +192,6 @@ public static unsafe partial class Gui
             $"spriteTypes = {{\n\tspriteType = {{\n\t\tname = \"GFX_hoimod_numbers\"\n\t\ttexturefile = \"gfx/interface/hoimod_numbers.tga\"\n\t\tnoOfFrames = {NumberIcons}\n\t}}\n}}\n");
     }
 
-    /// <summary>Puts <paramref name="prefix"/> in front of the text box's text when <paramref name="on"/>, else takes it off. Idempotent.</summary>
-    public static void SetPrefix(nint box, ReadOnlySpan<byte> prefix, bool on)
-    {
-        var text = Text(box);
-        var has = text.StartsWith(prefix);
-        if (on && !has) SetText(box, [.. prefix, .. text]);
-        else if (!on && has) SetText(box, [.. text[prefix.Length..]]);
-    }
-
     /// <summary>The text without $, [, ] and §, so the GUI shows it as written.</summary>
     public static string Literal(string text) => string.Concat(text.Where(c => c is not ('$' or '[' or ']' or '§')));
 

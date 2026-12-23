@@ -5,7 +5,7 @@ using HOI4ModLoader;
 
 namespace DiscordPresence;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static class Signatures
 {
     /// <summary>
@@ -18,7 +18,7 @@ public static class Signatures
 /// <summary>
 /// Discord Rich Presence: the country played, the game date and multiplayer, shown in the player's Discord status. Talks
 /// to the Discord app over its local IPC pipe (\\.\pipe\discord-ipc-N), the same way Discord's own SDKs do; no game state
-/// is touched. The pipe work runs on its own thread, which ends (and Discord clearsz the status) a minute after the plugin
+/// is touched. The pipe work runs on its own thread, which ends (and Discord clears the status) a minute after the plugin
 /// stops updating it, e.g. when it is turned off or reloaded.
 /// </summary>
 [Plugin("com.green1052.discordpresence", "Discord Rich Presence", "1.0.0", GameVersion = "1.20.2.1")]

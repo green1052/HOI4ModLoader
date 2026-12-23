@@ -4,7 +4,7 @@ using Reloaded.Hooks.Definitions.X64;
 
 namespace ArmySupport;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static partial class Signatures
 {
     /// <summary>A string only <see cref="SendSelectedWings"/> references, to find it if the pattern stops matching.</summary>
@@ -29,9 +29,9 @@ public static partial class Signatures
 /// </summary>
 public unsafe partial class ArmySupport
 {
-    // Layouts for HOI4 1.19.3.
+    // Layouts for HOI4 1.20.2.1.
     private const int Handle = 0x08, Incoming = 0x18, Capacity = 0x78;           // CAirBase: CRef id, CPdxArray<CAirWing*> flying in, planes
-    private const int Pool = 0x38, Destination = 0x48, Planes = 0x7C, BaseOfPool = 0x18; // CAirWing (+ its pool's airbase CRef id)
+    private const int Pool = 0x38, Planes = 0x7C, BaseOfPool = 0x18; // CAirWing (+ its pool's airbase CRef id)
 
     [Function(CallingConventions.Microsoft)] public delegate void SendFn(nint dest);
     [Function(CallingConventions.Microsoft)] public delegate void SelectedFn(nint wings, int filter);
@@ -73,7 +73,7 @@ public unsafe partial class ArmySupport
         {
             // Needs no room: already there (vanilla cancels the transfer), flying there (counted above), or no pool (vanilla treats it as there).
             var pool = *(nint*)(wing + Pool);
-            var counted = pool == 0 || *(ulong*)(pool + BaseOfPool) == id || *(ulong*)(wing + Destination) == id;
+            var counted = pool == 0 || *(ulong*)(pool + BaseOfPool) == id || *(ulong*)(wing + AirWing.Destination) == id;
             if (!counted)
             {
                 if (*(int*)(wing + Planes) > room) continue;

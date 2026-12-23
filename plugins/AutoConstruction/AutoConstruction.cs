@@ -7,7 +7,7 @@ using Reloaded.Hooks.Definitions.X64;
 
 namespace AutoConstruction;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static class Signatures
 {
     /// <summary>Construction tab, click on a building button (item): selects the building for the construction map mode.</summary>
@@ -42,7 +42,7 @@ public static class Signatures
 [Plugin("com.green1052.autoconstruction", "Auto Construction", "1.0.0", GameVersion = "1.20.2.1")]
 public unsafe partial class AutoConstruction : Plugin
 {
-    // Layouts for HOI4 1.19.3 (production status, construction lines and the command: the loader's Construction).
+    // Layouts for HOI4 1.20.2.1 (production status, construction lines and the command: the loader's Construction).
     private const int StatesOfCountry = 0x460, ProductionOfCountry = Construction.ProductionOfCountry;
     // CProductionStatus: civilian factories (fixed point), those used by construction lines, those used elsewhere (trade, consumer goods).
     // shortcut: +0x18 shifted block; only ConstructionFactories/OtherFactories verified via ConstructionSaturated, other two inferred

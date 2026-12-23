@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using HOI4ModLoader;
@@ -11,10 +10,7 @@ namespace Signatures.Tests;
 /// </summary>
 public unsafe class OddsTests
 {
-    private static readonly string GameDir = typeof(OddsTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-        .Single(a => a.Key == "HOI4Dir").Value!;
-
-    private static readonly Lazy<Image> Game = new(() => Image.Load(Path.Combine(GameDir, "hoi4.exe")));
+    private static readonly Lazy<Image> Game = new(() => Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe")));
 
     private static readonly byte[] LeaR8 = [0x4C, 0x8D, 0x05], LeaRdx = [0x48, 0x8D, 0x15]; // lea r8 / rdx,[rip+disp32]
 

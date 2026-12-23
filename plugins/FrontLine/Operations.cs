@@ -2,17 +2,11 @@ using HOI4ModLoader;
 
 namespace FrontLine;
 
-/// <summary>Byte patterns for the operations (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1 (the operations), checked by tests\Signatures.Tests.</summary>
 public static class OperationSignatures
 {
     /// <summary>The map's support attack: +0x28 the division's CRef (CArmy+0x18), +0x30 the province id. Attacks without moving in.</summary>
     [VTable] public const string SupportAttack = "CSupportAttackCommand";
-
-    /// <summary>
-    /// The map's right-click on a division's own province: `mov ecx,48h; call malloc; ...; mov r8b,1; mov rdx,rsi; mov rcx,rax;
-    /// call CCancelMovementCommand ctor(mem[0x48], CArmy*, bool)`. Stops its move or attack, support attacks too.
-    /// </summary>
-    [Signature] public const string CancelMovement = "B9 48 00 00 00 E8 ? ? ? ? 48 89 45 ? 48 85 C0 74 ? 41 B0 01 48 8B D6 48 8B C8 E8";
 }
 
 /// <summary>
@@ -78,7 +72,7 @@ public unsafe partial class FrontLine
     private void LoadOperations()
     {
         _ = Sig.Find(Gui.AirWingsSelectedSig) + Sig.VTable(OperationSignatures.SupportAttack);
-        var cancel = Sig.Find(OperationSignatures.CancelMovement) + 28;
+        var cancel = Sig.Find(Commands.CancelMovementSig) + 28;
         _cancelMovement = (delegate* unmanaged<nint, nint, byte, nint>)(cancel + 5 + *(int*)(cancel + 1));
         MainThread.Every(TimeSpan.FromMilliseconds(30), PollOperationKeys);
         MainThread.Every(TimeSpan.FromSeconds(1), RunOperations);

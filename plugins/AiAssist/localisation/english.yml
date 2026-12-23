@@ -1,4 +1,4 @@
-l_english:
+﻿l_english:
     com.green1052.aiassist.name:0 "AI Assist"
     com.green1052.aiassist.desc:0 "Add-on for Sheep Mod: fixes AI decisions its scripts can't reach, with no stat bonuses.\n- Holds the line and refills its holes\n- Focuses attacks on a breakthrough axis and on valuable targets\n- Outmatched countries fall back to a defensible line\n- Better use of planes, ships and naval invasions\n- Steadier production, refits, supply and training\nSingle player only; does nothing without Sheep Mod."
     com.green1052.aiassist.ArmorTerrain:0 "Armor terrain"

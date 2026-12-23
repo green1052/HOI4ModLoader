@@ -9,11 +9,6 @@ public unsafe partial class AiAssist
 {
     // ---- Navy: idle task forces train at peace and bombard coastal battles at war ----
 
-    private const int FleetsOfCountry = 0x278, TaskForcesOfFleet = 0xB8, HomeOfFleet = 0xD8;  // CCountry: CPdxArray<CFleet*>; CFleet: CPdxArray<CTaskForce*>, home base
-    private const int RefOfTaskForce = 0x18, CombatOfTaskForce = 0x1B4, LocationOfTaskForce = 0x1F0;
-    private const int FleetOfTaskForce = 0x340, MissionOfTaskForce = 0x374, ParentOfTaskForce = 0x4B0, ActivityOfTaskForce = 0x4B8;
-    private const int HoldMission = 0, NavalTrainingMission = 7, ReserveFleetMission = 8;   // NNavalMission::EMissionType
-    private const int NavalCommandSize = 0x48, StopAtMaxOfNavalCommand = 0x44;              // CNavalMissionSetTypeCommand, CNavalMissionMoveCommand
     private const int MaxBombardSteps = 6;                                                   // reach, in sea provinces
     private const int BombardStayHours = 7 * 24;  // stays at a battle that long: battles flicker hourly
     private const int BombardWaitHours = 14 * 24; // with no battle in reach, waits on hold at sea that long instead of going to port
@@ -42,7 +37,7 @@ public unsafe partial class AiAssist
     private void LoadNavy(bool training, bool bombard)
     {
         (_navalTraining, _shoreSupport) = (training, bombard);
-        _setNavalMission = (delegate* unmanaged<nint, nint, int, nint>)Sig.Find(Signatures.SetNavalMission);
+        _setNavalMission = (delegate* unmanaged<nint, nint, int, nint>)Sig.Find(Commands.SetNavalMissionSig);
         _navalMove = (delegate* unmanaged<nint, nint, int, byte, nint>)Sig.Find(Signatures.NavalMove);
         _canTrainNavy = (delegate* unmanaged<nint, byte>)Sig.Find(Signatures.TaskForceCanTrain);
         _shoreBombardment = (delegate* unmanaged<nint, long*, long*>)Sig.Find(Signatures.TaskForceShoreBombardment);
@@ -64,7 +59,7 @@ public unsafe partial class AiAssist
         }
         _unassignedTaskForces = Patches.Hook<UnassignedTaskForcesFn>(Sig.Find(Signatures.UnassignedTaskForces), (slots, tag) =>
         {
-            Safely(() => Navy(slots, *(int*)tag));
+            Safely("navy (unassigned task forces)", () => Navy(slots, *(int*)tag));
             _unassignedTaskForces!.OriginalFunction(slots, tag);
         });
     }
@@ -77,7 +72,7 @@ public unsafe partial class AiAssist
         {
             if (SheepMod.Active) TakeForShore(list);
         }
-        catch (Exception e) { Failed(e); }
+        catch (Exception e) { Failed("shore bombardment", e); }
         finally { Breadcrumb.Leave(crumb); }
     }
 
@@ -124,7 +119,7 @@ public unsafe partial class AiAssist
         for (var i = 0; i < count && tag == 0; i++)
             // 1.19.4 resolves refs to objects this read runs off (it crashed the game), so the address is checked first.
             if (data[i] != 0 && Game.Resolve(*(long*)data[i]) is var r && r != 0
-                && Native.Readable(r - ResolvedTaskForce + RefOfTaskForce) && *(long*)(r - ResolvedTaskForce + RefOfTaskForce) == *(long*)data[i])
+                && Native.Readable(r - ResolvedTaskForce + Naval.RefOfTaskForce) && *(long*)(r - ResolvedTaskForce + Naval.RefOfTaskForce) == *(long*)data[i])
                 tag = *(int*)(r - ResolvedTaskForce + ControllerOfTaskForce) is > 0 and var c ? c : *(int*)(r - ResolvedTaskForce + OwnerOfTaskForce);
         if (tag <= 0 || tag == Game.ControlledTag) return;
         var country = Game.Country(tag);
@@ -141,8 +136,8 @@ public unsafe partial class AiAssist
         {
             var slot = data[i];
             var tf = slot == 0 ? 0 : byRef.GetValueOrDefault(*(long*)slot);
-            var mission = tf == 0 ? -1 : *(int*)(tf + MissionOfTaskForce);
-            var free = tf != 0 && Idle(tf) && mission is HoldMission or PatrolMission or StrikeForceMission or NavalTrainingMission;
+            var mission = tf == 0 ? -1 : *(int*)(tf + Naval.MissionOfTaskForce);
+            var free = tf != 0 && Idle(tf) && mission is Naval.HoldMission or PatrolMission or StrikeForceMission or Naval.NavalTrainingMission;
             var ours = tf != 0 && Bombarding.TryGetValue(tf, out var sent) && hour - sent.Hour is >= 0 and < BombardWaitHours;
             var take = false;
             if (free && ours) take = Bombard(tf, tag, targets);
@@ -162,10 +157,10 @@ public unsafe partial class AiAssist
     private static Dictionary<long, nint> TaskForcesByRef(nint country)
     {
         var byRef = new Dictionary<long, nint>();
-        foreach (var fleet in Native.PdxArray(country + FleetsOfCountry))
+        foreach (var fleet in Native.PdxArray(country + Naval.FleetsOfCountry))
             if (fleet != 0)
-                foreach (var tf in Native.PdxArray(fleet + TaskForcesOfFleet))
-                    if (tf != 0) byRef[*(long*)(tf + RefOfTaskForce)] = tf;
+                foreach (var tf in Native.PdxArray(fleet + Naval.TaskForcesOfFleet))
+                    if (tf != 0) byRef[*(long*)(tf + Naval.RefOfTaskForce)] = tf;
         return byRef;
     }
 
@@ -179,18 +174,18 @@ public unsafe partial class AiAssist
 
     /// <summary>Not in a reserve fleet, not detached, out of combat and not repairing or refitting.</summary>
     private static bool Idle(nint tf) =>
-        *(int*)(tf + MissionOfTaskForce) != ReserveFleetMission && *(long*)(tf + ParentOfTaskForce) == 0
-        && *(int*)(tf + CombatOfTaskForce) <= 0 && *(int*)(tf + ActivityOfTaskForce) == 0;
+        *(int*)(tf + Naval.MissionOfTaskForce) != Naval.ReserveFleetMission && *(long*)(tf + Naval.ParentOfTaskForce) == 0
+        && *(int*)(tf + Naval.CombatOfTaskForce) <= 0 && *(int*)(tf + Naval.ActivityOfTaskForce) == 0;
 
     /// <summary>Trains a task force that can still gain experience, until its ships are regulars. Whether taken.</summary>
     private static bool TrainNavy(nint tf, int tag)
     {
-        var fleet = *(nint*)(tf + FleetOfTaskForce);
-        if (fleet == 0 || *(nint*)(fleet + HomeOfFleet) == 0 || _canTrainNavy(tf) == 0) return false;
-        if (*(int*)(tf + MissionOfTaskForce) == NavalTrainingMission) return true;
-        var cmd = Allocator.AllocZeroed(NavalCommandSize);
-        _setNavalMission(cmd, tf, NavalTrainingMission);
-        *(byte*)(cmd + StopAtMaxOfNavalCommand) = 1; // as vanilla's training objective sends it
+        var fleet = *(nint*)(tf + Naval.FleetOfTaskForce);
+        if (fleet == 0 || *(nint*)(fleet + Naval.HomeOfFleet) == 0 || _canTrainNavy(tf) == 0) return false;
+        if (*(int*)(tf + Naval.MissionOfTaskForce) == Naval.NavalTrainingMission) return true;
+        var cmd = Allocator.AllocZeroed(Naval.NavalCommandSize);
+        _setNavalMission(cmd, tf, Naval.NavalTrainingMission);
+        *(byte*)(cmd + Naval.StopAtMaxOfNavalCommand) = 1; // as vanilla's training objective sends it
         if (!Post(cmd, tag)) return false;
         Interlocked.Increment(ref _fleetsTraining);
         return true;
@@ -233,7 +228,7 @@ public unsafe partial class AiAssist
     private static bool Bombard(nint tf, int tag, List<(int Sea, int Weight)> targets)
     {
         var hour = Game.Hour;
-        var on = *(int*)(tf + MissionOfTaskForce) == HoldMission;
+        var on = *(int*)(tf + Naval.MissionOfTaskForce) == Naval.HoldMission;
         var ours = Bombarding.TryGetValue(tf, out var sent) && hour - sent.Hour >= 0;
         // Of several at one battle, only one stays while another battle has none.
         var doubled = ours && Bombarding.Any(b => b.Key < tf && b.Value.Tag == tag && b.Value.Province == sent.Province && hour - b.Value.Hour is >= 0 and < BombardStayHours);
@@ -243,7 +238,7 @@ public unsafe partial class AiAssist
         long guns;
         _shoreBombardment(tf, &guns);
         if (guns <= 0 && !HasCarrier(tf)) return false; // a carrier's wings reach the battle from there
-        var here = *(nint*)(tf + LocationOfTaskForce);
+        var here = *(nint*)(tf + Naval.LocationOfTaskForce);
         if (here == 0) return false;
         if (on && targets.Any(t => t.Sea == Game.Id(here)))
         {
@@ -256,7 +251,7 @@ public unsafe partial class AiAssist
         var sea = reach.FirstOrDefault().Sea;
         if (sea == 0) return on && ours && hour - sent.Hour < BombardWaitHours;
         // Check the move first: commands run later on the main thread, and a refused move must not leave a hold or split behind.
-        var move = Allocator.AllocZeroed(NavalCommandSize);
+        var move = Allocator.AllocZeroed(Naval.NavalCommandSize);
         _navalMove(move, tf, sea, 0);
         if (!Commands.CanExecute(move))
         {
@@ -265,8 +260,8 @@ public unsafe partial class AiAssist
         }
         if (!on)
         {
-            var hold = Allocator.AllocZeroed(NavalCommandSize);
-            _setNavalMission(hold, tf, HoldMission);
+            var hold = Allocator.AllocZeroed(Naval.NavalCommandSize);
+            _setNavalMission(hold, tf, Naval.HoldMission);
             if (!Post(hold, tag))
             {
                 Commands.Free(move);

@@ -15,7 +15,6 @@ namespace AiAssist;
 public unsafe partial class AiAssist : Plugin
 {
     private const string Id = "com.green1052.aiassist";
-    private static int _failed; // AI hooks run on worker threads: log the first error only
     private static Logger? _log;
 
     public override void Load()
@@ -244,16 +243,16 @@ public unsafe partial class AiAssist : Plugin
     /// <summary>A ratio (organisation, strength: 1e5 = full) in % of full.</summary>
     private static long Percent(long ratio) => ratio * 100 / Native.FixedPoint;
 
-    /// <summary>Runs a hook's own logic where Sheep Mod is in the game; an exception is logged (the first only) and the game goes on.</summary>
-    private static void Safely(Action action)
+    /// <summary>
+    /// Runs a hook's own logic where Sheep Mod is in the game; an exception is logged (in full the first time per hook, then
+    /// once a minute how often it repeated) and the game goes on.
+    /// </summary>
+    private static void Safely(string what, Action action)
     {
         if (!SheepMod.Active) return;
         try { action(); }
-        catch (Exception e) { Failed(e); }
+        catch (Exception e) { Failed(what, e); }
     }
 
-    private static void Failed(Exception e)
-    {
-        if (Interlocked.Exchange(ref _failed, 1) == 0) _log?.Error($"AI hook: {e}");
-    }
+    private static void Failed(string what, Exception e) => _log?.Once($"AI hook: {what}", e);
 }

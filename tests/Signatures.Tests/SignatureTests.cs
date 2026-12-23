@@ -5,10 +5,7 @@ namespace Signatures.Tests;
 
 public class SignatureTests
 {
-    private static readonly string GameDir = typeof(SignatureTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-        .Single(a => a.Key == "HOI4Dir").Value!;
-
-    private static readonly Lazy<Image> Game = new(() => Image.Load(Path.Combine(GameDir, "hoi4.exe")));
+    private static readonly Lazy<Image> Game = new(() => Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe")));
 
     /// <summary>Every `[Signature]` / `[VTable]` const in this folder's assemblies (loader + every plugin), as "assembly|type|field".</summary>
     public static TheoryData<string> All()
@@ -66,12 +63,15 @@ public class SignatureTests
         var parts = id.Split('|');
         var assembly = Assembly.Load(parts[0]);
         var patch = assembly.GetCustomAttributes<GuiPatchAttribute>().ElementAt(int.Parse(parts[1]));
-        var vanilla = File.ReadAllText(Path.Combine(GameDir, patch.File));
+        var vanilla = File.ReadAllText(Path.Combine(InstalledGame.Dir, patch.File));
         Assert.True(patch.Apply(vanilla, patch.ReadSnippet(assembly)) != null, $"{patch.File}: pattern not found");
     }
 
+    /// <summary>The assemblies that declare a GUI patch, by name: the scan of the built DLLs must find every patch their attributes declare.</summary>
     [Fact]
-    public void FoundGuiPatches() => Assert.Equal(4, GuiPatches().Count);
+    public void FoundGuiPatches() =>
+        Assert.Equal(new[] { "HOI4ModLoader", "ArmySupport", "AutoConstruction" }.Sum(a => Assembly.Load(a).GetCustomAttributes<GuiPatchAttribute>().Count()),
+            GuiPatches().Count);
 
     /// <summary>
     /// IsA follows the RTTI class hierarchy without building strings, as the multiplayer check polls it every 250 ms. A fake

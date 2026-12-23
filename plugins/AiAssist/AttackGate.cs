@@ -180,7 +180,7 @@ public unsafe partial class AiAssist
             }
             catch (Exception e)
             {
-                Failed(e);
+                Failed("attack gate", e);
                 keep = true;
             }
             if (keep) return _post!.OriginalFunction(cmd, tag);

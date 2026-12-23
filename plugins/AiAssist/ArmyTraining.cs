@@ -38,7 +38,7 @@ public unsafe partial class AiAssist
         _updateArmyTraining = Patches.Hook<UpdateArmyTrainingFn>(Sig.Find(Signatures.UpdateArmyTraining), (country, haltAll, fronts) =>
         {
             var done = false;
-            Safely(() => done = TrainArmies(country));
+            Safely("army training", () => done = TrainArmies(country));
             if (!done) _updateArmyTraining!.OriginalFunction(country, haltAll, fronts);
         });
     }

@@ -308,7 +308,17 @@ public static class Loader
             }
         }
 
-        _enabled = found.Keys.ToDictionary(id => id, id => IsEnabled(Config(id)));
+        var enabled = new Dictionary<string, bool>();
+        foreach (var id in found.Keys) // one plugin's unreadable config must not keep the others from loading
+        {
+            try { enabled[id] = IsEnabled(Config(id)); }
+            catch (Exception e)
+            {
+                enabled[id] = false;
+                Log.Error($"{id}: config unreadable, left disabled: {e.Message}");
+            }
+        }
+        _enabled = enabled;
         Known = [.. found.Values.Select(f => f.Info).OrderBy(i => i.Id, StringComparer.Ordinal)];
         Loc.Load([typeof(Loader).Assembly, .. found.Values.Select(f => f.Type.Assembly)]); // disabled plugins too, for their names
         if (AtStartup) // the game reads its interface files once, after this

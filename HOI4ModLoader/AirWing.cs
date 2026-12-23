@@ -1,9 +1,21 @@
 namespace HOI4ModLoader;
 
-/// <summary>Read-only CAirWing queries shared by player automation and AI worker threads. HOI4 1.20.2.1.</summary>
+/// <summary>
+/// Read-only CAirWing queries shared by player automation and AI worker threads. HOI4 1.20.2.1: its layout, the strategic
+/// air's wing pools and the air bases' state, which ArmySupport and AiAssist read.
+/// </summary>
 public static unsafe class AirWing
 {
     private const int PoolOfWing = 0x38, BaseOfPool = 0x18;
+
+    /// <summary>
+    /// CAirWing: its mission bits, transfer target CRef, attached army. CStrategicAir: CPdxArray&lt;CAirWingPool*&gt;; a pool's
+    /// wings. CAirBase: its state (none for a carrier's).
+    /// </summary>
+    public const int Missions = 0xA0, Destination = 0x48, AttachedArmy = 0x9C0, PoolsOfAir = 0x58, WingsOfPool = 0x28, StateOfBase = 0x68;
+
+    /// <summary>The training mission's bit in <see cref="Missions"/>.</summary>
+    public const int TrainingMission = 0x800;
 
     /// <summary>The simulation's AssignWing reads wing+38h, then calls the pool's pure base getter.</summary>
     [Signature] public const string BaseLookupSig = "48 8B 4B 38 E8 ? ? ? ? 48 3B E8 0F 84 ? ? ? ? 48 3B EE 0F 84";

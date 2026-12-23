@@ -2,7 +2,7 @@ using HOI4ModLoader;
 
 namespace AutoConstruction;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static class ProductionSignatures
 {
     /// <summary>CLogistics::GetBalance(logistics, long* out, CEquipmentType* archetype): stockpile - need - net lend-lease (fixed point); &lt; 0 = short.</summary>
@@ -22,7 +22,7 @@ public static class ProductionSignatures
 /// </summary>
 public unsafe partial class AutoConstruction
 {
-    // Layouts for HOI4 1.19.3.
+    // Layouts for HOI4 1.20.2.1.
     private const int LogisticsOfCountry = 0xF98;
     private const int HandleOfLine = 8, CostOfLine = 40, OutputOfLine = 48, RequestedOfLine = 232, MaxFactoriesSlot = 11;
     private const int CostOfVariant = 976;
