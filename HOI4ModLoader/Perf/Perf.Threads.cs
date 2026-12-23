@@ -66,7 +66,7 @@ internal static unsafe partial class Perf
                     if (worker != 0 && offset != 0 && _workers.Length != 0)
                     {
                         var index = *(int*)(worker + offset);
-                        _ = SetThreadAffinityMask(-1, (nint)1 << _workers[(index >= 0 ? index : 0) % _workers.Length]); // -1: GetCurrentThread()
+                        _ = SetThreadAffinityMask(-2, (nint)1 << _workers[(index >= 0 ? index : 0) % _workers.Length]); // -2: the current thread
                     }
                     return entry!.OriginalFunction(worker);
                 });
@@ -100,7 +100,7 @@ internal static unsafe partial class Perf
         {
             if (_pinned != 0 || !PinsMain) return;
             _pinned = 1;
-            _ = SetThreadAffinityMask(-1, (nint)1 << _mainCpu);
+            _ = SetThreadAffinityMask(-2, (nint)1 << _mainCpu);
         }
 
         // ---- the hot hooks: the game calls these as native code ----
