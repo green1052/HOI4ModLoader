@@ -2,7 +2,8 @@
 
     <!--
       version.dll: Native AOT C# plus the *.c files, linked into one DLL. Built by `dotnet publish` (HOI4ModLoader.csproj
-      runs it when these sources change); needs the Visual Studio C++ build tools. Not in the .slnx.
+      runs it when these sources change); needs the Visual Studio C++ build tools with their "vcpkg package manager"
+      component, which brings in the third-party libraries (InstallVcpkg). Not in the .slnx.
     -->
     <PropertyGroup>
         <AssemblyName>version</AssemblyName>
@@ -16,14 +17,35 @@
         <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     </PropertyGroup>
 
+    <PropertyGroup>
+        <!-- Where InstallVcpkg puts what vcpkg.json names (untracked): the static triplet, so the static C runtime, like our C. -->
+        <VcpkgInstalled>$(MSBuildProjectDirectory)\vcpkg_installed\x64-windows-static</VcpkgInstalled>
+    </PropertyGroup>
+
     <ItemGroup>
-        <NativeSource Include="*.c" />
+        <NativeSource Include="*.c;perf\*.c" />
+        <!-- The headers our C includes, vcpkg's among them: what CompileNative is up to date with. -->
+        <NativeHeader Include="*.h;perf\*.h;$(VcpkgInstalled)\include\MinHook.h;$(VcpkgInstalled)\include\mimalloc.h" />
         <NativeObject Include="@(NativeSource->'$(MSBuildProjectDirectory)\$(IntermediateOutputPath)native\%(Filename).obj')" />
-        <!-- Linked in and called directly, not through LoadLibrary. -->
-        <NativeLibrary Include="@(NativeObject)" />
+        <!--
+          Linked in and called directly, not through LoadLibrary: our objects, and vcpkg's libraries. Their paths are fixed
+          here at evaluation, which is when the NativeAOT targets put the NativeLibrary items on the link line: one added
+          inside a target only feeds LinkNative's up-to-date check.
+        -->
+        <VcpkgLib Include="$(VcpkgInstalled)\lib\minhook.x64.lib;$(VcpkgInstalled)\lib\mimalloc.lib;$(VcpkgInstalled)\lib\zlibstatic-ng.lib" />
+        <NativeLibrary Include="@(NativeObject);@(VcpkgLib)" />
         <DirectPInvoke Include="native" />
         <!-- NativeAOT brings its own DllMain: native.c's entry point wraps the CRT's and then hooks hoi4.exe's. -->
         <LinkerArg Include="/ENTRY:hm_entry" />
+        <!-- C# (HOI4ModLoader\Perf\Perf.Zlib.cs) calls zlib-ng through GetProcAddress: an export makes the linker take the function out of the static library. -->
+        <LinkerArg Include="/EXPORT:zng_deflate" />
+        <LinkerArg Include="/EXPORT:zng_deflateEnd" />
+        <LinkerArg Include="/EXPORT:zng_deflateInit2" />
+        <LinkerArg Include="/EXPORT:zng_deflateReset" />
+        <LinkerArg Include="/EXPORT:zng_inflate" />
+        <LinkerArg Include="/EXPORT:zng_inflateEnd" />
+        <LinkerArg Include="/EXPORT:zng_inflateInit2" />
+        <LinkerArg Include="/EXPORT:zng_inflateReset" />
     </ItemGroup>
 
     <!--
@@ -38,10 +60,34 @@
         </PropertyGroup>
     </Target>
 
-    <Target Name="CompileNative" BeforeTargets="LinkNative" Inputs="@(NativeSource)" Outputs="@(NativeObject)">
+    <!--
+      The third-party libraries, in vcpkg's manifest mode: vcpkg.json names them and its baseline pins their versions.
+      There is no vcpkg MSBuild integration here: the vcpkg that ships with the C++ build tools is found through vswhere
+      and run by hand, ahead of the native compile and the link. A minute or so from source the first time, less once
+      vcpkg's binary cache has them.
+    -->
+    <Target Name="InstallVcpkg" BeforeTargets="LinkNative" Inputs="$(MSBuildProjectDirectory)\vcpkg.json" Outputs="@(VcpkgLib)">
+        <PropertyGroup>
+            <_VsWhere>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</_VsWhere>
+        </PropertyGroup>
+        <Exec Condition="Exists('$(_VsWhere)')" Command="&quot;$(_VsWhere)&quot; -latest -products * -find VC\vcpkg\vcpkg.exe"
+              ConsoleToMSBuild="true" StandardOutputImportance="low">
+            <Output TaskParameter="ConsoleOutput" PropertyName="_Vcpkg" />
+        </Exec>
+        <Error Condition="'$(_Vcpkg)' == ''" Text="vcpkg.exe not found (it installs the libraries version.dll links): add the Visual Studio component &quot;vcpkg package manager&quot; to the C++ build tools." />
+        <Exec ContinueOnError="false"
+              Command="&quot;$(_Vcpkg)&quot; install --x-wait-for-lock --triplet x64-windows-static --vcpkg-root &quot;$([System.IO.Path]::GetDirectoryName('$(_Vcpkg)'))&quot; --x-manifest-root=&quot;$(MSBuildProjectDirectory)&quot; --x-install-root=&quot;$(MSBuildProjectDirectory)\vcpkg_installed&quot;" />
+        <Error Condition="!Exists('%(VcpkgLib.Identity)')" Text="%(VcpkgLib.Filename) is missing after vcpkg ran: delete bootstrap\vcpkg_installed to install again. Still missing: the port's layout changed, so update VcpkgLib in Bootstrap.csproj." />
+        <!-- A run that had nothing to install leaves the libraries as they were: mark them current, or this runs every build. -->
+        <Touch Files="@(VcpkgLib)" />
+    </Target>
+
+    <Target Name="CompileNative" BeforeTargets="LinkNative" DependsOnTargets="InstallVcpkg" Inputs="@(NativeSource);@(NativeHeader)" Outputs="@(NativeObject)">
         <PropertyGroup>
             <_VsWhere>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</_VsWhere>
             <_NativeOut>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)native\</_NativeOut>
+            <!-- /MT: the static C runtime, as NativeAOT links it. -->
+            <_Cl>cl /nologo /c /O2 /MT /I&quot;$(VcpkgInstalled)\include&quot;</_Cl>
         </PropertyGroup>
         <Exec Condition="Exists('$(_VsWhere)')" Command="&quot;$(_VsWhere)&quot; -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath"
               ConsoleToMSBuild="true" StandardOutputImportance="low">
@@ -49,8 +95,7 @@
         </Exec>
         <Error Condition="'$(_VsInstall)' == ''" Text="Visual Studio C++ build tools not found (needed for version.dll)." />
         <MakeDir Directories="$(_NativeOut)" />
-        <!-- /MT: the static C runtime, as NativeAOT links it. -->
-        <Exec Command="call &quot;$(_VsInstall)\VC\Auxiliary\Build\vcvars64.bat&quot; &gt;nul &amp;&amp; cl /nologo /c /O2 /MT /W3 @(NativeSource->'&quot;%(FullPath)&quot;', ' ')" WorkingDirectory="$(_NativeOut)" />
+        <Exec Command="call &quot;$(_VsInstall)\VC\Auxiliary\Build\vcvars64.bat&quot; &gt;nul &amp;&amp; $(_Cl) /W3 @(NativeSource->'&quot;%(FullPath)&quot;', ' ')" WorkingDirectory="$(_NativeOut)" />
     </Target>
 
 </Project>
