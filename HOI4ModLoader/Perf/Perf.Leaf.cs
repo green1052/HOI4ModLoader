@@ -13,7 +13,7 @@ internal static unsafe partial class Perf
     /// branchless search and a variable by a SIMD hash map probe. Both lookups compare with the game's own answers for their
     /// first 65536 calls, and one that ever differs switches off for good.
     /// </summary>
-    internal static partial class Leaf
+    internal static class Leaf
     {
         private const int SqrtTableSize = 65536, Checks = 65536, MaxEntries = 1 << 20, MaxBuckets = 1 << 24;
         private const int Fault = 0, NoAnswer = 1, Answered = 2; // what an answer came to: it faulted, it had no answer, it answered
@@ -150,7 +150,7 @@ internal static unsafe partial class Perf
             if (self == 0) return NoAnswer;
             var data = *(ModifierEntry**)self;
             var size = *(int*)(self + 0xC);
-            if (checking && size > 0 && (size > MaxEntries || !Readable((nint)data, (nuint)size * 16))) return Fault;
+            if (checking && size > 0 && (size > MaxEntries || !Native.Readable((nint)data, (nuint)size * 16))) return Fault;
             // The entry first, as the game's own code looks it up: a missing one is 0, and only a found id indexes its definition safely.
             var entry = size > 0 ? FindEntry(data, size, id) : null;
             if (entry == null)
@@ -161,7 +161,7 @@ internal static unsafe partial class Perf
             var definitions = *(nint*)State.modifier_defs_ptr_addr;
             if (definitions == 0) return NoAnswer;
             var definition = definitions + (nint)id * State.modifier_stride;
-            if (checking && !Readable(definition, (nuint)State.modifier_stride)) return Fault;
+            if (checking && !Native.Readable(definition, (nuint)State.modifier_stride)) return Fault;
             if (*(uint*)(definition + State.modifier_dlc_mask_offset) != 0) return NoAnswer; // owned by a DLC
             var value = entry->Value;
             if ((*(uint*)(definition + State.modifier_flags_offset) & 0x10) != 0) // kept inside a range
@@ -271,12 +271,12 @@ internal static unsafe partial class Perf
             for (; ; )
             {
                 // Each bucket as the probe reaches it, and no further: the game keeps no more than the probe needs.
-                if (checking && !Readable((nint)at, (nuint)sizeof(VarBucket))) return Fault;
+                if (checking && !Native.Readable((nint)at, (nuint)sizeof(VarBucket))) return Fault;
                 if (at->Psl < distance) return Answered; // empty where this key's probe ends: nothing with this hash is in
                 if (at->Key.Length == length)
                 {
                     var text = Text(at);
-                    if (checking && !Readable((nint)text, (nuint)length)) return Fault;
+                    if (checking && !Native.Readable((nint)text, (nuint)length)) return Fault;
                     if (FoldedEqual(text, key->Data, (nuint)length))
                     {
                         if (at != end) value = at->Value;
@@ -313,24 +313,6 @@ internal static unsafe partial class Perf
         {
             if (probed == Answered && Interlocked.Decrement(ref checks) == 0) Log.Info($"perf: {what} lookups match the game");
             if ((probed == Fault || differs) && Interlocked.Exchange(ref bad, 1) == 0) Log.Error($"perf: {what} lookup mismatch, using the game's own");
-        }
-
-        /// <summary>
-        /// Whether [at, at + length) is memory that can be read: committed, and neither guarded nor inaccessible.
-        /// A wrong layout must switch the fast path off, not fault.
-        /// </summary>
-        private static bool Readable(nint at, nuint length)
-        {
-            const uint committed = 0x1000, guard = 0x100, noAccess = 0x01;
-            for (nuint seen = 0; seen < length;)
-            {
-                if (VirtualQuery(at + (nint)seen, out var info, (nuint)sizeof(MemoryBasicInformation)) == 0) return false;
-                if (info.State != committed || (info.Protect & (guard | noAccess)) != 0) return false;
-                var end = info.BaseAddress + (nint)info.RegionSize;
-                if (end <= at + (nint)seen) return false;
-                seen = (nuint)(end - at);
-            }
-            return true;
         }
 
         /// <summary>The self-test: the search and the folded comparison against plain ones, the hash on known answers.</summary>
@@ -397,19 +379,5 @@ internal static unsafe partial class Perf
             else differ++;
             return same == PlainEqual(a, b, length);
         }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct MemoryBasicInformation
-        {
-            public nint BaseAddress, AllocationBase;
-            public uint AllocationProtect;
-            public ushort PartitionId;
-            public nuint RegionSize;
-            public uint State, Protect, Type;
-        }
-
-        [LibraryImport("kernel32.dll", SetLastError = true)]
-        [SuppressGCTransition]
-        private static partial nuint VirtualQuery(nint address, out MemoryBasicInformation buffer, nuint length);
     }
 }

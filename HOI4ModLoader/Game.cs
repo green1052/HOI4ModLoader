@@ -331,10 +331,23 @@ public static unsafe class Game
 public static unsafe partial class Native
 {
     /// <summary>An aligned qword at <paramref name="at"/> can be read: committed, not no-access or guard.</summary>
-    public static bool Readable(nint at)
+    public static bool Readable(nint at) => Readable(at, (nuint)sizeof(nint));
+
+    /// <summary>
+    /// Whether [at, at + length) is memory that can be read: committed, and neither guarded nor inaccessible.
+    /// A wrong layout must be answered false, not fault.
+    /// </summary>
+    internal static bool Readable(nint at, nuint length)
     {
-        MemoryInfo info;
-        return VirtualQuery(at, &info, sizeof(MemoryInfo)) != 0 && info.State == 0x1000 && (info.Protect & 0x101) == 0; // MEM_COMMIT; PAGE_NOACCESS, PAGE_GUARD
+        for (nuint seen = 0; seen < length;)
+        {
+            MemoryInfo info;
+            if (VirtualQuery(at + (nint)seen, &info, sizeof(MemoryInfo)) == 0 || info.State != 0x1000 || (info.Protect & 0x101) != 0) return false; // MEM_COMMIT; PAGE_NOACCESS, PAGE_GUARD
+            var end = info.BaseAddress + info.RegionSize;
+            if (end <= at + (nint)seen) return false;
+            seen = (nuint)(end - at);
+        }
+        return true;
     }
 
     [StructLayout(LayoutKind.Sequential)]

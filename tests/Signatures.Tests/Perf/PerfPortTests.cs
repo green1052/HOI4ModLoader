@@ -22,6 +22,23 @@ public unsafe partial class PerfTests
         return [.. code];
     }
 
+    /// <summary>
+    /// mov rax, seen; mov [rax], rcx [; mov [rax+8], edx]; mov rax, counter; inc dword ptr [rax]; NOPs; ret. Notes its first
+    /// argument (with <paramref name="count"/>: the second too) and counts its runs, as a stand-in "original" the test reads back.
+    /// </summary>
+    private static byte[] Noting(nint seen, nint counter, bool count = false)
+    {
+        var code = new List<byte> { 0x48, 0xB8 };
+        code.AddRange(BitConverter.GetBytes((ulong)seen));
+        code.AddRange([0x48, 0x89, 0x08]);
+        if (count) code.AddRange([0x89, 0x50, 0x08]);
+        code.AddRange([0x48, 0xB8]);
+        code.AddRange(BitConverter.GetBytes((ulong)counter));
+        code.AddRange([0xFF, 0x00]);
+        code.AddRange(Nops());
+        return [.. code];
+    }
+
     /// <summary>mov eax, value; NOPs; ret: a stand-in "original" that answers with <paramref name="value"/>.</summary>
     private static byte[] Answering(int value)
     {
@@ -804,6 +821,178 @@ public unsafe partial class PerfTests
         }
     }
 
+    /// <summary>
+    /// Only "file not found" and "path not found" are remembered as missing: a file the disk refuses is asked for again.
+    /// One marked for deletion with a handle still open is "delete pending", which reads as access denied.
+    /// </summary>
+    [Fact]
+    public void OnlyNotFoundIsRememberedAsMissing()
+    {
+        var slot = Perf.Vfs.Import("GetFileAttributesExW");
+        Assert.True(slot != null, "the test host's exe imports no GetFileAttributesExW from KERNEL32.dll");
+        int Call(ushort* path, int level, void* information) => (*(delegate* unmanaged<ushort*, int, void*, int>*)slot)(path, level, information);
+        var game = Directory.CreateTempSubdirectory("hoi4 perf ").FullName;
+        var file = Path.Combine(game, "in use.json");
+        var page = ExecutablePage();
+        Patches.Owner = "Signatures.Tests";
+        try
+        {
+            File.WriteAllText(file, "{}");
+            Perf.State = new PerfState { QpcFrequency = 10_000_000, hourly_update = page, daily_update = page + 64 };
+            Put(page, Padding());
+            Put(page + 64, Padding());
+            Assert.Equal(PerfFeature.Vfs, Perf.Vfs.Install(game, ref Perf.State));
+            FileAttributeData data;
+            fixed (char* f = file)
+            {
+                // The file is marked for deletion while a handle stays open: delete pending
+                var handle = CreateFileW((ushort*)f, 0x10000, 7, 0, 3, 0, 0); // DELETE, all sharing, OPEN_EXISTING
+                Assert.True(handle != (nint)(-1));
+                var deletion = stackalloc byte[1]; // FILE_DISPOSITION_INFO: DeleteFile
+                *deletion = 1;
+                Assert.True(SetFileInformationByHandle(handle, 4, deletion, 1)); // FileDispositionInfo
+                SetLastError(0);
+                Assert.Equal(0, Call((ushort*)f, 0, &data)); // the disk's refusal, which is no "not found"
+                Assert.Equal(5u, GetLastError()); // ERROR_ACCESS_DENIED
+                _ = CloseHandle(handle); // ...and the file is gone
+                File.WriteAllText(file, "{}"); // whole again
+                Assert.Equal(1, Call((ushort*)f, 0, &data)); // the disk is asked once more, and answers
+            }
+        }
+        finally
+        {
+            Perf.Vfs.Detach();
+            Patches.Revert("Signatures.Tests");
+            Patches.Owner = null;
+            Perf.State = default;
+            _ = VirtualFree(page, 0, 0x8000);
+            try { Directory.Delete(game, true); }
+            catch (IOException) { }
+        }
+    }
+
+    /// <summary>
+    /// Vfs's FindFirstFileW detour end to end, through the import table of the test host's own exe. That imports no
+    /// FindFirstFileW, so for the test the slot of a longer KERNEL32 import is pointed at FindFirstFileW and its name
+    /// replaced, which is what Vfs looks imports up by. A folder that was missing stays missing with its error, whatever
+    /// the disk says since; what was found is asked for again, as is anything outside the game and the workshop.
+    /// </summary>
+    [Fact]
+    public void AMissingFolderStaysMissingInTheFileCache()
+    {
+        const string function = "FindFirstFileW";
+        var find = GetProcAddress(GetModuleHandleW("kernel32.dll"), function);
+        Assert.NotEqual(0, find);
+        nint* slot = null;
+        nint nameAt = 0;
+        byte[]? oldName = null;
+        nint old = 0;
+        // The slot of the first KERNEL32 import whose name is at least as long, other than the attributes detour's
+        nint* Borrow()
+        {
+            var @base = GetModuleHandleW(null!);
+            var directory = *(int*)(@base + *(int*)(@base + 0x3C) + 24 + 112 + 8); // OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT]
+            for (var import = @base + directory; *(int*)(import + 12) != 0; import += 20)
+            {
+                if (!string.Equals(Marshal.PtrToStringAnsi(@base + *(int*)(import + 12)), "KERNEL32.dll", StringComparison.OrdinalIgnoreCase) || *(int*)import == 0) continue;
+                var slots = (nint*)(@base + *(int*)(import + 16));
+                for (var name = (ulong*)(@base + *(int*)import); *name != 0; name++, slots++)
+                {
+                    var text = @base + (int)*name + 2; // past the hint
+                    var length = 0;
+                    while (*(byte*)(text + length) != 0) length++;
+                    if (length < function.Length || Marshal.PtrToStringAnsi(text) == "GetFileAttributesExW") continue;
+                    nameAt = text;
+                    oldName = new ReadOnlySpan<byte>((void*)text, length + 1).ToArray();
+                    old = *slots;
+                    Write(text, [.. "FindFirstFileW"u8, 0]);
+                    Write((nint)slots, BitConverter.GetBytes(find));
+                    return slots;
+                }
+            }
+            return null;
+        }
+        static void Write(nint at, byte[] bytes)
+        {
+            _ = VirtualProtect(at, bytes.Length, 0x04, out var previous); // PAGE_READWRITE: the import table is read-only
+            bytes.CopyTo(new Span<byte>((void*)at, bytes.Length));
+            _ = VirtualProtect(at, bytes.Length, previous, out _);
+        }
+        var game = Directory.CreateTempSubdirectory("hoi4 perf ").FullName;
+        var missing = Path.Combine(game, "missing");
+        var present = Path.Combine(game, "present");
+        var outside = Path.Combine(Path.GetTempPath(), "hoi4 perf " + Guid.NewGuid().ToString("N"), "folder");
+        var page = ExecutablePage();
+        Patches.Owner = "Signatures.Tests";
+        try
+        {
+            Directory.CreateDirectory(present);
+            slot = Borrow();
+            Assert.True(slot != null, "the test host's exe imports no KERNEL32 function with a name as long as FindFirstFileW");
+            nint Find(ushort* path, void* data) => (*(delegate* unmanaged<ushort*, void*, nint>*)slot)(path, data); // through the import: what the slot holds now
+            void* data = stackalloc byte[592]; // WIN32_FIND_DATAW
+            fixed (char* m = Path.Combine(missing, "*"), p = Path.Combine(present, "*"), o = Path.Combine(outside, "*"))
+            {
+                Assert.Equal((nint)(-1), Find((ushort*)m, data)); // unhooked: the disk
+                Perf.State = new PerfState { QpcFrequency = 10_000_000, hourly_update = page, daily_update = page + 64 };
+                Put(page, Padding());
+                Put(page + 64, Padding());
+                Assert.Equal(PerfFeature.Vfs, Perf.Vfs.Install(game, ref Perf.State));
+                Assert.NotEqual((nint)find, *slot); // the import points at the detour now
+
+                SetLastError(0);
+                Assert.Equal((nint)(-1), Find((ushort*)m, data)); // a miss: the disk's "no such path", and the folder remembered
+                Assert.Equal(3u, GetLastError());
+                Directory.CreateDirectory(missing);
+                SetLastError(0);
+                Assert.Equal((nint)(-1), Find((ushort*)m, data)); // a hit: still missing, whatever the disk says since
+                Assert.Equal(3u, GetLastError());
+
+                var handle = Find((ushort*)p, data);
+                Assert.NotEqual((nint)(-1), handle); // a folder that is there is found...
+                _ = FindClose(handle);
+                Directory.Delete(present);
+                SetLastError(0);
+                Assert.Equal((nint)(-1), Find((ushort*)p, data)); // ...and gone, the disk is asked once...
+                Assert.Equal(3u, GetLastError());
+                Directory.CreateDirectory(present);
+                Assert.Equal((nint)(-1), Find((ushort*)p, data)); // ...before the folder is remembered missing
+
+                SetLastError(0);
+                Assert.Equal((nint)(-1), Find((ushort*)o, data)); // outside the game and the workshop: never kept...
+                Assert.Equal(3u, GetLastError());
+                Directory.CreateDirectory(outside);
+                handle = Find((ushort*)o, data);
+                Assert.NotEqual((nint)(-1), handle); // ...so the disk answers each time
+                _ = FindClose(handle);
+
+                Perf.Vfs.Detach(); // the first hourly tick
+                Assert.Equal((nint)find, *slot);
+                handle = Find((ushort*)m, data);
+                Assert.NotEqual((nint)(-1), handle); // the table gone: the folder that appeared since
+                _ = FindClose(handle);
+            }
+        }
+        finally
+        {
+            Perf.Vfs.Detach();
+            if (slot != null) // the exe's import back as it was
+            {
+                Write((nint)slot, BitConverter.GetBytes(old));
+                Write(nameAt, oldName!);
+            }
+            Patches.Revert("Signatures.Tests");
+            Patches.Owner = null;
+            Perf.State = default;
+            _ = VirtualFree(page, 0, 0x8000);
+            foreach (var dir in new[] { game, Path.GetDirectoryName(outside) })
+            {
+                try { Directory.Delete(dir!, true); }
+                catch (IOException) { }
+            }
+        }
+    }
+
     // ---- Perf.Zlib.cs ----
 
     [UnmanagedCallersOnly]
@@ -814,11 +1003,10 @@ public unsafe partial class PerfTests
         return 0;
     }
 
-    [UnmanagedCallersOnly]
-    private static int ZngInflate(nint zng, int flush)
+    // As zlib-ng goes: a byte in, a byte out, and the totals (size_t) growing past 32 bits. zng_stream: next_in 0x00,
+    // avail_in 0x08, total_in 0x10, next_out 0x18, avail_out 0x20, total_out 0x28, msg 0x30, data_type 0x58, adler 0x5C.
+    private static int ByteThrough(nint zng, int flush)
     {
-        // As zlib-ng goes: a byte in, a byte out, and the totals (size_t) growing past 32 bits. zng_stream: next_in 0x00,
-        // avail_in 0x08, total_in 0x10, next_out 0x18, avail_out 0x20, total_out 0x28, msg 0x30, data_type 0x58, adler 0x5C.
         _zngCalls++;
         if (*(uint*)(zng + 0x08) != 0)
         {
@@ -838,6 +1026,9 @@ public unsafe partial class PerfTests
         *(uint*)(zng + 0x5C) = 0xDEADBEEF; // adler
         return flush; // what it was given
     }
+
+    [UnmanagedCallersOnly]
+    private static int ZngInflate(nint zng, int flush) => ByteThrough(zng, flush);
 
     [UnmanagedCallersOnly]
     private static int ZngInflateReset(nint zng)
@@ -969,4 +1160,182 @@ public unsafe partial class PerfTests
             _ = VirtualFree(page, 0, 0x8000);
         }
     }
+
+    [UnmanagedCallersOnly]
+    private static int ZngDeflateInit2(nint zng, int level, int method, int windowBits, int memLevel, int strategy)
+    {
+        _zngCalls++;
+        _deflateArgs = (level, method, windowBits, memLevel, strategy);
+        *(nint*)(zng + 0x30) = _zngDeflateInitResult != 0 ? 0x2A2A : 0; // msg
+        return _zngDeflateInitResult;
+    }
+
+    [UnmanagedCallersOnly]
+    private static int ZngDeflate(nint zng, int flush) => ByteThrough(zng, flush); // the same stream layout, the same byte in and out
+
+    [UnmanagedCallersOnly]
+    private static int ZngDeflateReset(nint zng)
+    {
+        _zngCalls++;
+        *(nuint*)(zng + 0x10) = 0;
+        *(nuint*)(zng + 0x28) = 0;
+        *(nint*)(zng + 0x30) = 0x5566; // msg
+        return 0;
+    }
+
+    [UnmanagedCallersOnly]
+    private static int ZngDeflateEnd(nint zng)
+    {
+        _zngCalls++;
+        *(nint*)(zng + 0x30) = 0x7788; // msg
+        return 0;
+    }
+
+    private static (int Level, int Method, int WindowBits, int MemLevel, int Strategy) _deflateArgs;
+    private static int _zngDeflateInitResult;
+
+    /// <summary>
+    /// Zlib's deflate family, on stand-ins for the game's zlib and a zlib-ng of the test's own: a stream the game
+    /// initializes gets a bridge seeded from its buffers, zlib-ng sees the game's arguments, and each call's buffers are
+    /// lent to it and written back (totals cut to the game's 32 bits); a failed init leaves no bridge; a stream that is
+    /// not ours, or that carries an inflate's bridge, is the game's own; the end frees the bridge; a family is hooked whole
+    /// or not at all.
+    /// </summary>
+    [Fact]
+    public void DeflateStreamsAreLentToZlibNg()
+    {
+        var page = ExecutablePage();
+        nint init2 = page, deflate = page + 64, reset = page + 128, end = page + 192;
+        var stream = (byte*)NativeMemory.AllocZeroed(0x58); // the game's z_stream, laid out as in the inflate test
+        var other = (byte*)NativeMemory.AllocZeroed(0x58);
+        var input = (byte*)NativeMemory.AllocZeroed(4);
+        var output = (byte*)NativeMemory.AllocZeroed(8);
+        var foreign = (byte*)NativeMemory.AllocZeroed(0x80); // a bridge of the inflate family's, in the test's memory
+        Patches.Owner = "Signatures.Tests";
+        try
+        {
+            // The game's zlib, each stand-in answering with a number of its own: the test sees who answered
+            var k = 0;
+            foreach (var at in new[] { init2, deflate, reset, end })
+                Put(at, Answering(-99 - k++));
+            var init = (delegate* unmanaged<nint, int, int, int, int, int, byte*, int, int>)init2; // deflateInit2_(strm, level, method, windowBits, memLevel, strategy, version, stream_size)
+            var run = (delegate* unmanaged<nint, int, int>)deflate;
+            fixed (byte* version = "1.2.8"u8, later = "2.0.1"u8)
+                Assert.Equal(-99, init((nint)stream, -1, 8, 15, 8, 0, version, 0x58)); // unhooked: the stand-ins
+
+            var zng = new Dictionary<string, nint>
+            {
+                ["zng_deflateInit2"] = (nint)(delegate* unmanaged<nint, int, int, int, int, int, int>)&ZngDeflateInit2,
+                ["zng_deflate"] = (nint)(delegate* unmanaged<nint, int, int>)&ZngDeflate,
+                ["zng_deflateReset"] = (nint)(delegate* unmanaged<nint, int>)&ZngDeflateReset,
+                ["zng_deflateEnd"] = (nint)(delegate* unmanaged<nint, int>)&ZngDeflateEnd,
+            };
+            Perf.State = new PerfState { z_deflate_init2 = init2, z_deflate = deflate, z_deflate_reset = reset, z_deflate_end = end };
+            Assert.Equal((PerfFeature)0, Perf.Zlib.Install(name => name == "zng_deflateEnd" ? 0 : zng.GetValueOrDefault(name), ref Perf.State)); // zlib-ng without an end: that family stays the game's own, whole
+            fixed (byte* version = "1.2.8"u8)
+                Assert.Equal(-99, init((nint)stream, -1, 8, 15, 8, 0, version, 0x58));
+            Assert.Equal(PerfFeature.Zlib, Perf.Zlib.Install(zng.GetValueOrDefault, ref Perf.State));
+
+            fixed (byte* version = "1.2.8"u8, later = "2.0.1"u8)
+            {
+                // The game's own checks on a stream it is asked to initialize
+                Assert.Equal(-99, init((nint)other, 6, 8, 15, 8, 0, later, 0x58)); // another major version: the game's own call
+                Assert.Equal(-99, init((nint)other, 6, 8, 15, 8, 0, version, 0x50)); // ...as with a stream of another size
+                Assert.Equal(0, *(nint*)(other + 0x28));
+
+                *(nint*)(stream + 0x00) = (nint)input; // next_in
+                *(uint*)(stream + 0x08) = 3; // avail_in
+                *(nint*)(stream + 0x10) = (nint)output; // next_out
+                *(uint*)(stream + 0x18) = 8; // avail_out
+                Assert.Equal(0, init((nint)stream, 6, 8, 15, 8, 0, version, 0x58)); // through zlib-ng now
+                Assert.Equal((6, 8, 15, 8, 0), _deflateArgs); // with the game's arguments
+                var bridge = *(nint*)(stream + 0x28); // state: the bridge
+                Assert.NotEqual(0, bridge);
+                Assert.Equal(0x484F49345A4E4731UL, *(ulong*)bridge); // its magic, "HOI4ZNG1"
+                Assert.Equal((nint)stream, *(nint*)(bridge + 8)); // the stream it belongs to...
+                Assert.Equal(1, *(int*)(bridge + 0x10)); // ...a deflate's
+                Assert.Equal((nint)input, *(nint*)(bridge + 0x18)); // zlib-ng's stream seeded with what the game set
+                Assert.Equal(3u, *(uint*)(bridge + 0x20));
+
+                Assert.Equal(4, run((nint)stream, 4)); // what zlib-ng made of the call
+                Assert.Equal((nint)input + 1, *(nint*)(stream + 0x00)); // one byte read...
+                Assert.Equal(2u, *(uint*)(stream + 0x08));
+                Assert.Equal((nint)output + 1, *(nint*)(stream + 0x10)); // ...one written
+                Assert.Equal(7u, *(uint*)(stream + 0x18));
+                Assert.Equal(0x5A, output[0]);
+                Assert.Equal(1u, *(uint*)(stream + 0x0C)); // the totals as the game's zlib keeps them, 32 bit
+                Assert.Equal(3u, *(uint*)(stream + 0x1C));
+                Assert.Equal(64, *(int*)(stream + 0x48)); // data_type
+                Assert.Equal(0xDEADBEEFu, *(uint*)(stream + 0x4C)); // adler
+                Assert.Equal(0, *(nint*)(stream + 0x20)); // msg
+
+                *(uint*)(stream + 0x0C) = 5;
+                Assert.Equal(0, ((delegate* unmanaged<nint, int>)reset)((nint)stream)); // a reset leaves the buffers alone, and hands zlib-ng's totals back
+                Assert.Equal(0u, *(uint*)(stream + 0x0C));
+                Assert.Equal(0x5566, *(nint*)(stream + 0x20));
+                Assert.Equal((nint)input + 1, *(nint*)(stream + 0x00));
+
+                // Not ours: a stream the game initialized itself, and one carrying an inflate family's bridge: the game's own calls
+                Assert.Equal(-100, run((nint)other, 0));
+                Assert.Equal(-101, ((delegate* unmanaged<nint, int>)reset)((nint)other));
+                *(ulong*)foreign = 0x484F49345A4E4731UL;
+                *(nint*)(foreign + 8) = (nint)other;
+                *(int*)(foreign + 0x10) = 0; // an inflate's
+                *(nint*)(other + 0x28) = (nint)foreign;
+                Assert.Equal(-100, run((nint)other, 0));
+                Assert.Equal(-102, ((delegate* unmanaged<nint, int>)end)((nint)other)); // and not freed by us
+                Assert.Equal((nint)foreign, *(nint*)(other + 0x28));
+                *(nint*)(other + 0x28) = 0;
+
+                Assert.Equal(0, ((delegate* unmanaged<nint, int>)end)((nint)stream)); // the end frees the bridge
+                Assert.Equal(0, *(nint*)(stream + 0x28));
+                Assert.Equal(0x7788, *(nint*)(stream + 0x20));
+                Assert.Equal(-100, run((nint)stream, 0)); // what is left of the stream is the game's zlib's business
+
+                // A failed init: no bridge stays in the stream, and zlib-ng's answer and message are the game's
+                _zngDeflateInitResult = -5;
+                Assert.Equal(-5, init((nint)other, 1, 8, 15, 9, 1, version, 0x58));
+                Assert.Equal((1, 8, 15, 9, 1), _deflateArgs);
+                Assert.Equal(0, *(nint*)(other + 0x28));
+                Assert.Equal(0x2A2A, *(nint*)(other + 0x20));
+                Assert.Equal(-100, run((nint)other, 0));
+                _zngDeflateInitResult = 0;
+            }
+        }
+        finally
+        {
+            Patches.Revert("Signatures.Tests.Deflate");
+            Patches.Revert("Signatures.Tests");
+            Patches.Owner = null;
+            Perf.State = default;
+            foreach (var block in new[] { stream, other, input, output, foreign })
+                NativeMemory.Free((void*)block);
+            _ = VirtualFree(page, 0, 0x8000);
+        }
+    }
+
+    [LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    private static partial nint GetModuleHandleW(string name);
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    private static partial nint GetProcAddress(nint module, [MarshalAs(UnmanagedType.LPStr)] string name);
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool VirtualProtect(nint address, nint size, uint newProtect, out uint oldProtect);
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool FindClose(nint handle);
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    private static partial nint CreateFileW(ushort* name, uint access, uint share, nint security, uint disposition, uint flags, nint template);
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetFileInformationByHandle(nint file, int infoClass, void* information, uint size);
+
+    [LibraryImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CloseHandle(nint handle);
 }
