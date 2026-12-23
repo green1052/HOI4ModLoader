@@ -72,4 +72,23 @@ public class SignatureTests
 
     [Fact]
     public void FoundGuiPatches() => Assert.Equal(4, GuiPatches().Count);
+
+    /// <summary>
+    /// IsA follows the RTTI class hierarchy without building strings, as the multiplayer check polls it every 250 ms. A fake
+    /// object: one whose vtable is the exe's own CNetworkServer one.
+    /// </summary>
+    [Fact]
+    public unsafe void IsAFollowsTheHierarchyWithoutAllocating()
+    {
+        var image = Game.Value;
+        nint server = image.VTable("CNetworkServer");
+        var obj = (nint)(&server);
+        Assert.True(image.IsA(obj, "CNetworkServer"));
+        Assert.True(image.IsA(obj, "CServer"));
+        Assert.False(image.IsA(obj, "CProxyServer"));
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        image.IsA(obj, "CProxyServer");
+        Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+    }
 }

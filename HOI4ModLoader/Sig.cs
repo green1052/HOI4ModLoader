@@ -40,6 +40,9 @@ public sealed unsafe partial class Image
     /// <summary>The running hoi4.exe.</summary>
     public static readonly Image Game = new(NativeLibrary.GetMainProgramHandle());
 
+    /// <summary>Where the image is mapped: an address is <see cref="Base"/> plus its RVA.</summary>
+    internal nint Base => _base;
+
     /// <summary>
     /// Guards the lookup caches and <see cref="Patches.Originals"/>: game threads look up lazily while a reload adds to them.
     /// </summary>
@@ -285,17 +288,26 @@ public sealed unsafe partial class Image
 
     /// <summary>
     /// Whether the C++ object at <paramref name="obj"/> is or derives from <paramref name="className"/>, like dynamic_cast,
-    /// via the RTTI class hierarchy.
+    /// via the RTTI class hierarchy. Builds no string: the multiplayer check polls it every 250 ms.
     /// </summary>
     public bool IsA(nint obj, string className)
     {
-        var locator = *(nint*)(*(nint*)obj - 8);
+        var locator = (nint)(*(long*)(*(nint*)obj - 8) - _pointerBase) + _base;
         var hierarchy = _base + *(int*)(locator + 16);
         var bases = _base + *(int*)(hierarchy + 12);
-        var name = $".?AV{className}@@";
         for (int i = 0, n = *(int*)(hierarchy + 8); i < n; i++)
-            if (Marshal.PtrToStringAnsi(_base + *(int*)(_base + *(int*)(bases + 4 * i)) + 16) == name) return true;
+            if (Named(_base + *(int*)(_base + *(int*)(bases + 4 * i)) + 16, className)) return true;
         return false;
+    }
+
+    /// <summary>Whether the RTTI type descriptor's name at <paramref name="at"/> is ".?AV{className}@@", read byte by byte.</summary>
+    private static bool Named(nint at, string className)
+    {
+        if (*(uint*)at != 0x56413F2E) return false; // ".?AV"
+        for (var i = 0; i < className.Length; i++)
+            if (*(byte*)(at + 4 + i) != className[i]) return false;
+        var end = at + 4 + className.Length;
+        return *(byte*)end == '@' && *(byte*)(end + 1) == '@' && *(byte*)(end + 2) == 0;
     }
 
     private List<nint> FindData(byte[] needle)

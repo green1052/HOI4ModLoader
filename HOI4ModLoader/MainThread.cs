@@ -15,6 +15,8 @@ public static class MainThread
 
     private static readonly int Id = Environment.CurrentManagedThreadId; // plugins load on the main thread
     private static readonly List<Timer> Timers = [];
+    private static readonly List<Timer> Due = []; // Timers as they were when the pass began: a timer may reload plugins, changing the list
+    private static bool _inPass;                  // PeekMessageW can be entered again by a timer that pumps messages: that pass waits
     private static IHook<PeekMessageFn>? _hook;
     private static readonly Logger Log = new("MainThread");
 
@@ -59,21 +61,28 @@ public static class MainThread
         var due = false; // most ticks have nothing due: skip copying the list
         foreach (var timer in Timers)
             if (now >= timer.Next) { due = true; break; }
-        if (!due) return;
-        foreach (var timer in Timers.ToArray()) // a timer may reload plugins, changing the list
+        if (!due || _inPass) return;
+        _inPass = true;
+        try
         {
-            if (now < timer.Next || !Timers.Contains(timer)) continue;
-            timer.Next = now + timer.IntervalMs;
-            var crumb = Breadcrumb.Enter(timer.Label);
-            try { timer.Action(); }
-            catch (Exception e)
+            Due.Clear();
+            Due.AddRange(Timers);
+            foreach (var timer in Due)
             {
-                if (timer.Failed) continue;
-                timer.Failed = true; // log once
-                Log.Error(e.ToString());
+                if (now < timer.Next || !Timers.Contains(timer)) continue; // removed since the pass began: a timer may reload plugins
+                timer.Next = now + timer.IntervalMs;
+                var crumb = Breadcrumb.Enter(timer.Label);
+                try { timer.Action(); }
+                catch (Exception e)
+                {
+                    if (timer.Failed) continue;
+                    timer.Failed = true; // log once
+                    Log.Error(e.ToString());
+                }
+                finally { Breadcrumb.Leave(crumb); }
             }
-            finally { Breadcrumb.Leave(crumb); }
         }
+        finally { _inPass = false; }
     }
 
     private sealed class Timer(Action action, long intervalMs, nint label)

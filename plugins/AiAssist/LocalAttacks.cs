@@ -96,14 +96,20 @@ public unsafe partial class AiAssist
     private static int RuledOut(nint me, int tag, nint from, nint to)
     {
         bool? noPocket = null; // the flood fills run once, only when a rule asks
-        bool NoPocket() => noPocket ??= Province.Pocket(me, tag, to) == 0 && Relief(me, tag, to) == 0;
-        if (Grads.ContainsKey(tag) && !Exhausted(to) && NoPocket()) return Steered;
-        if (_holdLine && OnThinLine(tag, from) && NoPocket()) return Steered;
+        if (Grads.ContainsKey(tag) && !Exhausted(to) && NoPocket(me, tag, to, ref noPocket)) return Steered;
+        if (_holdLine && OnThinLine(tag, from) && NoPocket(me, tag, to, ref noPocket)) return Steered;
         if (_armorTerrain && BadForArmor(tag, from, to)) return Steered;
-        if (LostLately(tag, to) && NoPocket()) return Steered;
-        if (_supplyAware && Province.Starved(me, tag, from, to, _supplyShare) && NoPocket()) return Unsupplied;
+        if (LostLately(tag, to) && NoPocket(me, tag, to, ref noPocket)) return Steered;
+        if (_supplyAware && Province.Starved(me, tag, from, to, _supplyShare) && NoPocket(me, tag, to, ref noPocket)) return Unsupplied;
         return 0;
     }
+
+    /// <summary>
+    /// The target is in no pocket of ours and opens no corridor to one; <paramref name="known"/> keeps the answer for the
+    /// rules of one call (null: not asked yet). A static helper, since a capturing local function allocates on AI threads.
+    /// </summary>
+    private static bool NoPocket(nint me, int tag, nint to, ref bool? known) =>
+        known ??= Province.Pocket(me, tag, to) == 0 && Relief(me, tag, to) == 0;
 
     // tag -> (game hour, world, provinces on fronts too thin to attack from). Replaced whole, never mutated.
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, (int Hour, int World, HashSet<nint> Provinces)> ThinLines = new();

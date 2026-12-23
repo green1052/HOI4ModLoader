@@ -724,12 +724,25 @@ public unsafe partial class AiAssist
             var target = Game.Id(to);
             // While a feint runs only it attacks (and pins next to it); then the axis, and a pincer's second arm.
             if (FeintCore(general, tag, hour) is { } feint)
-                return feint.Contains(target) || Province.Divisions(to) > 0 && Strong(from, to) && Game.Neighbours(to).Any(feint.Contains);
-            var second = SecondCore(general, tag, hour);
-            bool OnArm(int id) => axis.Core.Contains(id) || second != null && second.Contains(id);
-            return OnArm(target) || Province.Divisions(to) > 0 && Strong(from, to) && Game.Neighbours(to).Any(OnArm);
+                return Serves(target, from, to, feint, null);
+            return Serves(target, from, to, axis.Core, SecondCore(general, tag, hour));
         }
         return true;
+    }
+
+    /// <summary>
+    /// An attack from <paramref name="from"/> on <paramref name="to"/> serves a breakthrough axis' <paramref name="core"/>
+    /// (or a pincer's <paramref name="second"/> arm): its target is on it, or it pins the enemy stack there (it passes
+    /// vanilla's strength test) while a province next to <paramref name="to"/> is on it. Plain loops, no LINQ: this runs for
+    /// every attack candidate on AI threads, so it must not allocate.
+    /// </summary>
+    private static bool Serves(int target, nint from, nint to, HashSet<int> core, HashSet<int>? second)
+    {
+        if (core.Contains(target) || second != null && second.Contains(target)) return true;
+        if (Province.Divisions(to) <= 0 || !Strong(from, to)) return false;
+        foreach (var id in Game.Neighbours(to))
+            if (core.Contains(id) || second != null && second.Contains(id)) return true;
+        return false;
     }
 
     /// <summary>Our stack in <paramref name="from"/> passes vanilla's strength test for a local attack on <paramref name="to"/> (divisions, forts).</summary>
