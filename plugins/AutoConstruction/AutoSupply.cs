@@ -2,7 +2,7 @@ using HOI4ModLoader;
 
 namespace AutoConstruction;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static class SupplySignatures
 {
     /// <summary>
@@ -32,7 +32,7 @@ public static class SupplySignatures
 /// </summary>
 public unsafe partial class AutoConstruction
 {
-    // Layouts for HOI4 1.19.3 (the network, its nodes and the railways are the loader's: Game.SupplyNetwork, Province.Railways).
+    // Layouts for HOI4 1.20.2.1 (the network, its nodes and the railways are the loader's: Game.SupplyNetwork, Province.Railways).
     private const int LandNodes = 0x2C0;                                                                  // supply network: {int province, int node}
     private const int KindOfNode = 8, Capital = 12, SupplyIn = 56, SupplyLeft = 64, Connected = 152, NavalNode = 3;
     // In game time, so a fix still being built isn't queued again at high speed. A shortage counts after a week (an advance
@@ -82,7 +82,7 @@ public unsafe partial class AutoConstruction
         var starving = new Dictionary<nint, int>(); // province -> divisions low on supply there
         foreach (var unit in Game.Units(country))
         {
-            if (!Division.IsLand(unit) || !Division.LowSupply(unit)) continue;
+            if (unit == 0 || !Division.IsLand(unit) || !Division.LowSupply(unit)) continue;
             var province = Division.Location(unit);
             if (province != 0) starving[province] = starving.GetValueOrDefault(province) + 1;
         }

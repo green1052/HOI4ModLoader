@@ -2,7 +2,7 @@ using HOI4ModLoader;
 
 namespace ArmySupport;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static partial class Signatures
 {
     /// <summary>Sets an air wing's aggressiveness (the wing panel's dropdown). No country field.</summary>
@@ -31,7 +31,7 @@ public unsafe partial class ArmySupport
     /// <summary>Binds a choice of off and the game's values of a wing setting: its value, or -1 when off.</summary>
     private int WingSetting(string key, string[] names, int defaultChoice, string description)
     {
-        string[] choices = [.. names.Select((name, i) => Loc.Get($"com.green1052.armysupport.{key}{i}", name))];
+        string[] choices = WingChoices(key, names);
         Config.Choices("Air", key, () => choices);
         var picked = Config.Bind("Air", key, choices[defaultChoice], description);
         var choice = Array.FindIndex(choices, c => c.Equals(picked, StringComparison.OrdinalIgnoreCase));
@@ -58,8 +58,8 @@ public unsafe partial class ArmySupport
         if (air == 0) return;
         var wings = new List<nint>();
         foreach (var pool in Native.PdxArray(air + PoolsOfAir))
-            foreach (var wing in Native.PdxArray(pool + WingsOfPool))
-                if (*(uint*)(wing + MissionMask) is not (0 or Exercise)) wings.Add(wing);
+            foreach (var wing in pool == 0 ? [] : Native.PdxArray(pool + WingsOfPool))
+                if (wing != 0 && *(uint*)(wing + MissionMask) is not (0 or Exercise)) wings.Add(wing);
         if (_deployedWorld != Game.Generation) // another game: its wings on a mission were deployed before we looked
         {
             (_deployedWorld, _deployed) = (Game.Generation, [.. wings]);

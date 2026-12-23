@@ -4,7 +4,7 @@ using Reloaded.Hooks.Definitions.X64;
 
 namespace ArmySupport;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static partial class Signatures
 {
     /// <summary>CNavalMissionSetTypeCommand ctor (mem[0x48], CTaskForce*, int mission); the word at +0x44 (+0x45 stop training at max) is hardcoded to 1.</summary>
@@ -36,7 +36,7 @@ public static partial class Signatures
 /// </summary>
 public unsafe partial class ArmySupport
 {
-    // Layouts for HOI4 1.19.3.
+    // Layouts for HOI4 1.20.2.1.
     private const int InvasionOrder = 3;
     private const int FleetsOfCountry = 0x278, TaskForcesOfFleet = 0xB8, CombatOfTaskForce = 0x1B4, MissionOfTaskForce = 0x374;
     private const int ParentOfTaskForce = 0x4B0, ActivityOfTaskForce = 0x4B8;
@@ -149,7 +149,7 @@ public unsafe partial class ArmySupport
 
         var groups = new HashSet<nint>();
         foreach (var unit in Game.Units(country))
-            if (Division.Group(unit) is var group && group != 0) groups.Add(group);
+            if (unit != 0 && Division.Group(unit) is var group && group != 0) groups.Add(group);
         foreach (var group in groups)
         foreach (var order in Native.PdxArray(group + InvasionOrders))
         {

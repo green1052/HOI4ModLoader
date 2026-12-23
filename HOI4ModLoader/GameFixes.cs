@@ -48,7 +48,7 @@ internal static unsafe class GameFixes
         {
             if (operative != 0 && !Holds(agency, operative))
                 foreach (var country in Game.Countries)
-                    if (*(nint*)(country + AgencyOfCountry) is var holder && holder != agency && Holds(holder, operative))
+                    if (country != 0 && *(nint*)(country + AgencyOfCountry) is var holder && holder != agency && Holds(holder, operative))
                     {
                         Log.Info($"an operative left its own agency (country {Game.Tag(country)}), not the one the game named");
                         agency = holder;

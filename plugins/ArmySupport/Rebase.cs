@@ -2,7 +2,7 @@ using HOI4ModLoader;
 
 namespace ArmySupport;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static partial class Signatures
 {
     /// <summary>CAirBase: provinces of a strategic region in range (CPdxArray* outOrNull, region, base, long range, int maxCount) -> int: their count.</summary>
@@ -77,8 +77,9 @@ public unsafe partial class ArmySupport
             if (Native.Readable(b + StateOfBase) && *(nint*)(b + StateOfBase) != 0) free[b] = _freeCapacity(b); // land bases, as the game rebases; a base freed this tick (captured) is unreadable
         var moved = 0;
         foreach (var pool in Native.PdxArray(air + PoolsOfAir))
-        foreach (var wing in Native.PdxArray(pool + WingsOfPool))
+        foreach (var wing in pool == 0 ? [] : Native.PdxArray(pool + WingsOfPool))
         {
+            if (wing == 0) continue;
             var region = *(nint*)(wing + MissionRegion);
             var mask = *(uint*)(wing + MissionMask);
             if (region == 0 || mask == 0 || (mask & Exercise) != 0 || *(nint*)(wing + AttachedArmy) != 0 || *(long*)(wing + Destination) != 0) continue;

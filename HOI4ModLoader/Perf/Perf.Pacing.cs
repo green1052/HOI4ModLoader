@@ -238,10 +238,14 @@ internal static unsafe partial class Perf
                     var hours = State.HourlySeq;
                     var days = State.DailySeq;
                     hook.OriginalFunction(cmd);
-                    var now = Now();
-                    if (!TrySample(now, out var frame)) break;
-                    frame = frame with { TickAdvanced = State.HourlySeq > hours, Daily = State.DailySeq > days };
-                    if (!NextTickFits(ref State, in frame, ticks, (now - start) * msPerTick, HourlyMs)) break;
+                    try // guarded here: the hook's own guard would run the original again, a second game hour
+                    {
+                        var now = Now();
+                        if (!TrySample(now, out var frame)) break;
+                        frame = frame with { TickAdvanced = State.HourlySeq > hours, Daily = State.DailySeq > days };
+                        if (!NextTickFits(ref State, in frame, ticks, (now - start) * msPerTick, HourlyMs)) break;
+                    }
+                    catch (Exception e) { Log.Once("speed 5 pacing", e); break; }
                 }
             }
             finally { _inBatch = false; }

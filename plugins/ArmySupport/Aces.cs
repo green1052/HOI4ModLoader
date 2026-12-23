@@ -2,7 +2,7 @@ using HOI4ModLoader;
 
 namespace ArmySupport;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static partial class Signatures
 {
     /// <summary>In the AI's ace assignment: `mov r14,[rbx+Aces]; movsxd rax,[rbx+Aces+0Ch]`; Aces is the country's CPdxArray&lt;CAce*&gt;.</summary>
@@ -28,7 +28,7 @@ public static partial class Signatures
 /// </summary>
 public unsafe partial class ArmySupport
 {
-    // Layouts for HOI4 1.19.3.
+    // Layouts for HOI4 1.20.2.1.
     private const int AceSize = 0x38, AceRef = 0x08, WingRef = 0x18, AceOfCommand = 0x28, WingOfCommand = 0x30;
 
     private delegate* unmanaged<nint, nint> _wingOfAce, _aceOfWing;
@@ -56,6 +56,7 @@ public unsafe partial class ArmySupport
         var player = Game.ControlledTag;
         foreach (var country in Game.Countries)
         {
+            if (country == 0) continue;
             var tag = Game.Tag(country);
             var ours = tag == player;
             if (!ours && Multiplayer) continue; // other players' aces are theirs
@@ -81,8 +82,9 @@ public unsafe partial class ArmySupport
         if (air == 0) return;
         var free = new List<nint>();
         foreach (var pool in Native.PdxArray(air + PoolsOfAir))
-        foreach (var wing in Native.PdxArray(pool + WingsOfPool))
+        foreach (var wing in pool == 0 ? [] : Native.PdxArray(pool + WingsOfPool))
         {
+            if (wing == 0) continue;
             var ace = _aceOfWing(wing);
             if (ace == 0 || *(byte*)(ace + _alive) == 0) free.Add(wing);
         }

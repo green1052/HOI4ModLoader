@@ -4,7 +4,7 @@ using Reloaded.Hooks.Definitions.X64;
 
 namespace ArmySupport;
 
-/// <summary>Byte patterns (reverse engineered against HOI4 1.19.3), checked by tests\Signatures.Tests.</summary>
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
 public static partial class Signatures
 {
     /// <summary>Battle plan tool click (tool, input, hits) -> bool consumed. tool+144 drawing mode (4 = paradrop).</summary>
@@ -30,7 +30,7 @@ public static partial class Signatures
 /// </summary>
 public unsafe partial class ArmySupport
 {
-    // Layouts for HOI4 1.19.3.
+    // Layouts for HOI4 1.20.2.1.
     private const int ModeOfTool = 144, GroupOfTool = 136, ArmyGroupOfTool = 128, OrderOfTool = 560, ProvinceOfTool = 0x268, ParadropMode = 4;
     private const int ParadropOrder = 4, SourceOfOrder = 184, TargetsOfOrder = 112, InvasionOrders = 0xC8, MemberOfUnit = Division.MemberOffset;
     private const int OrderCounterOfCountry = 0x1B0, SourceCommandSize = 0x50;
@@ -148,7 +148,7 @@ public unsafe partial class ArmySupport
         var bases = Native.PdxArray(air + BasesOfAir);
         var groups = new HashSet<nint>();
         foreach (var unit in Game.Units(country))
-            if (Division.Group(unit) is var group && group != 0) groups.Add(group);
+            if (unit != 0 && Division.Group(unit) is var group && group != 0) groups.Add(group);
         foreach (var group in groups)
         foreach (var order in Native.PdxArray(group + InvasionOrders))
         {
@@ -169,7 +169,7 @@ public unsafe partial class ArmySupport
     {
         var wings = new List<nint>();
         foreach (var pool in Native.PdxArray(air + PoolsOfAir))
-        foreach (var wing in Native.PdxArray(pool + WingsOfPool))
+        foreach (var wing in pool == 0 ? [] : Native.PdxArray(pool + WingsOfPool))
             if (wing != 0 && (*(int*)(wing + UnitTransport) != 0 || *(int*)(wing + UnitTransportCapacity) != 0)) wings.Add(wing);
         return wings;
     }
