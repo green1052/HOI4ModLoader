@@ -30,6 +30,11 @@ public static unsafe class Allocator
         _free = (delegate* unmanaged<nint, void>)free;
     }
 
+    /// <summary>The heap functions themselves, once <see cref="Resolve"/> ran: what patches them hand to native code.</summary>
+    internal static nint MallocAddress => (nint)_malloc;
+    internal static nint CallocAddress => (nint)_calloc;
+    internal static nint FreeAddress => (nint)_free;
+
     /// <summary>Allocating from Load would crash the game (no heap yet): a plugin load error instead.</summary>
     private static void RequireHeap()
     {

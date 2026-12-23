@@ -99,6 +99,8 @@ public static class Loader
 
             // The loader's hooks first, so plugin hooks on the same function stack on top and reload cleanly.
             Patches.Owner = "HOI4ModLoader";
+            try { Perf.Install(config); } // first: it must find the game's functions before any hook changes them
+            catch (Exception e) { Log.Error($"perf: {e.Message}"); }
             try { GameFiles.Install(); }
             catch (Exception e) { Log.Error($"game files: {e.Message}"); }
             try { SettingsMods.Install(); }
@@ -203,6 +205,7 @@ public static class Loader
         }
         if (multiplayer == Multiplayer) return;
         Multiplayer = multiplayer;
+        Perf.SetMultiplayer(multiplayer);
         Log.Info(Multiplayer ? "multiplayer: game rule plugins off" : "single player: game rule plugins on");
         _reloadAt = long.MaxValue; // this reload covers any deferred one
         Reload();

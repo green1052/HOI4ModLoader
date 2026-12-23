@@ -91,6 +91,20 @@ public static unsafe partial class Patches
     }
 
     /// <summary>
+    /// Function hook onto a static <c>[UnmanagedCallersOnly]</c> method, for a hook the game calls on every task: it calls
+    /// the detour as native code, with no delegate marshalling. Nothing guards the detour or names it in the crash log:
+    /// what it must not let into the game, it catches itself. The original is called through
+    /// <see cref="IHook{T}.OriginalFunctionAddress"/>. Recorded like <see cref="Hook{T}"/>.
+    /// </summary>
+    internal static IHook<T> HookPointer<T>(nint at, void* detour) where T : Delegate
+    {
+        RequireOwner();
+        var hook = Hooks.CreateHook<T>(detour, at);
+        Restorable(at, () => hook.Activate(), hook.Disable, hook);
+        return hook;
+    }
+
+    /// <summary>
     /// Mid-function assembly hook, like a Harmony transpiler: replaces the instructions in [at, +length) with
     /// <paramref name="asm"/> (FASM, "use64" first), then continues after them.
     /// </summary>

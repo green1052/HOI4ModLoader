@@ -52,6 +52,13 @@ public sealed class Logger(string source)
         catch (Exception e) { Failed(what, e); }
     }
 
+    /// <summary>
+    /// Logs <paramref name="e"/> under <paramref name="what"/> the way <see cref="Guard"/> would: in full the first time,
+    /// then (once a minute) how often it repeated. For code no <see cref="Guard"/> wraps and that must not throw, such as
+    /// a detour the game calls as a raw function pointer.
+    /// </summary>
+    public void Once(string what, Exception e) => Failed(what, e);
+
     // Guard failures per source and what, counted since each was last logged. Static: AI threads guard too.
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Source, string What), int> Failures = new();
 
