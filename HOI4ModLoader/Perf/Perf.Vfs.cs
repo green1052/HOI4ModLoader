@@ -30,7 +30,8 @@ internal static unsafe partial class Perf
         private struct AttrEntry { public PathKey Key; public FileAttributeData Data; public int Ok; public uint Error; }
 
         private static readonly Lock Gate = new(); // the game reads its files from several threads while it starts: looked up and added under one lock
-        private static PathKey* _attrs, _dirs; // AttrCapacity AttrEntries and DirCapacity PathKeys
+        private static AttrEntry* _attrs; // AttrCapacity of them
+        private static PathKey* _dirs; // DirCapacity of them
         private static int _attrCount, _dirCount;
         private static ushort* _text; // the paths, back to back: entries keep offsets, so it may move
         private static uint _textUsed, _textCapacity;
@@ -64,7 +65,7 @@ internal static unsafe partial class Perf
                 new ReadOnlySpan<ushort>(text, length).CopyTo(new Span<ushort>(_gameDir, length));
             }
             _gameDirLength = length;
-            _attrs = (PathKey*)NativeMemory.AllocZeroed(AttrCapacity, (nuint)sizeof(AttrEntry));
+            _attrs = (AttrEntry*)NativeMemory.AllocZeroed(AttrCapacity, (nuint)sizeof(AttrEntry));
             _dirs = (PathKey*)NativeMemory.AllocZeroed(DirCapacity, (nuint)sizeof(PathKey));
             _attrCount = _dirCount = 0;
             _textUsed = _textCapacity = 0;
@@ -197,7 +198,7 @@ internal static unsafe partial class Perf
             }
         }
 
-        /// <summary><paramref name="length"/> characters copied into the arena: their offset. uint.MaxValue out of memory.</summary>
+        /// <summary><paramref name="length"/> characters copied into the arena: their offset.</summary>
         private static uint Copy(ushort* text, uint length)
         {
             var needed = _textUsed + length;
@@ -214,11 +215,11 @@ internal static unsafe partial class Perf
             return offset;
         }
 
-        /// <summary>A new entry for this path: null when it is there already, or when nothing could be allocated.</summary>
+        /// <summary>A new entry for this path, or null when it is there already.</summary>
         private static PathKey* Store(PathKey* table, nint width, int capacity, ulong hash, ushort* path, uint length)
         {
             var offset = Copy(path, length);
-            if (offset == uint.MaxValue || Probe(table, width, capacity, hash, path, length, out var slot) != null) return null;
+            if (Probe(table, width, capacity, hash, path, length, out var slot) != null) return null;
             var key = (PathKey*)((byte*)table + (nint)slot * width);
             key->Offset = offset;
             key->Length = length;
@@ -261,7 +262,7 @@ internal static unsafe partial class Perf
                     var error = 0u;
                     lock (Gate)
                     {
-                        entry = Active ? (AttrEntry*)Probe(_attrs, sizeof(AttrEntry), AttrCapacity, hash, path, length, out _) : null;
+                        entry = Active ? (AttrEntry*)Probe((PathKey*)_attrs, sizeof(AttrEntry), AttrCapacity, hash, path, length, out _) : null;
                         if (entry != null) { data = entry->Data; ok = entry->Ok; error = entry->Error; } // copied here: the table may be freed after the lock
                     }
                     if (entry != null)
@@ -279,19 +280,21 @@ internal static unsafe partial class Perf
                     Interlocked.Increment(ref _misses);
                     var result = original(name, level, information);
                     error = GetLastError();
-                    // Only a file's data and a clear "not found" are kept, never a sharing violation or the like.
-                    lock (Gate)
-                    {
-                        var key = Active && _attrCount < AttrMax ? Store(_attrs, sizeof(AttrEntry), AttrCapacity, hash, path, length) : null;
-                        if (key != null)
+                    // Only a file's data and a clear "not found" are kept: never a sharing violation, an access denied or the like,
+                    // which the next ask may not get.
+                    if (result != 0 || error is ErrorFileNotFound or ErrorPathNotFound)
+                        lock (Gate)
                         {
-                            entry = (AttrEntry*)key;
-                            entry->Ok = result;
-                            entry->Error = result != 0 ? 0 : error;
-                            if (result != 0) entry->Data = *(FileAttributeData*)information;
-                            _attrCount++;
+                            var key = Active && _attrCount < AttrMax ? Store((PathKey*)_attrs, sizeof(AttrEntry), AttrCapacity, hash, path, length) : null;
+                            if (key != null)
+                            {
+                                entry = (AttrEntry*)key;
+                                entry->Ok = result;
+                                entry->Error = result != 0 ? 0 : error;
+                                if (result != 0) entry->Data = *(FileAttributeData*)information;
+                                _attrCount++;
+                            }
                         }
-                    }
                     SetLastError(error); // the original's last error, whatever the table needed to grow
                     return result;
                 }

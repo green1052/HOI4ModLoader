@@ -36,6 +36,7 @@ internal static unsafe partial class Perf
 
         internal static PerfFeature Install(ref PerfState state)
         {
+            _bits = 0; // this install's bits only: the tests install again and again
             var frame = (state.Speed5Pacing || state.AlertIntervalMs > 0)
                 && state.gamestate_speed_offset != 0 && state.gamestate_num_players_offset != 0 && state.idler_paused_offset != 0 && state.idler_modal_offset != 0;
             if (frame && !SelfTest())
@@ -201,10 +202,14 @@ internal static unsafe partial class Perf
             Threads.PinMain();
             See(gamestate);
             hook.OriginalFunction(gamestate);
-            var ended = Now();
-            Volatile.Write(ref State.LastTickQpc, ended);
-            State.HourlySeq++;
-            if (ended > started) State.HourlyEma = Blend(State.HourlyEma, (ulong)(ended - started));
+            try // guarded here: the hook's own guard would run the original again, a second game hour
+            {
+                var ended = Now();
+                Volatile.Write(ref State.LastTickQpc, ended);
+                State.HourlySeq++;
+                if (ended > started) State.HourlyEma = Blend(State.HourlyEma, (ulong)(ended - started));
+            }
+            catch (Exception e) { Log.Once("hourly tick bookkeeping", e); }
         }
 
         private static void Daily(IHook<TickFn> hook, nint gamestate)
@@ -213,11 +218,15 @@ internal static unsafe partial class Perf
             State.NavyDagDone = 0;
             State.InDaily = gamestate != 0 && !Multiplayer; // multiplayer: one daily update after the other, as vanilla
             hook.OriginalFunction(gamestate);
-            State.InDaily = false;
-            State.NavyDagDone = 0;
-            State.DailyGamestate = 0;
-            Volatile.Write(ref State.LastTickQpc, Now());
-            State.DailySeq++;
+            try // guarded here: the hook's own guard would run the original again, a second day
+            {
+                State.InDaily = false;
+                State.NavyDagDone = 0;
+                State.DailyGamestate = 0;
+                Volatile.Write(ref State.LastTickQpc, Now());
+                State.DailySeq++;
+            }
+            catch (Exception e) { Log.Once("daily tick bookkeeping", e); }
         }
 
         // One game hour, and while they fit the frame (see NextTickFits) the next ones in the same frame.
