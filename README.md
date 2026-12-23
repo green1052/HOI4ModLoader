@@ -43,7 +43,6 @@ Speed-ups for the game itself, ported from [HOI4-MT](https://github.com/YuKiHipp
   - [Front Line](https://github.com/green1052/HOI4ModLoader/wiki/FrontLine)
   - [Army Support](https://github.com/green1052/HOI4ModLoader/wiki/ArmySupport)
   - [AI Assist](https://github.com/green1052/HOI4ModLoader/wiki/AiAssist)
-- [Speed tips](https://github.com/green1052/HOI4ModLoader/wiki/Speed-tips): game options only, no plugin needed
 - [Multiplayer](https://github.com/green1052/HOI4ModLoader/wiki/Multiplayer)
 - [Performance engine](https://github.com/green1052/HOI4ModLoader/wiki/Performance-engine)
 - [Start-up speed](https://github.com/green1052/HOI4ModLoader/wiki/Start-up-speed)
