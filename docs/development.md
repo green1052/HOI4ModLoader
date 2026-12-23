@@ -3,22 +3,23 @@
 ## Layout
 | Path | What |
 |---|---|
-| `bootstrap/` | `version.dll` proxy: C# compiled with Native AOT (`Boot.cs`: boots .NET 10 through hostfxr just before the game's entry point; the profiler and start-up prefetch) linked with C for what runs on the game's threads (`native.c`: the export forwarders, the entry point hook and the crash handler; the profiler's sampling and the prefetch's file recorder). |
-| `HOI4ModLoader/` | The core: plugin loading, patch API, signature scanning, config, logging, game structures, the settings window's Mods tab, the main menu version label. |
+| `bootstrap/` | `version.dll` proxy: C# compiled with Native AOT (`Boot.cs`: boots .NET 10 through hostfxr just before the game's entry point; the profiler and start-up prefetch) linked with C for what runs on the game's threads: `native.c` (the export forwarders, the entry point hook and the crash handler), `profiler.c` and `prefetch.c`, and the performance engine's one native part (`perf/perf.c`, `perf/perf_alloc.c`, `perf/perf.h`, `perf/perf_hook.h`: the mimalloc heap takeover). Its third-party libraries come from vcpkg (`vcpkg.json`). |
+| `bootstrap/vcpkg.json` | The vcpkg manifest: `minhook`, `mimalloc` and `zlib-ng` for `version.dll`, installed into the untracked `bootstrap/vcpkg_installed/`. |
+| `HOI4ModLoader/` | The core: plugin loading, patch API, signature scanning, config, logging, game structures, the settings window's Mods tab, the main menu version label, and the performance engine (`Perf/Perf*.cs`, its struct offsets in `Perf/PerfOffsets.cs`). |
 | `plugins/<name>/` | One plugin per folder. |
 | `plugins/<name>/gui/` | (optional) GUI snippets for `[assembly: GuiPatch]`, embedded in the DLL. |
 | `plugins/<name>/localisation/` | (optional) Translations of the plugin's name, description and settings (`english.yml`, `korean.yml`). |
-| `tests/Signatures.Tests/` | Checks every `[Signature]` and `[assembly: GuiPatch]` against the installed game (without running it). |
+| `tests/Signatures.Tests/` | Checks every `[Signature]` and `[assembly: GuiPatch]` against the installed game (without running it), the performance engine's struct offsets, and its logic. |
 
 ## Building
-Requirements: .NET 10 SDK, Visual Studio's "Desktop development with C++" (for `bootstrap`), and the Steam version of HOI4 to deploy into.
+Requirements: .NET 10 SDK, Visual Studio's "Desktop development with C++" (for `bootstrap`) with its "vcpkg package manager" component (it brings in `version.dll`'s third-party libraries; GitHub's Windows runners have it too), and the Steam version of HOI4 to deploy into.
 
 ```
 dotnet build
 ```
 - Every build deploys into the game folder (found through Steam's registry entry, or `-p:HOI4Dir=`).
 - With the game running, plugins hot reload; locked core files only warn.
-- `bootstrap` is published (`dotnet publish bootstrap`, Native AOT) when its sources change; it needs the Visual Studio C++ tools for the C compiler and the linker.
+- `bootstrap` is published (`dotnet publish bootstrap`, Native AOT) when its sources, headers or `vcpkg.json` change; it needs the Visual Studio C++ tools for the C compiler and the linker. Its third-party libraries (MinHook, mimalloc, zlib-ng) come from vcpkg in manifest mode: the build runs the vcpkg that ships with the C++ tools (found through vswhere; no MSBuild integration) into `bootstrap\vcpkg_installed\` when `vcpkg.json` changes or a library is missing. A minute or so from source the first time, less once vcpkg's binary cache has them (seconds when nothing changed).
 
 A release folder (`out\`, relative to the repository). Release builds leave out the `.pdb` symbols (`-p:DeploySymbols=true` keeps them):
 ```
@@ -96,7 +97,7 @@ If a pattern stops matching after a game update, the loader leaves the vanilla f
 - `HOI4ModLoader\crash.log` (kept across starts, deleted at start once past 1 MB): native faults on a thread inside a hook or timer (the label names the hook the thread is under; the faulting `module+offset` says whose code it was, so a hook's label also covers the game original it calls), faults outside every module (hook stubs), and .NET's own fatal errors with the managed stack. `CrashTest = 1` or `2` under `[Debug]` crashes the game on purpose once, to check it.
 
 ## Measuring speed
-At speed 5 the game runs one hourly tick per frame on the main thread, so the main thread's time per frame is the game's speed.
+At speed 5 the game runs one hourly tick per frame on the main thread, so the main thread's time per frame is the game's speed. With the performance engine's frame pacing on, a frame holds several ticks: take `[Perf] Enabled = False` as the baseline, or count game hours (`Game.Hour`) per second instead of frames.
 - `HOI4ModLoader\profile-now` (see the README) samples every thread for 60 s, unwinding through hoi4.exe, tbb.dll and the system DLLs; its "main thread" section says where a frame goes. Plugin code is JIT code and stops the unwind: look for the hooks above it.
 - Compare changes by restarting the game on the same save for each variant and reading the game clock (`Game.Hour`) over a fixed time at speed 5: a save replays the same, so 1-2 % differences show. Guesses from the profile alone were often wrong.
 - dotnet-trace's thread-time sampling exaggerates hooks (its suspensions land on their native/managed transitions): use it to find managed code, not to rank it.
@@ -104,7 +105,35 @@ At speed 5 the game runs one hourly tick per frame on the main thread, so the ma
 ## Multiplayer detection
 A session whose server is a `CNetworkServer` (host) or `CProxyServer` (client) is multiplayer. Joining a lobby unloads `AffectsGameState` plugins; returning to single player loads them again.
 
+## Performance engine
+Speed-ups ported from [HOI4-MT](https://github.com/YuKiHipper/HOI4-MT) (MIT), written in C# in the core. `Loader` runs `Perf.Install` before its other hooks (the game's functions must be found before any hook changes them) and only logs when it throws, so a broken signature costs the features and nothing else. `Perf.Install` binds every `[Perf]` setting first (`Enabled = False` ends it there), finds the heap functions, switches Windows power throttling off for the process and puts the heap on mimalloc, then finds every other `[Signature]`, reads the offsets and installs the modules one by one:
+
+| Module | What it does |
+|---|---|
+| `Perf\Perf.cs` | The settings (`Enabled = False` is the master switch), the 32 `[Signature]`s (the test suite checks each), the addresses (`PerfState`), the power-throttling opt-out (`SetProcessInformation`), the call into `hm_perf_alloc_install`, the install order and the multiplayer switch. |
+| `Perf\Perf.Threads.cs` | The CPU topology (cores, their caches, efficiency classes): the core count the game asks for, each worker thread and the main thread on their own core, parallel-for loops cut into chunks that fit the workers, the wake-all fix, the spin wait. |
+| `Perf\Perf.Pacing.cs` | The hourly and daily tick hooks; speed 5 frame pacing (several game hours in one drawn frame), the alert throttle, and the navy's daily update on a helper thread beside the air's. |
+| `Perf\Perf.Caches.cs` | Read-only epoch caches for the adjacency and decision checks during the supply and AI passes; an EMA table of what an AI core costs, so the longest run first. |
+| `Perf\Perf.Leaf.cs` | Integer square roots from a table of the game's own answers; a branchless modifier lookup and an SSE2 folded variable-map lookup. |
+| `Perf\Perf.Vfs.cs` | The start-up file cache: `GetFileAttributesExW` and `FindFirstFileW` answered from tables through the exe's import table, detached at the first game hour. |
+| `Perf\Perf.Zlib.cs` | The game's nine zlib entry points bridged to zlib-ng, through the eight `zng_*` functions `version.dll` exports. |
+| `Perf\PerfOffsets.cs` | The struct offsets, decoded from the game's code with Iced at start. |
+
+- **Hooks:** `Patches.Hook<T>` (Reloaded.Hooks) for most: a detour that throws is logged once and the original runs, and the crash log names the hook. For functions the game calls on every task, `Patches.HookPointer` hooks a raw function pointer onto an `[UnmanagedCallersOnly]` static: no delegate marshalling, and nothing guards the detour but itself (`Log.Once` is the way to log from one). All of them are managed code: they pay a native→managed transition on every call and can stall while a GC runs, which is what keeps the heap takeover native.
+- **Each module on its own:** it installs under the `Patches.Owner` `HOI4ModLoader.Perf.<name>`; when it throws, its hooks are reverted, `perf: <name>: ...` is logged, and the others go on. `Pacing`, `Caches` and `Leaf` test their logic first and stay off when the test fails; an offset a game update hid leaves its feature off; the modifier and variable lookups compare with the game's own answers for their first 65536 calls and switch off for good on a mismatch or a fault. The final `perf: 0x...` line is the mask of the `PerfFeature` bits running.
+- **The native part** (`bootstrap\perf\perf.c`, `perf\perf_alloc.c`, `perf\perf.h`, `perf\perf_hook.h`) is one export: `hm_perf_alloc_install` takes over the game's five CRT heap functions with mimalloc through MinHook, switching on the functions that release or measure memory before those that hand it out. It stays native because these run on every thread at any moment, while .NET may be suspended for a GC (see the top of `bootstrap\native.c`). It makes no hooks when the `malloc` or `free` prologue already looks hooked; C# records the functions' first 16 bytes in `Patches.Originals`, so signature scans still match. zlib-ng is linked into `version.dll` only to export the eight `zng_*` functions, which `Perf\Perf.Zlib.cs` resolves with `GetProcAddress`.
+- **Multiplayer:** what changes the order things run in (AI scheduling, the read-only and decision caches, the daily concurrency) is off in multiplayer: at install when the session is already known, and from then on through `Perf.SetMultiplayer`, which `Loader.FollowMultiplayer` calls whenever its 250 ms check sees the mode change. Frame pacing and the alert throttle read the player count themselves on every call, so at speed 5 a frame holds several game hours in single player only: go by `Game.Hour`, not by frames.
+- **Dependencies:** vcpkg's manifest mode (`bootstrap\vcpkg.json`: `minhook`, `mimalloc`, `zlib-ng`, the newest versions its `builtin-baseline` pins) installs into the untracked `bootstrap\vcpkg_installed\` with the `x64-windows-static` triplet. `Bootstrap.csproj` runs vcpkg when `vcpkg.json` changes or a library is missing, compiles the C against the installed headers and links the three static libraries. For newer libraries, raise the baseline there to a newer commit of vcpkg's registry; `vcpkg.json` is among the sources that republish `version.dll`.
+
+To add or change a feature:
+1. The game function: a `[Signature]` in `Perf\Perf.cs` (the signature tests check it), found with `Sig.Find` into `PerfState` before any hook is made. A struct field it reads: a decoder in `Perf\PerfOffsets.cs` that reads the offset from the game's code with Iced, never a number, and the known value asserted in `PerfTests.OffsetsOfInstalledGame`.
+2. The setting: `config.Bind("Perf", ...)` in `Perf.Install`, above its `if (!enabled) return;` like the others, and a field in `PerfState`. A new feature gets a `PerfFeature` bit.
+3. The hook, in its module's `Perf\Perf.*.cs`, from its `Install`: `Patches.Hook<T>`, or `Patches.HookPointer` onto an `[UnmanagedCallersOnly]` static for a function the game calls on every task. The game's function only through the hook's original, a self-test where there is logic, a `perf:` log line.
+4. The README's "Loader: performance engine" section.
+
+Measure before and after as under [Measuring speed](#measuring-speed), with `[Perf] Enabled = False` as the baseline.
+
 ## After a game update
 1. Run `dotnet test tests/Signatures.Tests` to find broken patterns and GUI patches.
-2. Fix the patterns and struct offsets.
+2. Fix the patterns and struct offsets. `PerfTests.OffsetsOfInstalledGame` shows a moved offset as its new value: the loader reads offsets from the game's code, so the decoder usually still finds it; check it is the right field, then update the expected value. Until a `Perf\Perf.cs` signature is fixed, `Perf.Install` throws there: of the engine, only what went in before it runs (power throttling and mimalloc at most).
 3. Raise the plugins' `GameVersion`.

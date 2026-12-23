@@ -320,7 +320,7 @@ An add-on for [Sheep Mod](https://github.com/Sheep-of-Latrobe/sheeps-mod): it fi
 
 ### Speed tips
 Game options only, no plugin needed (measured at speed 5 in a 1936 save):
-- At speed 5 the game runs one game hour per frame, and the simulation, not the graphics card, sets the pace. Lowering graphics settings or raising `max_refresh_rate` in `settings.txt` (`Documents\Paradox Interactive\Hearts of Iron IV`) changed nothing there.
+- At speed 5 the game runs one game hour per frame (several with the [performance engine](#loader-performance-engine) on), and the simulation, not the graphics card, sets the pace. Lowering graphics settings or raising `max_refresh_rate` in `settings.txt` (`Documents\Paradox Interactive\Hearts of Iron IV`) changed nothing there.
 - The `-render_thread` launch option (Steam → Properties → Launch options; DirectX 11) draws the screen beside the next hour's simulation instead of after it. It is an undocumented game option: if you see glitches, take it out.
 - Turn vsync off: with it on, speed 5 waits for the monitor.
 - Autosaves pause the game while they write. Binary saves (`save_as_binary=yes` in `settings.txt`) halve that; a longer autosave interval (Settings → Game) removes most of it.
@@ -344,7 +344,7 @@ Mods without a translation show in English. Mods that already ship your language
 ## Multiplayer
 - Other players see vanilla. Only interface files change, not the checksum, so players without the loader can join.
 - Plugins like the queues and auto construction send the same commands a player's clicks would.
-- These switch off in a multiplayer lobby and back on in single player: field marshals holding air wings and railway guns (spread over his armies instead), railway gun positioning, FrontLine's Apply to AI, Intelligence's operative drag, and the single-player plugins.
+- These switch off in a multiplayer lobby and back on in single player: field marshals holding air wings and railway guns (spread over his armies instead), railway gun positioning, FrontLine's Apply to AI, Intelligence's operative drag, the single-player plugins, and the [performance engine](#loader-performance-engine)'s AI scheduling, read-only and decision caches and daily concurrency.
 - Settings changed during a multiplayer session, and rebuilt plugin DLLs, take effect back in single player.
 
 ## Loader: start-up speed
@@ -354,6 +354,27 @@ Mods without a translation show in English. Mods that already ship your language
   - An empty `HOI4ModLoader\profile-startup` file makes the next start write `HOI4ModLoader\startup-profile.txt` (the first 150 s).
   - Creating `HOI4ModLoader\profile-now` while the game runs profiles the next 60 s into `profile-<tick>.txt`, with a section for the main thread alone (it sets the game's speed).
 
+## Loader: performance engine
+Speed-ups for the game itself, ported from [HOI4-MT](https://github.com/YuKiHipper/HOI4-MT) and built into the loader, so the game folder gets no extra files: C# in the core, and only the heap takeover in `version.dll`. On by default; the parts that change the order things run in are single player only.
+- **Memory:** the game's heap functions run on mimalloc instead of the game's own allocator. This is the one native part: these hooks run on every thread at any moment, where calling into .NET could wait on its garbage collector.
+- **Threads:** the game's thread count follows the CPU layout; each worker thread and the main thread keep to their own core. Work is cut into chunks that fit the workers, as many workers wake as there are tasks, and a worker about to sleep first waits briefly for work.
+- **Read-only caches** (single player): during the supply and AI passes, the results of adjacency-rule and decision checks are reused, and AI work is handed out longest first.
+- **Speed 5 frame pacing** (single player): up to `MaxTicksPerFrame` (6) game hours run in one drawn frame while they fit in `FrameBudgetMs` (42). It stops at a day boundary (`StopOnDaily`), on input, on pause and while a modal window is up. The frame rate drops on purpose: the game draws less often to simulate more.
+- **Alerts and daily updates** (single player): at speed 5 the alerts are updated at most every `AlertIntervalMs` (100) ms; the navy's daily update runs beside the air's (`DailyConcurrency`).
+- **Start-up and saves:** file look-ups in the game folder and the Steam workshop folder are answered from a cache until the first game hour. Saves are compressed and decompressed with zlib-ng; only the nine zlib stream functions the game calls go through it, its other zlib calls stay as they are.
+- **Lookups:** integer square roots come from a table of the game's own answers; a modifier's value is found without branches and a variable with SIMD.
+- Windows power throttling is switched off for the game process.
+
+Settings are the `[Perf]` section of `HOI4ModLoader\config\HOI4ModLoader.cfg`: by hand, at the next start, not in the Mods tab. Each feature has its own switch, `Enabled = False` turns the whole engine off. If the game crashes or misbehaves with it on, turn it off there. Each part is installed on its own and rolled back alone when it fails. The `perf:` lines of `HOI4ModLoader\LogOutput.log` say which went in (`perf: <part>: ...` when one failed); `perf: 0x...` is the mask of those running.
+
+Known limits:
+- Only nine of the game's zlib entry points (the stream functions) are bridged to zlib-ng; its other zlib calls keep the game's own zlib.
+- Speed 5 pacing lowers the frame rate on purpose.
+- Every other hook is managed code: a hot one pays a native→managed transition on every call and can stall while a .NET garbage collection runs. `MathTable`, `SimdLookups` and `ReadonlyCache` switch the hottest of them off.
+- In multiplayer the AI scheduling, the read-only and decision caches and the daily concurrency are off. The switch follows the loader's 250 ms multiplayer check, so a session entered from the menu is caught up to 250 ms later.
+
+For mod developers, no game address is hardcoded: every hooked function is a `[Signature]` the test suite checks, struct offsets are read from the game's code at start, the frame pacing, the caches and the lookups test their logic at install and stay off when it fails, and the modifier and variable lookups compare with the game's own answers for their first 65536 calls. Each switches its feature off when it fails. Details: [docs/development.md](docs/development.md#performance-engine).
+
 ## Loader: game fixes
 - **Intelligence agency:** fixes a crash on loading a save after the game removed an operative from the wrong agency (error.log: `RemoveOperative: ... not found in agency=---`).
 - **Division stats:** fixes a crash when hovering a stat of a division template deleted while its view stayed open.
@@ -361,7 +382,7 @@ Mods without a translation show in English. Mods that already ship your language
 ## Troubleshooting
 - **".NET 10 Runtime (x64) not found" message:** install the .NET 10 Runtime (x64). The game still starts, without mods.
 - **A plugin does nothing:** check `HOI4ModLoader\LogOutput.log`. Plugins made for a game version (1.20.2.1) don't load on another; `[General] IgnoreGameVersion = True` in the plugin's config loads them anyway (may crash).
-- **The game crashed:** `HOI4ModLoader\crash.log` names the code that faulted (and the plugin hook, if any). Include it with a bug report.
+- **The game crashed:** `HOI4ModLoader\crash.log` names the code that faulted (and the plugin hook, if any). Include it with a bug report. With the [performance engine](#loader-performance-engine) on, `[Perf] Enabled = False` in `HOI4ModLoader\config\HOI4ModLoader.cfg` turns it off, to see whether it is the cause.
 - **UI elements missing or broken:** other mods replacing the same interface files (settings window, main menu, construction tab, intelligence agency, army group card, battle plan tools) can conflict. The loader's versions win.
 - **Turning a plugin off:** use the Mods tab, or set `Enabled = False` in `config\<plugin id>.cfg`.
 - **The log:** `HOI4ModLoader\LogOutput.log` rolls over to `LogOutput.old.log` past 20 MB. `[Debug] VerboseLog = True` in `HOI4ModLoader\config\HOI4ModLoader.cfg` logs every FrontLine move and AI Assist front change (very long).
