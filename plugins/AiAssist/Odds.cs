@@ -10,11 +10,12 @@ public unsafe partial class AiAssist
     private const int DefenseOfStats = 0xA8, BreakthroughOfStats = 0xB0, HardnessOfStats = 0xB8, SoftAttackOfStats = 0xC0,
                       HardAttackOfStats = 0xC8, MaxOrgOfStats = 0x280, ArmorOfStats = 0x298, PiercingOfStats = 0x2A0;
 
-    // NDefines.NMilitary globals by RVA (hoi4.exe 1.20.2.1), each located by its define name: BASE_CHANCE_TO_AVOID_HIT,
-    // CHANCE_TO_AVOID_HIT_AT_NO_DEF, BASE_FORT_PENALTY, RIVER_CROSSING_PENALTY, RIVER_CROSSING_PENALTY_LARGE. Read on use:
-    // Lua fills them after plugins load. The defines block doesn't shift uniformly between versions (1.20.2.1 reordered it):
-    // re-locate each by name. An implausible value falls back to vanilla's.
-    private const int BaseAvoidRva = 0x33F18D8, NoDefAvoidRva = 0x33F1960, FortPenaltyRva = 0x33F2410, RiverRva = 0x33F2038, LargeRiverRva = 0x33F20E0;
+    // NDefines.NMilitary globals by RVA: pinned constants for hoi4.exe 1.20.2.1 (the tests check each against the name the
+    // game's loader registers it under), for BASE_CHANCE_TO_AVOID_HIT, CHANCE_TO_AVOID_HIT_AT_NO_DEF, BASE_FORT_PENALTY,
+    // RIVER_CROSSING_PENALTY and RIVER_CROSSING_PENALTY_LARGE. The file holds no values there (Lua fills them after plugins
+    // load), and they are read on use. The defines block doesn't shift uniformly between versions (1.20.2.1 reordered it):
+    // after a game update, re-locate each by its define name. An implausible value falls back to vanilla's.
+    public const int BaseAvoidRva = 0x33F18D8, NoDefAvoidRva = 0x33F1960, FortPenaltyRva = 0x33F2410, RiverRva = 0x33F2038, LargeRiverRva = 0x33F20E0;
     private static double BaseAvoid => Define(BaseAvoidRva, 1, 100, 90);
     private static double NoDefAvoid => Define(NoDefAvoidRva, 1, 100, 60);
     private static double FortPenalty => Define(FortPenaltyRva, -1, -0.001, -0.15);
