@@ -40,16 +40,16 @@ Speed-ups for the game itself, ported from [HOI4-MT](https://github.com/YuKiHipp
 - [Home](https://github.com/green1052/HOI4ModLoader/wiki/Home)
 - [Installation](https://github.com/green1052/HOI4ModLoader/wiki/Installation): requirements, update, uninstall, usage
 - [Plugins](https://github.com/green1052/HOI4ModLoader/wiki/Plugins): what each bundled plugin does
-  - [FrontLine](https://github.com/green1052/HOI4ModLoader/wiki/FrontLine)
-  - [ArmySupport](https://github.com/green1052/HOI4ModLoader/wiki/ArmySupport)
-  - [AiAssist](https://github.com/green1052/HOI4ModLoader/wiki/AiAssist)
+  - [Front Line](https://github.com/green1052/HOI4ModLoader/wiki/FrontLine)
+  - [Army Support](https://github.com/green1052/HOI4ModLoader/wiki/ArmySupport)
+  - [AI Assist](https://github.com/green1052/HOI4ModLoader/wiki/AiAssist)
 - [Speed tips](https://github.com/green1052/HOI4ModLoader/wiki/Speed-tips): game options only, no plugin needed
 - [Multiplayer](https://github.com/green1052/HOI4ModLoader/wiki/Multiplayer)
 - [Performance engine](https://github.com/green1052/HOI4ModLoader/wiki/Performance-engine)
 - [Start-up speed](https://github.com/green1052/HOI4ModLoader/wiki/Start-up-speed)
 - [Game fixes](https://github.com/green1052/HOI4ModLoader/wiki/Game-fixes)
 - [Troubleshooting](https://github.com/green1052/HOI4ModLoader/wiki/Troubleshooting)
-- [Development](https://github.com/green1052/HOI4ModLoader/wiki/Development): building and writing plugins
+- [Development](docs/development.md): building and writing plugins
 - [License and disclaimer](https://github.com/green1052/HOI4ModLoader/wiki/License-and-disclaimer)
 
 ## License

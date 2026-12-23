@@ -98,7 +98,7 @@ If a pattern stops matching after a game update, the loader leaves the vanilla f
 
 ## Measuring speed
 At speed 5 the game runs one hourly tick per frame on the main thread, so the main thread's time per frame is the game's speed. With the performance engine's frame pacing on, a frame holds several ticks: take `[Perf] Enabled = False` as the baseline, or count game hours (`Game.Hour`) per second instead of frames.
-- `HOI4ModLoader\profile-now` (see the README) samples every thread for 60 s, unwinding through hoi4.exe, tbb.dll and the system DLLs; its "main thread" section says where a frame goes. Plugin code is JIT code and stops the unwind: look for the hooks above it.
+- `HOI4ModLoader\profile-now` (see the [Start-up speed](https://github.com/green1052/HOI4ModLoader/wiki/Start-up-speed) wiki page) samples every thread for 60 s, unwinding through hoi4.exe, tbb.dll and the system DLLs; its "main thread" section says where a frame goes. Plugin code is JIT code and stops the unwind: look for the hooks above it.
 - Compare changes by restarting the game on the same save for each variant and reading the game clock (`Game.Hour`) over a fixed time at speed 5: a save replays the same, so 1-2 % differences show. Guesses from the profile alone were often wrong.
 - dotnet-trace's thread-time sampling exaggerates hooks (its suspensions land on their native/managed transitions): use it to find managed code, not to rank it.
 
@@ -129,7 +129,7 @@ To add or change a feature:
 1. The game function: a `[Signature]` in `Perf\Perf.cs` (the signature tests check it), found with `Sig.Find` into `PerfState` before any hook is made. A struct field it reads: a decoder in `Perf\PerfOffsets.cs` that reads the offset from the game's code with Iced, never a number, and the known value asserted in `PerfTests.OffsetsOfInstalledGame`.
 2. The setting: `config.Bind("Perf", ...)` in `Perf.Install`, above its `if (!enabled) return;` like the others, and a field in `PerfState`. A new feature gets a `PerfFeature` bit.
 3. The hook, in its module's `Perf\Perf.*.cs`, from its `Install`: `Patches.Hook<T>`, or `Patches.HookPointer` onto an `[UnmanagedCallersOnly]` static for a function the game calls on every task. The game's function only through the hook's original, a self-test where there is logic, a `perf:` log line.
-4. The README's "Loader: performance engine" section.
+4. The [Performance engine](https://github.com/green1052/HOI4ModLoader/wiki/Performance-engine) wiki page.
 
 Measure before and after as under [Measuring speed](#measuring-speed), with `[Perf] Enabled = False` as the baseline.
 
