@@ -266,8 +266,8 @@ public unsafe partial class PerfTests
 
     /// <summary>
     /// Caches's AI longest-first: the AI update is handed the cores by their blended costs (ties in the game's order,
-    /// unknown ones last) and the array is the game's again when it returns; each core's parallel update feeds its cost; in
-    /// multiplayer, and with too few cores, the game's order stands.
+    /// unknown ones last) and the array is the game's again when it returns, unless the game changed it meanwhile; each core's
+    /// parallel update feeds its cost; in multiplayer, and with too few cores, the game's order stands.
     /// </summary>
     [Fact]
     public void AiCoresGoLongestFirstWhileTheGameKeepsItsOrder()
@@ -276,6 +276,7 @@ public unsafe partial class PerfTests
         nint ai = page, aicore = page + 256, supply = page + 384, adjacency = page + 512, decision = page + 640, seen = page + 3000;
         var cores = (nint*)NativeMemory.AllocZeroed((nuint)(4 * sizeof(nint))); // the pointers, then capacity and size as ints
         var pointers = (nint*)NativeMemory.AllocZeroed((nuint)(4 * sizeof(nint)));
+        var scratch = (nint*)NativeMemory.AllocZeroed((nuint)(4 * sizeof(nint))); // an array the game changes while it updates the cores
         nint[] game = [0x1000, 0x2000, 0x3000, 0x4000];
         Patches.Owner = "Signatures.Tests";
         try
@@ -322,6 +323,18 @@ public unsafe partial class PerfTests
             update(0, (nint)cores);
             Assert.Equal(new nint[] { 0x3000, 0x2000, 0x4000, 0x1000 }, Pointers(seen, 4)); // a cost learned since counts at the next pass
 
+            // The order goes back only from an array still as the reorder left it: a core the game replaced meanwhile stays replaced,
+            // or a pointer to a freed core would go back in
+            new Span<nint>(game).CopyTo(new Span<nint>(scratch, 4));
+            Assert.True(Perf.Caches.Reorder(scratch, 4)); // every cost is known now
+            scratch[2] = 0x5000;
+            Perf.Caches.Restore(scratch, 4);
+            Assert.Equal(new nint[] { 0x3000, 0x2000, 0x5000, 0x1000 }, Pointers((nint)scratch, 4)); // the game's order stands
+            new Span<nint>(game).CopyTo(new Span<nint>(scratch, 4));
+            Assert.True(Perf.Caches.Reorder(scratch, 4));
+            Perf.Caches.Restore(scratch, 4);
+            Assert.Equal(game, Pointers((nint)scratch, 4)); // untouched meanwhile: the game's order back
+
             Perf.SetMultiplayer(true); // lockstep: as the game ordered them
             update(0, (nint)cores);
             Assert.Equal(game, Pointers(seen, 4));
@@ -335,6 +348,7 @@ public unsafe partial class PerfTests
         {
             NativeMemory.Free((void*)cores);
             NativeMemory.Free((void*)pointers);
+            NativeMemory.Free((void*)scratch);
             Patches.Revert("Signatures.Tests");
             Patches.Owner = null;
             Perf.State = default;

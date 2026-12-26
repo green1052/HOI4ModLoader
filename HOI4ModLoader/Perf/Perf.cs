@@ -49,8 +49,8 @@ internal struct PerfState
 /// <summary>
 /// The performance features ported from HOI4-MT (MIT). <see cref="Install"/> binds their settings, finds what they hook
 /// in the game, and installs them module by module: <see cref="Threads"/>, <see cref="Caches"/>, <see cref="Pacing"/>,
-/// <see cref="Leaf"/>, <see cref="Vfs"/> and <see cref="Zlib"/>, each in its Perf.*.cs. Only the heap's mimalloc hooks are
-/// still native code (version.dll's hm_perf_alloc_install).
+/// <see cref="Leaf"/>, <see cref="Vfs"/> and <see cref="Zlib"/>, each in its Perf.*.cs. Only the heap's mimalloc hooks and
+/// the task workers' thread entry are native code (version.dll's hm_perf_alloc_install and hm_perf_workers_install).
 /// </summary>
 internal static unsafe partial class Perf
 {

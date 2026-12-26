@@ -27,10 +27,12 @@ internal static unsafe partial class Perf
         private static nint _pforCrumb, _wakeCrumb, _sleepCrumb;
 
         [Function(CallingConventions.Microsoft)] private delegate uint CoreCountFn();
-        [Function(CallingConventions.Microsoft)] private delegate uint WorkerEntryFn(nint worker);
         [Function(CallingConventions.Microsoft)] private delegate nint PforCtorFn(nint self, int begin, int end, int jobType, int maxThreads, nint taskSystem);
         [Function(CallingConventions.Microsoft)] private delegate void WakeWorkersFn(nint bucket, int count);
         [Function(CallingConventions.Microsoft)] private delegate void WorkerSleepFn(nint wakeSignal);
+
+        /// <summary>Whether the worker entry hook is in: natively, each worker pinned to its cpu (see <see cref="PinWorkers"/>).</summary>
+        internal static bool WorkersPinned { get; private set; }
 
         /// <summary>Whether a worker waits for work in the spin-wait hook.</summary>
         internal static bool Spinning => _sleepOriginal != 0;
@@ -59,18 +61,11 @@ internal static unsafe partial class Perf
             }
             if (state.ThreadAffinity)
             {
-                IHook<WorkerEntryFn>? entry = null;
-                entry = Patches.Hook<WorkerEntryFn>(state.worker_entry, worker =>
-                {
-                    var offset = State.worker_index_offset;
-                    if (worker != 0 && offset != 0 && _workers.Length != 0)
-                    {
-                        var index = *(int*)(worker + offset);
-                        _ = SetThreadAffinityMask(-2, (nint)1 << _workers[(index >= 0 ? index : 0) % _workers.Length]); // -2: the current thread
-                    }
-                    return entry!.OriginalFunction(worker);
-                });
-                names += " worker threads";
+                // In version.dll, not here: a worker's thread lives inside its entry for the whole session, and an access
+                // violation in a game task must unwind to the game's own handlers, not into a managed frame (.NET ends the process).
+                if (State.worker_index_offset == 0) Log.Info("perf: threads: worker pinning is off: a game update hid the worker's index offset");
+                else if (PinWorkers(GetProcAddress(GetModuleHandleW("version.dll"), "hm_perf_workers_install"), state.worker_entry, _workers, State.worker_index_offset)) // ours: the one in the game's folder
+                    names += " worker threads";
             }
             if (state.DynamicChunking || state.SmartBatching)
             {
@@ -101,6 +96,32 @@ internal static unsafe partial class Perf
             if (_pinned != 0 || !PinsMain) return;
             _pinned = 1;
             _ = SetThreadAffinityMask(-2, (nint)1 << _mainCpu);
+        }
+
+        /// <summary>
+        /// Hooks the workers' thread entry natively: <paramref name="install"/> is version.dll's hm_perf_workers_install,
+        /// which detours <paramref name="entry"/> (CTaskWorker::ThreadEntry) to set the current thread's affinity to the cpu
+        /// of <paramref name="cpus"/> that the worker's index (the int at <paramref name="indexOffset"/>) picks, then jump to
+        /// the game's own entry. False, pinning off, without the export or when it would not take the hook.
+        /// </summary>
+        internal static bool PinWorkers(nint install, nint entry, byte[] cpus, int indexOffset)
+        {
+            WorkersPinned = false;
+            if (install != 0 && entry != 0 && cpus.Length != 0 && indexOffset != 0)
+            {
+                Span<byte> first = stackalloc byte[16];
+                new ReadOnlySpan<byte>((void*)entry, 16).CopyTo(first);
+                fixed (byte* list = cpus)
+                    if (((delegate* unmanaged<nint, byte*, int, int, int>)install)(entry, list, cpus.Length, indexOffset) == 1)
+                    {
+                        lock (Image.Gate) // the game's first bytes, so signature scans still match the hooked entry
+                            if (Patches.Originals.TryAdd(entry, first.ToArray())) Patches.OriginalsVersion++;
+                        WorkersPinned = true;
+                        return true;
+                    }
+            }
+            Log.Info("perf: threads: worker pinning is off: version.dll has no hm_perf_workers_install or could not hook the worker entry (rebuild bootstrap\\)");
+            return false;
         }
 
         // ---- the hot hooks: the game calls these as native code ----

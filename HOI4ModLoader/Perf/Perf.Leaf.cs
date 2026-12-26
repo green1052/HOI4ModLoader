@@ -70,9 +70,9 @@ internal static unsafe partial class Perf
                 var table = (long*)NativeMemory.AllocZeroed(SqrtTableSize, (nuint)sizeof(long));
                 _sqrtCrumb = Crumb(state.sqrt_int);
                 _sqrtOriginal = Patches.HookPointer<SqrtIntFn>(state.sqrt_int, (delegate* unmanaged<long*, int, long*>)&SqrtInt).OriginalFunctionAddress;
-                _sqrtTable = table; // from here on the detour answers through it
                 var original = (delegate* unmanaged<long*, int, long*>)_sqrtOriginal;
                 for (var i = 0; i < SqrtTableSize; i++) original(table + i, i); // the game's own answers for 0..65535
+                _sqrtTable = table; // filled first: until a thread sees this, the detour asks the game
                 bits |= PerfFeature.Sqrt;
                 what += " square root table";
             }

@@ -446,9 +446,9 @@ public unsafe partial class PerfTests
 
     /// <summary>
     /// Threads' raw hooks end to end on stand-ins: the core count the game asks for is one above the worker count, from
-    /// 4 to 64; a worker's entry calls the game's own once with the same worker; a parallel loop's constructor cuts its
-    /// descriptor as Chunk decides, once the settings say so, and touches nothing else; a wake doubles only 1 to 32 workers;
-    /// a worker's wait calls the game's own once, after a brief spin while the simulation runs.
+    /// 4 to 64; a parallel loop's constructor cuts its descriptor as Chunk decides, once the settings say so, and touches
+    /// nothing else; a wake doubles only 1 to 32 workers; a worker's wait calls the game's own once, after a brief spin
+    /// while the simulation runs; and the worker entry, pinned by version.dll's native detour when it is built.
     /// </summary>
     [Fact]
     public void ThreadsHooksAnswerAsTheSettingsSay()
@@ -512,16 +512,22 @@ public unsafe partial class PerfTests
             Patches.Revert("Signatures.Tests");
 
             _ = QueryPerformanceFrequency(out var frequency);
+            // No worker index offset here: with it hidden, Install makes no worker hook; version.dll is asked by its path below
             Perf.State = new PerfState
             {
                 ThreadAffinity = true, WorkerThreads = 8, DynamicChunking = true, SmartBatching = true, WakeAllFix = true, SpinWait = true, SpinMicroseconds = 80,
-                QpcFrequency = frequency, worker_index_offset = 8, wake_state_offset = 8,
+                QpcFrequency = frequency, wake_state_offset = 8,
                 get_core_count = coreCount, worker_entry = entry, pfor_ctor = pfor, wake_workers = wake, worker_sleep = sleep,
             };
             Assert.Equal(PerfFeature.Threads, Perf.Threads.Install(ref Perf.State));
             Assert.Equal(9u, core());
+            Assert.False(Perf.Threads.WorkersPinned); // a hidden worker index offset leaves pinning off
 
-            // A worker's entry: the game's own once, with the same worker, whatever its index
+            // A worker's entry, pinned natively: version.dll's detour (when the built one is in the game's folder) sets the
+            // calling thread's affinity to the cpu the worker's index picks, then the game's own entry runs once with the same
+            // worker. Without it the entry is the stand-in's own, and the thread's affinity is as it was.
+            var install = WorkersInstall();
+            Assert.Equal(install != 0, Perf.Threads.PinWorkers(install, entry, workers, 8));
             var enter = (delegate* unmanaged<nint, uint>)entry;
             var worker = stackalloc byte[16];
             foreach (var index in new[] { 3, -1, 1_000_000 })
@@ -530,6 +536,9 @@ public unsafe partial class PerfTests
                 enter((nint)worker);
                 Assert.Equal(((nint)worker, 1), (*(nint*)entrySeen, *(int*)entryRuns));
                 *(int*)entryRuns = 0;
+                var pinned = (nint)1 << workers[(index >= 0 ? index : 0) % workers.Length];
+                var mask = SetThreadAffinityMask(-2, processMask); // the process's cpus again: what the thread's were is returned
+                Assert.Equal(Perf.Threads.WorkersPinned && (pinned & processMask) != 0 ? pinned : processMask, mask); // pinned, unless Windows refuses the cpu
             }
             // The descriptor cut as the settings say, everything else as the game wrote it, and the game's own called once with the very arguments
             var ctor = (delegate* unmanaged<nint, int, int, int, int, nint, nint>)pfor;
@@ -808,6 +817,10 @@ public unsafe partial class PerfTests
 
     [UnmanagedCallersOnly]
     private static void ThrowFromNative(nint argument) => throw new InvalidOperationException(_boom);
+
+    /// <summary>hm_perf_workers_install of the version.dll built into the game's folder, when there is one; else 0.</summary>
+    private static nint WorkersInstall() =>
+        NativeLibrary.TryLoad(Path.Combine(InstalledGame.Dir, "version.dll"), out var version) && NativeLibrary.TryGetExport(version, "hm_perf_workers_install", out var install) ? install : 0;
 
     private static string _boom = "";
 

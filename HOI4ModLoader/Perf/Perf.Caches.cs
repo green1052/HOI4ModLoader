@@ -204,8 +204,17 @@ internal static unsafe partial class Perf
             return true;
         }
 
-        /// <summary>The game's order back, as <see cref="Reorder"/> left it in its scratch.</summary>
-        internal static void Restore(nint* data, int count) => new Span<nint>(_saved, count).CopyTo(new Span<nint>(data, count));
+        /// <summary>
+        /// The game's order back, as <see cref="Reorder"/> left it in its scratch: only while the array still holds exactly
+        /// what <see cref="Reorder"/> wrote into it. A core the update added, removed or replaced meanwhile makes the game's
+        /// order stand, or a pointer to a freed core would go back in.
+        /// </summary>
+        internal static void Restore(nint* data, int count)
+        {
+            for (var i = 0; i < count; i++)
+                if (data[i] != _saved[_costs[i].Index]) return;
+            new Span<nint>(_saved, count).CopyTo(new Span<nint>(data, count));
+        }
 
         /// <summary>The self-test: the cache and the blend on known answers. A false result keeps them from installing.</summary>
         internal static bool SelfTest()
