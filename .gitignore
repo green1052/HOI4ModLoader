@@ -5,4 +5,3 @@ out/
 .vs/
 TestResults/
 *.DotSettings.user
-bootstrap/vcpkg_installed/

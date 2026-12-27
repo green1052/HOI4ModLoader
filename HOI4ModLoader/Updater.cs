@@ -41,8 +41,7 @@ internal static class Updater
             catch (Exception e) { Log.Error($"remove {Path.GetFileName(file)}: {e.Message}"); }
         }
 
-        // An old release's core\mimalloc.dll: dropped in 1.3.1 (slower than the Windows heap at speed 5). Mimalloc is linked
-        // into version.dll now (bootstrap\vcpkg.json).
+        // An old release's core\mimalloc.dll: dropped in 1.3.1 (slower than the Windows heap at speed 5).
         foreach (var file in Directory.EnumerateFiles(Path.Combine(Loader.ModsDir, "core"), "mimalloc*.dll"))
         {
             try { File.Delete(file); }

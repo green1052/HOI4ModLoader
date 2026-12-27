@@ -16,14 +16,13 @@
     </ItemGroup>
 
     <ItemGroup>
-        <BootstrapSource Include="..\bootstrap\*.c;..\bootstrap\*.h;..\bootstrap\perf\*.c;..\bootstrap\perf\*.h;..\bootstrap\*.cs;..\bootstrap\Bootstrap.csproj;..\bootstrap\vcpkg.json" />
+        <BootstrapSource Include="..\bootstrap\*.c;..\bootstrap\*.h;..\bootstrap\*.cs;..\bootstrap\Bootstrap.csproj" />
         <None Include="@(BootstrapSource)" LinkBase="bootstrap" />
     </ItemGroup>
 
     <!--
       bootstrap\ (version.dll: Native AOT C# plus C) is published, not built, so it isn't in the .slnx: this project
-      publishes it when its sources change. It needs the Visual Studio C++ build tools (the linker and the C compiler) with
-      their "vcpkg package manager" component, which installs the third-party libraries bootstrap\vcpkg.json names.
+      publishes it when its sources change. It needs the Visual Studio C++ build tools (the linker and the C compiler).
     -->
     <PropertyGroup>
         <BootstrapDll>$(MSBuildThisFileDirectory)..\bootstrap\bin\publish\version.dll</BootstrapDll>
