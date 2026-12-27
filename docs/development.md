@@ -3,7 +3,7 @@
 ## Layout
 | Path | What |
 |---|---|
-| `bootstrap/` | `version.dll` proxy: C# compiled with Native AOT (`Boot.cs`: boots .NET 10 through hostfxr just before the game's entry point; the profiler and start-up prefetch) linked with C for what runs on the game's threads: `native.c` (the export forwarders, the entry point hook and the crash handler), `profiler.c` and `prefetch.c`. |
+| `bootstrap/` | `version.dll` proxy: C# compiled with Native AOT (`Boot.cs`: boots .NET 10 through hostfxr just before the game's entry point; the start-up prefetch) linked with C for what runs on the game's threads: `native.c` (the export forwarders, the entry point hook and the crash handler) and `prefetch.c`. |
 | `HOI4ModLoader/` | The core: plugin loading, patch API, signature scanning, config, logging, game structures, the settings window's Mods tab, the main menu version label. |
 | `plugins/<name>/` | One plugin per folder. |
 | `plugins/<name>/gui/` | (optional) GUI snippets for `[assembly: GuiPatch]`, embedded in the DLL. |
@@ -97,8 +97,7 @@ If a pattern stops matching after a game update, the loader leaves the vanilla f
 
 ## Measuring speed
 At speed 5 the game runs one hourly tick per frame on the main thread, so the main thread's time per frame is the game's speed.
-- `HOI4ModLoader\profile-now` (see the [Start-up speed](https://github.com/green1052/HOI4ModLoader/wiki/Start-up-speed) wiki page) samples every thread for 60 s, unwinding through hoi4.exe, tbb.dll and the system DLLs; its "main thread" section says where a frame goes. Plugin code is JIT code and stops the unwind: look for the hooks above it.
-- Compare changes by restarting the game on the same save for each variant and reading the game clock (`Game.Hour`) over a fixed time at speed 5: a save replays the same, so 1-2 % differences show. Guesses from the profile alone were often wrong.
+- Compare changes by restarting the game on the same save for each variant and reading the game clock (`Game.Hour`) over a fixed time at speed 5: a save replays the same, so 1-2 % differences show. Guesses from a profile alone were often wrong.
 - dotnet-trace's thread-time sampling exaggerates hooks (its suspensions land on their native/managed transitions): use it to find managed code, not to rank it.
 
 ## Multiplayer detection

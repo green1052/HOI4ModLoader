@@ -5,7 +5,7 @@ namespace HOI4ModLoader.Bootstrap;
 
 /// <summary>
 /// version.dll, the proxy the game loads from its folder (like BepInEx's Doorstop), built with Native AOT. native.c
-/// forwards the real version.dll's exports and calls <see cref="Start"/> at hoi4.exe's entry point. It starts the profiler,
+/// forwards the real version.dll's exports and calls <see cref="Start"/> at hoi4.exe's entry point. It starts the
 /// prefetch and crash log, then boots .NET 10 through hostfxr and runs HOI4ModLoader.Loader.Init.
 /// </summary>
 internal static unsafe class Boot
@@ -28,8 +28,7 @@ internal static unsafe class Boot
         try
         {
             var mods = Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "HOI4ModLoader");
-            Optional(() => OpenCrashLog(mods)); // first, so a failure of the other two is noted in it
-            Optional(() => Profiler.Start(mods));
+            Optional(() => OpenCrashLog(mods)); // first, so a failure of the prefetch is noted in it
             Optional(() => Prefetch.Start(mods));
             return StartDotnet(Path.Combine(mods, "core"));
         }
