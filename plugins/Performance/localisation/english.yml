@@ -81,6 +81,8 @@
     com.green1052.perf.GuiCleanupShield.desc:0 "Passes over what is not there when the GUI sweeps its widgets marked for deletion, instead of following it."
     com.green1052.perf.StatAccumulation:0 "Four-at-a-time statistics"
     com.green1052.perf.StatAccumulation.desc:0 "Adds a unit's statistics four shares at a time, passing over the groups that are all zero."
+    com.green1052.perf.FastFill:0 "Byte-wise supply fills"
+    com.green1052.perf.FastFill.desc:0 "Fills the supply's 0xFFFF words a byte at a time with one rep stosb."
     com.green1052.perf.TradeRelation:0 "Direct trade check"
     com.green1052.perf.TradeRelation.desc:0 "Reads whether two countries can trade from their relation directly, the cheap asks first."
     com.green1052.perf.OverlordChain:0 "Overlord chains from the stack"
