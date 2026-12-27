@@ -33,18 +33,6 @@ Delete `version.dll` and the `HOI4ModLoader` folder from the game folder.
 - Each plugin's settings file is created in `HOI4ModLoader\config\` on first start.
 - To try it: **Shift+click** a national focus or a technology to reserve it, and in the construction tab **Shift+click** a building to raise its auto construction target. What every plugin does is on the wiki: [Plugins](https://github.com/green1052/HOI4ModLoader/wiki/Plugins).
 
-## Performance engine
-Speed-ups for the game itself, ported from [HOI4-MT](https://github.com/YuKiHipper/HOI4-MT) and built into the loader, so the game folder gets no extra files. All parts are on by default; the parts that change the order things run in are single player only. If the game crashes inside the graphics driver, turn `Mimalloc`, `ThreadAffinity` or `WakeAllFix` off.
-- **Memory** (`Mimalloc`): the game's heap runs on mimalloc instead of its own allocator.
-- **Threads** (`ThreadAffinity`, `WorkerThreads`, `AllowSmt`): the game's worker threads and the main thread keep to their own cores.
-- **Task system** (`DynamicChunking`, `SmartBatching`, `WakeAllFix`, `SpinWait`, `SpinMicroseconds`): parallel work is cut into chunks that fit the workers, enough workers wake for the tasks, and a worker about to sleep first waits briefly for work.
-- **Caches** (`ReadonlyCache`, `ModTriggerCache`, `AiScheduling`; single player): read-only check results are reused within one update phase, and the longest AI updates run first.
-- **Speed 5** (`Speed5Pacing`, `FrameBudgetMs`, `MaxTicksPerFrame`, `StopOnDaily`, `AlertIntervalMs`, `DailyConcurrency`; single player): several game hours run in one frame, alerts update less often, and the daily air and navy updates run side by side.
-- **Start-up and saves** (`StartupFileCache`, `ZlibNg`): file lookups are cached during start-up, and saves are compressed and loaded with zlib-ng.
-- **Lookups** (`MathTable`, `SimdLookups`): small integer square roots come from a table, a modifier's value is found without branches and a variable with SIMD.
-
-Settings are the `[Perf]` section of `HOI4ModLoader\config\HOI4ModLoader.cfg`, by hand and at the next start. A config file keeps the values stored in it, so a line an older version wrote as `false` stays off until set to `True`. If the game crashes or misbehaves with it on, `Enabled = False` there turns the whole engine off, to see whether it is the cause. Details: [Performance engine](https://github.com/green1052/HOI4ModLoader/wiki/Performance-engine).
-
 ## Documentation
 - [Home](https://github.com/green1052/HOI4ModLoader/wiki/Home)
 - [Installation](https://github.com/green1052/HOI4ModLoader/wiki/Installation): requirements, update, uninstall, usage
@@ -53,7 +41,6 @@ Settings are the `[Perf]` section of `HOI4ModLoader\config\HOI4ModLoader.cfg`, b
   - [Army Support](https://github.com/green1052/HOI4ModLoader/wiki/ArmySupport)
   - [AI Assist](https://github.com/green1052/HOI4ModLoader/wiki/AiAssist)
 - [Multiplayer](https://github.com/green1052/HOI4ModLoader/wiki/Multiplayer)
-- [Performance engine](https://github.com/green1052/HOI4ModLoader/wiki/Performance-engine)
 - [Start-up speed](https://github.com/green1052/HOI4ModLoader/wiki/Start-up-speed)
 - [Game fixes](https://github.com/green1052/HOI4ModLoader/wiki/Game-fixes)
 - [Troubleshooting](https://github.com/green1052/HOI4ModLoader/wiki/Troubleshooting)
