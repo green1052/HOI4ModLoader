@@ -11,6 +11,8 @@ internal sealed unsafe partial class Pathfind
     // ---- the states' pathfinder (the game's FindStatePath) ----
 
     [Function(CallingConventions.Microsoft)] internal delegate byte StateFn(nint alloc, nint starts, nint target, nint outPath, int maxStateId, int maxDepth, nint predCtx, nint edgePred);
+    [Function(CallingConventions.Microsoft)] internal delegate byte PassesFn(nint self, nint state, nint ctx);
+    private IHook<PassesFn>? _check;
 
     private const int MostStates = 65536, MostStamps = 4096, StateId = 0x58, Definition = 0x30, Owner = 0xCC;
     private const long NoPath = 0x53E2D620FB40;
@@ -112,6 +114,48 @@ internal sealed unsafe partial class Pathfind
     }
 
     /// <summary>
+    /// The game's check whether a fleet may enter a state (self, state, context), for its other callers: the state's owner against
+    /// the context's two tags, then through the tag table instead of the game's own tag comparisons.
+    /// </summary>
+    private byte Passes(nint self, nint state, nint ctx)
+    {
+        var gs = *(byte**)_game.GameState;
+        return Passes((byte*)state, (byte*)ctx, *(int**)(gs + _game.TagToIndex), *(byte***)(gs + _game.Countries));
+    }
+
+    /// <summary>
+    /// Whether a fleet may enter the state: its owner's tag is one of the context's two (at 0x30 and 0x34), or theirs by the tag
+    /// table; else the two countries' relations to the owner must let it.
+    /// </summary>
+    internal static byte Passes(byte* state, byte* ctx, int* tagToIndex, byte** countries)
+    {
+        var t1 = *(uint*)(ctx + 0x30);
+        var t2 = *(uint*)(ctx + 0x34);
+        var tag = *(uint*)(state + Owner);
+        if (t1 == tag || t2 == tag) return 1;
+        var stateIndex = tag != 0 ? tagToIndex[tag] : 0;
+        var i1 = t1 != 0 ? tagToIndex[t1] : 0;
+        if (t1 != 0 && tag != 0 && i1 == stateIndex) return 1;
+        var i2 = t2 != 0 ? tagToIndex[t2] : 0;
+        if (t2 != 0 && tag != 0 && i2 == stateIndex) return 1;
+        return RelationsAllow((*(byte***)(*(nint*)(countries[i1] + 0xF88) + 8))[stateIndex], (*(byte***)(*(nint*)(countries[i2] + 0xF88) + 8))[stateIndex])
+            ? (byte)1 : (byte)0;
+    }
+
+    /// <summary>
+    /// Whether two countries' relations to an owner let a fleet pass: both exist, neither is at war with it (a war's byte at
+    /// 0x49 off), and nothing is at the second's 0x2F8.
+    /// </summary>
+    private static bool RelationsAllow(byte* r1, byte* r2)
+    {
+        if (r1 == null || r2 == null) return false;
+        var war1 = *(byte**)(r1 + 0x2E8);
+        if (war1 != null && war1[0x49] == 0) return false;
+        var war2 = *(byte**)(r2 + 0x2E8);
+        return !(war2 != null && war2[0x49] == 0) && *(long*)(r2 + 0x2F8) == 0;
+    }
+
+    /// <summary>
     /// The game's own search from the states in <paramref name="starts"/> to <paramref name="target"/>: least estimated cost first, each
     /// step 100000 and the estimate the distance to the target; a state is gone over once, and not deeper than
     /// <paramref name="maxDepth"/>. Starts on other land than the target's, and a target the context's two countries may not
@@ -166,21 +210,7 @@ internal sealed unsafe partial class Pathfind
                     if ((entry & ~3u) == stampGen) return (byte)(entry & 1);
                 }
             }
-            // Two countries' relations to the owner: a war either has with it, or something at its 0x2F8, keeps a fleet out.
-            var pass = true;
-            var r1 = relations1[index];
-            var r2 = relations2[index];
-            if (r1 == null || r2 == null) pass = false;
-            else
-            {
-                var war1 = *(byte**)(r1 + 0x2E8);
-                if (war1 != null && war1[0x49] == 0) pass = false;
-                else
-                {
-                    var war2 = *(byte**)(r2 + 0x2E8);
-                    if (war2 != null && war2[0x49] == 0 || *(long*)(r2 + 0x2F8) != 0) pass = false;
-                }
-            }
+            var pass = RelationsAllow(relations1[index], relations2[index]);
             if (tag != 0 && (uint)index < MostStamps) tls.Stamps[index] = stampGen | (pass ? 1u : 0u);
             return pass ? (byte)1 : (byte)0;
         }

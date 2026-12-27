@@ -405,6 +405,23 @@ public unsafe class PathfindTests
     }
 
     [Fact]
+    public void ThePassesCheckAnswersAsTheGameDoes()
+    {
+        using var land = new Land();
+        var w = land.World();
+        var ctx = (byte*)land.Ctx();
+        land.OwnedBy(5);
+        land.KeptOut(false);
+        Assert.Equal((byte)1, Pathfind.Passes((byte*)land.States[5], ctx, w.TagToIndex, w.Countries));
+        land.KeptOut(true);
+        Assert.Equal((byte)0, Pathfind.Passes((byte*)land.States[5], ctx, w.TagToIndex, w.Countries)); // at war with the owner
+        land.OwnedBy(3);
+        Assert.Equal((byte)1, Pathfind.Passes((byte*)land.States[5], ctx, w.TagToIndex, w.Countries)); // the owner is one of the two asking
+        land.OwnedBy(0);
+        Assert.Equal((byte)0, Pathfind.Passes((byte*)land.States[5], ctx, w.TagToIndex, w.Countries)); // no owner: no relation to go by
+    }
+
+    [Fact]
     public void TheHelpersAreWhereTheInstalledGameCallsThem()
     {
         var image = Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe"));

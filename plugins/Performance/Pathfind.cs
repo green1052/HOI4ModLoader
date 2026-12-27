@@ -53,6 +53,8 @@ internal sealed unsafe partial class Pathfind
             _passes = Sig.Find(Signatures.StatePasses);
             _state = Patches.Hook<StateFn>(at, State);
         });
+        // The game's own passes check, for the callers that do not go through the search: answered the same way.
+        if (state && _state != null) Part.Try(log, "the passes check between states", () => _check = Patches.Hook<PassesFn>(_passes, Passes));
         if (_naval == null && _state == null) return;
         // The graph and the shared land are of one game world, and a remembered path lasts an hour: both watch the frames and the ticks.
         frames.Watched += Poll;
