@@ -77,6 +77,10 @@ int perf_alloc_install(void* free_base, void* malloc_base, void* calloc_base, vo
     // Something else already hooks the heap: leave it alone.
     if (already_hooked(malloc_base) || already_hooked(free_base)) return 0;
     mi_process_init();
+    // Never reset or decommit a freed page: a stale pointer then still sees the old bytes, as 24ea3c4 did.
+    mi_option_set(mi_option_purge_delay, -1);
+    // No forced collect or purge at process exit: other threads still run then.
+    mi_option_set(mi_option_destroy_on_exit, 2);
     mi_thread_init();
     if (hook_create(&g_free, free_base, &detour_free)) made[count++] = free_base;
     if (hook_create(&g_msize, msize_base, &detour_msize)) made[count++] = msize_base;
