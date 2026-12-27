@@ -3,7 +3,7 @@
     <!--
       version.dll: Native AOT C# plus the *.c files, linked into one DLL. Built by `dotnet publish` (HOI4ModLoader.csproj
       runs it when these sources change); needs the Visual Studio C++ build tools. Not in the .slnx.
-      perf\perf_heap.c is the loader's own heap part; it uses static libraries that vcpkg builds from vcpkg.json.
+      perf\*.c are the loader's own performance parts; they use static libraries that vcpkg builds from vcpkg.json.
     -->
     <PropertyGroup>
         <AssemblyName>version</AssemblyName>
@@ -27,7 +27,7 @@
         <NativeObject Include="@(NativeSource->'$(MSBuildProjectDirectory)\$(IntermediateOutputPath)native\%(Filename).obj')" />
         <!-- Linked in and called directly, not through LoadLibrary. -->
         <NativeLibrary Include="@(NativeObject)" />
-        <NativeLibrary Include="$(VcpkgInstalled)\lib\mimalloc.lib;$(VcpkgInstalled)\lib\minhook.x64.lib" />
+        <NativeLibrary Include="$(VcpkgInstalled)\lib\mimalloc.lib;$(VcpkgInstalled)\lib\minhook.x64.lib;$(VcpkgInstalled)\lib\zlibstatic-ng.lib" />
         <DirectPInvoke Include="native" />
         <!-- NativeAOT brings its own DllMain: native.c's entry point wraps the CRT's and then hooks hoi4.exe's. -->
         <LinkerArg Include="/ENTRY:hm_entry" />
@@ -58,7 +58,7 @@
       bootstrap\vcpkg_installed. The first build fetches the ports from GitHub.
     -->
     <Target Name="InstallVcpkg" BeforeTargets="CompileNative" Inputs="$(MSBuildProjectDirectory)\vcpkg.json"
-            Outputs="$(VcpkgInstalled)\lib\mimalloc.lib;$(VcpkgInstalled)\lib\minhook.x64.lib">
+            Outputs="$(VcpkgInstalled)\lib\mimalloc.lib;$(VcpkgInstalled)\lib\minhook.x64.lib;$(VcpkgInstalled)\lib\zlibstatic-ng.lib">
         <Exec Command="&quot;$(_VsInstall)\VC\vcpkg\vcpkg.exe&quot; install --triplet x64-windows-static --x-manifest-root=&quot;$(MSBuildProjectDirectory)&quot; --x-install-root=&quot;$(MSBuildProjectDirectory)\vcpkg_installed&quot;" />
     </Target>
 
