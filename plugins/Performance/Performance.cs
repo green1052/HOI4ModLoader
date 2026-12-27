@@ -59,6 +59,18 @@ public class Performance : Plugin
             new EquipStockpile().Install(Log);
         if (Config.Bind("Sim", "HeapSift", true, "Moves a heap's entries up over the one sifting down once, instead of swapping it down level by level."))
             new HeapSift().Install(Log);
+        if (Config.Bind("Sim", "OrderGroupSeqlock", true, "Reads an order's root group and parent group without their lock while nobody writes them."))
+            new OrderRoot().Install(Log);
+        if (Config.Bind("Sim", "TokenStringSeqlock", true, "Reads a lexer token's string from the table without its lock while nobody grows the table."))
+            new TokenString().Install(Log);
+        if (Config.Bind("Sim", "FixedSqrtMemo", true, "Remembers the fixed-point square root of an input on the thread that asked, so that it is not worked out again."))
+            new SqrtMemo().Install(Log);
+        if (Config.Bind("Sim", "GuiCleanupShield", true, "Passes over what is not there when the GUI sweeps its widgets marked for deletion, instead of following it."))
+            new GuiCleanup().Install(Log);
+        if (Config.Bind("Sim", "StatAccumulation", true, "Adds a unit's statistics four shares at a time, passing over the groups that are all zero."))
+            new StatAccumulation().Install(Log);
+        if (Config.Bind("Sim", "FastFill", true, "Fills the supply's 0xFFFF words a byte at a time with one rep stosb."))
+            new FastFill().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
@@ -74,6 +86,11 @@ public class Performance : Plugin
             IdeaScan.Install(Log);
             frames.Watched += IdeaScan.Poll;
         }
+        // The trade relation and the overlords' chains take the compiled triggers' layout too: they come after them.
+        if (Config.Bind("Sim", "TradeRelation", true, "Reads whether two countries can trade from their relation directly, the cheap asks first."))
+            new TradeRelation().Install(Log);
+        if (Config.Bind("Sim", "OverlordChain", true, "Walks the overlords' chains of two countries from the stack instead of a list on the heap."))
+            new OverlordChain().Install(Log);
         // The hashed strings' index reads the same layout of the game: it comes last, and watches the game world from the frames too.
         if (Config.Bind("Sim", "HashedStrings", true, "Looks a hashed string up in an index of its table, kept on the thread that asks, instead of walking the table from the start."))
         {
