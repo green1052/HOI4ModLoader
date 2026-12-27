@@ -39,6 +39,22 @@ internal static unsafe partial class Kernel
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool GetLastInputInfo(ref LastInputInfo info);
     [LibraryImport("user32.dll")] internal static partial nint GetForegroundWindow();
     [LibraryImport("user32.dll")] internal static partial uint GetWindowThreadProcessId(nint window, out uint processId);
+    [LibraryImport("kernel32.dll", SetLastError = true)] internal static partial nint CreateFileMappingW(nint file, nint attributes, uint protect, uint high, uint low, nint name);
+    [LibraryImport("kernel32.dll", SetLastError = true)] internal static partial nint MapViewOfFile(nint mapping, uint access, uint high, uint low, nuint size);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool UnmapViewOfFile(nint view);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool CloseHandle(nint handle);
+    [LibraryImport("kernel32.dll")] internal static partial nuint VirtualQuery(nint address, out MemoryBasicInformation info, nuint length);
+    [LibraryImport("ntdll.dll")] internal static partial int RtlAddGrowableFunctionTable(out nint table, nint functions, uint count, uint maximum, nint start, nint end);
+    [LibraryImport("ntdll.dll")] internal static partial int RtlGrowFunctionTable(nint table, uint count);
+
+    /// <summary>MEMORY_BASIC_INFORMATION: a page range's state (8192: committed) and protection (0x20: execute and read).</summary>
+    [StructLayout(LayoutKind.Explicit, Size = 48)]
+    internal struct MemoryBasicInformation
+    {
+        [FieldOffset(24)] internal nuint Size;
+        [FieldOffset(32)] internal uint State;
+        [FieldOffset(36)] internal uint Protect;
+    }
 
     /// <summary>LASTINPUTINFO: its size and the tick count of the last input.</summary>
     [StructLayout(LayoutKind.Sequential)]
