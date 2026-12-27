@@ -71,3 +71,5 @@
     com.green1052.perf.EquipStockpile.desc:0 "나라의 장비 재고에 무엇이 있는지 물을 때 두 항목씩 묶어 읽습니다."
     com.green1052.perf.IdeaScan:0 "4개씩 묶어 찾는 이념 조회"
     com.green1052.perf.IdeaScan.desc:0 "has_idea 트리거가 가리키는 이념을 나라의 이념 목록에서 네 개씩 묶어 찾습니다."
+    com.green1052.perf.OrderGroupSeqlock:0 "잠금 없는 명령 그룹 조회"
+    com.green1052.perf.OrderGroupSeqlock.desc:0 "아무도 쓰고 있지 않을 때는 명령의 최상위 그룹과 상위 그룹을 잠금 없이 읽습니다."

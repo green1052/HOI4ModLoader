@@ -71,3 +71,5 @@
     com.green1052.perf.EquipStockpile.desc:0 "Reads a country's equipment stockpile two entries at a time when asked what is in it."
     com.green1052.perf.IdeaScan:0 "Four-at-a-time idea lookup"
     com.green1052.perf.IdeaScan.desc:0 "Looks for the idea a has_idea trigger names in the country's ideas four at a time."
+    com.green1052.perf.OrderGroupSeqlock:0 "Lock-free order groups"
+    com.green1052.perf.OrderGroupSeqlock.desc:0 "Reads an order's root group and parent group without their lock while nobody writes them."
