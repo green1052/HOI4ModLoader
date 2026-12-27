@@ -73,3 +73,5 @@
     com.green1052.perf.IdeaScan.desc:0 "Looks for the idea a has_idea trigger names in the country's ideas four at a time."
     com.green1052.perf.HeapSift:0 "Sift without swaps"
     com.green1052.perf.HeapSift.desc:0 "Moves a heap's entries up over the one sifting down once, instead of swapping it down level by level."
+    com.green1052.perf.HashedStrings:0 "Hashed string index"
+    com.green1052.perf.HashedStrings.desc:0 "Looks a hashed string up in an index of its table, kept on the thread that asks, instead of walking the table from the start."

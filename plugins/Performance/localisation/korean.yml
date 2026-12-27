@@ -73,3 +73,5 @@
     com.green1052.perf.IdeaScan.desc:0 "has_idea 트리거가 가리키는 이념을 나라의 이념 목록에서 네 개씩 묶어 찾습니다."
     com.green1052.perf.HeapSift:0 "교환 없이 내리기"
     com.green1052.perf.HeapSift.desc:0 "내려가는 항목과 매 단계마다 맞바꾸는 대신, 그 위의 항목들을 한 번에 올려서 힙을 정리합니다."
+    com.green1052.perf.HashedStrings:0 "해시 문자열 색인"
+    com.green1052.perf.HashedStrings.desc:0 "해시 문자열을 테이블의 처음부터 훑는 대신, 요청한 스레드에 두는 색인에서 찾습니다."

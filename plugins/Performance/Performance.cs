@@ -74,5 +74,11 @@ public class Performance : Plugin
             IdeaScan.Install(Log);
             frames.Watched += IdeaScan.Poll;
         }
+        // The hashed strings' index reads the same layout of the game: it comes last, and watches the game world from the frames too.
+        if (Config.Bind("Sim", "HashedStrings", true, "Looks a hashed string up in an index of its table, kept on the thread that asks, instead of walking the table from the start."))
+        {
+            new HashedStrings().Install(Log);
+            frames.Watched += HashedStrings.Poll;
+        }
     }
 }
