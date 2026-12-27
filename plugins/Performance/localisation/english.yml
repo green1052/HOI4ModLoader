@@ -79,3 +79,7 @@
     com.green1052.perf.SupplySeries.desc:0 "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."
     com.green1052.perf.SupplyMotorization:0 "Four-at-a-time motorization"
     com.green1052.perf.SupplyMotorization.desc:0 "Looks for a country's motorization four entries at a time instead of twice one by one."
+    com.green1052.perf.NavalAStar:0 "Naval path search kept on the thread"
+    com.green1052.perf.NavalAStar.desc:0 "Searches a fleet's way over the sea with what the thread keeps from the last search, and takes a way found this hour again."
+    com.green1052.perf.StateAStar:0 "State path search kept on the thread"
+    com.green1052.perf.StateAStar.desc:0 "Searches a way from state to state with what the thread keeps from the last search, without starts on other land."
