@@ -61,3 +61,5 @@
     com.green1052.perf.RetransmitTimeoutSec.desc:0 "확인 응답이 이 시간(초) 동안 없으면 조각을 다시 보냅니다. 최소 2초."
     com.green1052.perf.TriggerJit:0 "컴파일된 트리거"
     com.green1052.perf.TriggerJit.desc:0 "자주 만나는 and, nor, or 트리거를 생성된 코드로 평가하고, 단순한 부분은 호출 없이 조회합니다."
+    com.green1052.perf.FormulaJit:0 "컴파일된 공식"
+    com.green1052.perf.FormulaJit.desc:0 "자주 만나는 스크립트 값 공식을 생성된 코드로 평가하고, 상수 곱과 더하기를 코드에 접어 넣습니다."

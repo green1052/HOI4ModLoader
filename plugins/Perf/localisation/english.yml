@@ -61,3 +61,5 @@
     com.green1052.perf.RetransmitTimeoutSec.desc:0 "Seconds without an acknowledgement before chunks are sent again. At least 2."
     com.green1052.perf.TriggerJit:0 "Compiled triggers"
     com.green1052.perf.TriggerJit.desc:0 "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."
+    com.green1052.perf.FormulaJit:0 "Compiled formulas"
+    com.green1052.perf.FormulaJit.desc:0 "Evaluates scripted value formulas that are met often with generated code, folding their constant multipliers and addends into it."

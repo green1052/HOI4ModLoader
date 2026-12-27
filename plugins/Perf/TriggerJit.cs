@@ -96,12 +96,16 @@ internal static unsafe partial class TriggerJit
     /// <summary>Whether the compiled triggers are being forgotten right now: the formulas stand back then too.</summary>
     internal static bool Resetting => Volatile.Read(ref _resetting) != 0;
 
+    /// <summary>Whether this thread is inside a meta trigger or effect: the formulas stand back there too.</summary>
+    internal static bool InMeta => _metaDepth != 0;
+
     /// <summary>
     /// Notes which game world is loaded, on every frame and tick: when another one is, or its countries or its tag
     /// table move, everything compiled for the old one is forgotten.
     /// </summary>
     internal static void Poll()
     {
+        if (_game == null) return;
         var state = _game.GameState != 0 ? *(nint*)_game.GameState : 0;
         if (state == 0 && _world == 0) return;
         var countries = state != 0 && _game.Countries != 0 ? *(nint*)(state + _game.Countries) : 0;
@@ -142,6 +146,7 @@ internal static unsafe partial class TriggerJit
             while (taken > 0) Monitor.Exit(_stripes[--taken]);
             Volatile.Write(ref _resetting, 0);
         }
+        FormulaJit.Forget();
     }
 
     // ---- one evaluation ----

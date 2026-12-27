@@ -36,7 +36,7 @@ internal static unsafe class JitCode
     private static ReadOnlySpan<byte> Unwind(Frame frame) => frame switch
     {
         Frame.Trigger => [1, 11, 4, 0, 0x0B, 0x32, 0x06, 0x70, 0x05, 0x60, 0x04, 0x30],                            // endbr64; push rbx, rsi, rdi; sub rsp,20
-        Frame.Formula => [1, 14, 6, 0, 0x0E, 0x92, 0x08, 0x80, 0x07, 0x70, 0x06, 0x60, 0x05, 0x50, 0x04, 0x40], // endbr64; push rbx, rbp, rsi, rdi, r12; sub rsp,50
+        Frame.Formula => [1, 15, 6, 0, 0x0F, 0x92, 0x08, 0x80, 0x07, 0x70, 0x06, 0x60, 0x05, 0x50, 0x04, 0x40], // endbr64; push rbx, rbp, rsi, rdi, r12; sub rsp,50
         _ => [1, 0, 0, 0],                                                                                          // no prologue: a leaf
     };
 
@@ -106,7 +106,7 @@ internal static unsafe class JitCode
 }
 
 /// <summary>The registers generated code works with.</summary>
-internal enum Reg : byte { Rax = 0, Rcx = 1, Rdx = 2, Rbx = 3, Rsi = 6, Rdi = 7, R8 = 8 }
+internal enum Reg : byte { Rax = 0, Rcx = 1, Rdx = 2, Rbx = 3, Rbp = 5, Rsi = 6, Rdi = 7, R8 = 8, R12 = 12 }
 
 /// <summary>The conditions generated code branches on.</summary>
 internal enum Cc : byte { Equal = 0x84, NotEqual = 0x85, AboveEqual = 0x83, Greater = 0x8F, LessEqual = 0x8E }

@@ -84,12 +84,25 @@ internal sealed unsafe class JitLayout
             if (Image.Game.InCode(target, 1)) g.IdeaIsCharacter = target;
         }
         if (g.IdeaDatabase == 0 || g.IdeaIsCharacter == 0) throw new InvalidOperationException("has_idea does not show the ideas' database and its token check");
+        ForFormulas(g);
+        return g;
+    }
 
-        // The formula's evaluation calls the scope guard's constructor first and its destructor last.
+    /// <summary>Only what the formulas need.</summary>
+    internal static JitLayout ForFormulas()
+    {
+        var g = new JitLayout();
+        ForFormulas(g);
+        return g;
+    }
+
+    // The formula's evaluation calls the scope guard's constructor first and its destructor last.
+    private static void ForFormulas(JitLayout g)
+    {
         g.FormulaEvaluation = Sig.Find(Signatures.FormulaEvaluation);
         g.ScriptedValue = Sig.Find(Signatures.ScriptedValue);
         nint first = 0;
-        code = (byte*)g.FormulaEvaluation;
+        var code = (byte*)g.FormulaEvaluation;
         for (var i = 0; i + 5 < 0x240; i++)
         {
             if (code[i] != 0xE8) continue;
@@ -101,7 +114,6 @@ internal sealed unsafe class JitLayout
         g.ScopeGuardConstructor = first;
         if (first == 0 || first == g.ScopeGuardDestructor || first == g.ScriptedValue || g.ScopeGuardDestructor == g.ScriptedValue)
             throw new InvalidOperationException("the formula's evaluation does not show its scope guard");
-        return g;
     }
 
     private static nint Slot(nint vtable, int index) => *(nint*)(vtable + index * 8);
