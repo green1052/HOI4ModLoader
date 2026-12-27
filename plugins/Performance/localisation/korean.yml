@@ -65,3 +65,5 @@
     com.green1052.perf.FormulaJit.desc:0 "자주 만나는 스크립트 값 공식을 생성된 코드로 평가하고, 상수 곱과 더하기를 코드에 접어 넣습니다."
     com.green1052.perf.FlagIndex:0 "플래그 색인"
     com.green1052.perf.FlagIndex.desc:0 "플래그를 컨테이너의 처음부터 훑는 대신 색인에서 찾습니다."
+    com.green1052.perf.IdeaScan:0 "4개씩 묶어 찾는 이념 조회"
+    com.green1052.perf.IdeaScan.desc:0 "has_idea 트리거가 가리키는 이념을 나라의 이념 목록에서 네 개씩 묶어 찾습니다."

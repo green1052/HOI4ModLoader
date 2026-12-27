@@ -48,6 +48,9 @@ internal static unsafe partial class TriggerJit
     private static int _resetting;
     private static nint _world, _worldCountries, _worldTags;
 
+    /// <summary>The game's layout the triggers were given (the idea scan takes it over); null while they are not installed.</summary>
+    internal static JitLayout? Game => _game;
+
     private static IHook<EvalFn>? _and, _nor, _or;
 
     /// <summary>Installs the compiled triggers, each piece on its own: what fails is logged and off.</summary>

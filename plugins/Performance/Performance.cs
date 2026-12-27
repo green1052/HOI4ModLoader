@@ -62,5 +62,11 @@ public class Performance : Plugin
         }
         if (Config.Bind("Sim", "FormulaJit", true, "Evaluates scripted value formulas that are met often with generated code, folding their constant multipliers and addends into it."))
             FormulaJit.Install(Log);
+        // The idea scan hooks the evaluation the compiled triggers' layout is read from: it comes after them, and watches the game world from the frames too.
+        if (Config.Bind("Sim", "IdeaScan", true, "Looks for the idea a has_idea trigger names in the country's ideas four at a time."))
+        {
+            IdeaScan.Install(Log);
+            frames.Watched += IdeaScan.Poll;
+        }
     }
 }
