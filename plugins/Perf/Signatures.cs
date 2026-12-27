@@ -85,4 +85,18 @@ public static class Signatures
     /// compared with 0 just before the swap chain's Present is called.
     /// </summary>
     [Signature] public const string Present = "4C 8B DC 53 57 48 83 EC 58 48 8B 41 08 48 8B D9 49 89 73 E8 BE 01 00 00 00 C6 80 98 02 00 00 00 39 71 10 0F 8E 38 01 00 00";
+
+    // ---- what the map draws (MapRender) ----
+
+    /// <summary>
+    /// MapGraph::FrustumCullRange(ctx, range): the provinces from range[0] to range[1] against up to three cameras'
+    /// planes, which set their visibility flags and fill the visible and the extra list. An empty range returns at once.
+    /// </summary>
+    [Signature] public const string FrustumCull = "4C 8B DC 41 57 48 81 EC B0 00 00 00 8B 02 4C 8B F9 8B 52 04 3B C2 0F 84 ? ? ? ? 49 89 5B 08 0F 57 DB";
+
+    /// <summary>
+    /// std::_Sort_unchecked(first, last, ideal, pred) of the map's 16-byte render keys: by the int at 0, then by the
+    /// qword at 8; 32 keys or fewer are insertion sorted, the rest quick sorted.
+    /// </summary>
+    [Signature] public const string SortRenderKeys = "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 41 56 41 57 48 83 EC 40 48 8B C2 41 0F B6 D9 48 2B C1 49 8B E8 48 83 E0 F0 48 8B F2 48 8B F9 48 3D 00 02 00 00";
 }
