@@ -110,14 +110,7 @@ public static class Loader
             Patches.Owner = "HOI4ModLoader";
             if (followMultiplayer) MainThread.Every(TimeSpan.FromMilliseconds(250), FollowMultiplayer);
             MainThread.Every(TimeSpan.FromMinutes(1), Logger.ReportRepeats); // what failed again since it was last logged
-            var crashTest = config.Bind("Debug", "CrashTest", 0, CrashTestDescription);
             RemoveDroppedSettings(config, "", Log); // every setting is bound by now
-            if (crashTest is 1 or 2)
-            {
-                config.Set("Debug", "CrashTest", 0, CrashTestDescription); // once
-                var at = Environment.TickCount64 + 30_000;
-                MainThread.Every(TimeSpan.FromSeconds(1), () => { if (Environment.TickCount64 >= at) CrashTest(crashTest); });
-            }
         }
         catch (Exception e)
         {
@@ -127,15 +120,6 @@ public static class Loader
         {
             Patches.Owner = null;
         }
-    }
-
-    private const string CrashTestDescription =
-        "Crash the game once, 30 seconds after start, to test HOI4ModLoader\\crash.log. 1: native fault in a timer, 2: wild memory write in managed code. Resets to 0.";
-
-    private static unsafe void CrashTest(int kind)
-    {
-        if (kind == 1) ((delegate* unmanaged<void>)0x10)(); // native access violation
-        *(int*)unchecked((nint)0x7FFF_FFFF_0000) = 0;       // wild write: .NET fatal error
     }
 
     // Multiplayer is lockstep, so game rule plugins would desync other players. They are off from the multiplayer lobby on
