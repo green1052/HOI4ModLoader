@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.Intrinsics.X86;
 using HOI4ModLoader;
 using Reloaded.Hooks.Definitions;
@@ -81,24 +82,18 @@ internal static unsafe partial class TaskThreads
         WorkStampStride = TicksPerUs * 100;
 
         var on = new List<string>();
-        Try("the main thread's cores", () => { if (SplitWorkers) { Cpu.SteerCurrentToFastCores(true); on.Add("main thread on the fast cores"); } });
-        Try("the game's priority", () => { if (settings.AntiBgThrottle && !_cpu.Wine) { Cpu.DisableBackgroundThrottle(); on.Add("no background throttle"); } });
-        Try("the worker's priority field", () => _priority = FieldAfter(Sig.Find(Signatures.WorkerEntry), [0x8B, 0x4B], 0x50));
-        Try("the hourly tick", () => { InstallHourlyTick(); on.Add("hourly tick"); });
-        if (settings.TaskWaitBackoff) Try("the task waits", () => { InstallWaits(); on.Add("task waits"); });
-        Try("the worker cap", () => { InstallCap(); on.Add($"worker cap {Caps(_cfg.NormalWorkerCap, _cfg.LowWorkerCap, _cpu)}"); });
-        if (SplitWorkers) Try("the workers' cores", () => { InstallWorkerCores(); on.Add("workers on their cores"); });
-        Try("the single wake-up", () => _wakeSlot = (delegate* unmanaged<nint, void>)Sig.Find(Signatures.WakeSlot));
-        if (settings.WorkerWakeStormFix) Try("waking one worker", () => { InstallWakeOne(); on.Add("one worker per wake-up"); });
-        if (settings.WorkerScoutYield) Try("the worker pop", () => { InstallPop(); on.Add("workers take work without the scout count"); });
-        if (settings.WorkerWakeNFix) Try("the bounded wake-up", () => { InstallWakeN(); on.Add("bounded wake-ups"); });
+        Part.Try(_log, "the main thread's cores", () => { if (SplitWorkers) { Cpu.SteerCurrentToFastCores(true); on.Add("main thread on the fast cores"); } });
+        Part.Try(_log, "the game's priority", () => { if (settings.AntiBgThrottle && !_cpu.Wine) { Cpu.DisableBackgroundThrottle(); on.Add("no background throttle"); } });
+        Part.Try(_log, "the worker's priority field", () => _priority = FieldAfter(Sig.Find(Signatures.WorkerEntry), [0x8B, 0x4B], 0x50));
+        Part.Try(_log, "the hourly tick", () => { InstallHourlyTick(); on.Add("hourly tick"); });
+        if (settings.TaskWaitBackoff) Part.Try(_log, "the task waits", () => { InstallWaits(); on.Add("task waits"); });
+        Part.Try(_log, "the worker cap", () => { InstallCap(); on.Add($"worker cap {Caps(_cfg.NormalWorkerCap, _cfg.LowWorkerCap, _cpu)}"); });
+        if (SplitWorkers) Part.Try(_log, "the workers' cores", () => { InstallWorkerCores(); on.Add("workers on their cores"); });
+        Part.Try(_log, "the single wake-up", () => _wakeSlot = (delegate* unmanaged<nint, void>)Sig.Find(Signatures.WakeSlot));
+        if (settings.WorkerWakeStormFix) Part.Try(_log, "waking one worker", () => { InstallWakeOne(); on.Add("one worker per wake-up"); });
+        if (settings.WorkerScoutYield) Part.Try(_log, "the worker pop", () => { InstallPop(); on.Add("workers take work without the scout count"); });
+        if (settings.WorkerWakeNFix) Part.Try(_log, "the bounded wake-up", () => { InstallWakeN(); on.Add("bounded wake-ups"); });
         log.Info($"{_cpu.LogicalCpus} CPUs ({(SplitWorkers ? "fast and slow cores" : "all alike")}), {FastSlots} workers for the simulation{(on.Count > 0 ? ", " + string.Join(", ", on) : "")}");
-    }
-
-    private static void Try(string what, Action install)
-    {
-        try { install(); }
-        catch (Exception e) { _log.Error($"{what}: off: {e.Message}"); }
     }
 
     /// <summary>The byte after the first <paramref name="opcode"/> in the game's code at <paramref name="at"/>: a struct field's offset as the code reads it. 0 when there is none.</summary>
@@ -118,12 +113,21 @@ internal static unsafe partial class TaskThreads
 
     // ---- the hourly tick: its waits may spin longer ----
 
+    /// <summary>
+    /// Told of every hourly tick, with the performance counter's readings at its start and at its end: the parts that
+    /// time the game's frames hang off this one hook.
+    /// </summary>
+    internal static Action<long, long>? HourlyTicked { get; set; }
+
     private static void InstallHourlyTick() =>
         _hourly = Patches.Hook<HourlyTickFn>(Sig.Find(Signatures.HourlyTick), (nint gameState) =>
         {
+            var started = Stopwatch.GetTimestamp();
             Volatile.Write(ref _inHourlyTick, 1);
             try { _hourly!.OriginalFunction(gameState); }
             finally { Volatile.Write(ref _inHourlyTick, 0); }
+            try { HourlyTicked?.Invoke(started, Stopwatch.GetTimestamp()); }
+            catch (Exception e) { _log.Once("the hourly tick's listeners", e); } // must not run the tick again
         });
 
     // ---- the waits for a task's state ----
@@ -325,9 +329,9 @@ internal static unsafe partial class TaskThreads
         if (_priority == 0) throw new InvalidOperationException("the worker's priority field was not found");
         _pop = Patches.Hook<TryPopFn>(Sig.Find(Signatures.TryPop), Pop);
         // The pieces of the fast path: without one of them the hook only adds the look after a sleep.
-        Try("the local queue's pop", () => _localPop = (delegate* unmanaged<nint, nint*, byte>)Sig.Find(Signatures.LocalTryPop));
-        Try("the shared queue's pop", () => _globalPop = (delegate* unmanaged<nint, nint*, byte>)Sig.Find(Signatures.GlobalTryPop));
-        Try("the lane's wake-up", () => _gameWake = (delegate* unmanaged<nint, int, void>)Sig.Find(Signatures.Wake));
+        Part.Try(_log, "the local queue's pop", () => _localPop = (delegate* unmanaged<nint, nint*, byte>)Sig.Find(Signatures.LocalTryPop));
+        Part.Try(_log, "the shared queue's pop", () => _globalPop = (delegate* unmanaged<nint, nint*, byte>)Sig.Find(Signatures.GlobalTryPop));
+        Part.Try(_log, "the lane's wake-up", () => _gameWake = (delegate* unmanaged<nint, int, void>)Sig.Find(Signatures.Wake));
         _fastPop = _localPop != null && _globalPop != null && (_gameWake != null || _wake != null);
         _cascadeActive = _cfg.WorkerWakeCascade;
     }

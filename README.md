@@ -2,7 +2,7 @@
 
 A C# plugin loader for Hearts of Iron IV, in the spirit of BepInEx. It changes no game files: everything happens in memory while the game runs.
 
-The bundled plugins add quality-of-life features: national focus and research queues, auto construction, air wings for field marshals and more. The Performance plugin makes the game itself faster by how its task threads are run.
+The bundled plugins add quality-of-life features: national focus and research queues, auto construction, air wings for field marshals and more. The Performance plugin makes the game itself faster by how its task threads are run and how few frames it draws.
 
 The full documentation is on the [wiki](https://github.com/green1052/HOI4ModLoader/wiki).
 

@@ -6,8 +6,8 @@ using HOI4ModLoader;
 namespace Performance;
 
 /// <summary>
-/// Makes the game's own code faster by how its task threads are run. It changes when work is done, never what is done: no
-/// game rule, and nothing other players see.
+/// Makes the game's own code faster: how its task threads are run, and how few frames it can draw. It changes when work is
+/// done, never what is done: no game rule, and nothing other players see.
 /// </summary>
 [Plugin("com.green1052.perf", "Performance", "1.0.0", GameVersion = "1.20.2.1", AffectsGameState = false)]
 public class Performance : Plugin
@@ -25,5 +25,14 @@ public class Performance : Plugin
             WorkerWakeStormFix: Config.Bind("ThreadPool", "WorkerWakeStormFix", true, "Wake one worker at a time instead of all of them."),
             WorkerWakeCascade: Config.Bind("ThreadPool", "WorkerWakeCascade", true, "A worker that takes work wakes up to two more, and only while more is queued."),
             AntiBgThrottle: Config.Bind("ThreadPool", "AntiBgThrottle", true, "Keep Windows from slowing the game down in the background, and give it above normal priority.")), Log);
+
+        var frames = new Frames();
+        frames.Install(new Frames.Settings(
+            Speed5Decouple: Config.Bind("Frames", "Speed5Decouple", true, "At speed 5 draw fewer frames, so the simulation gets more of the time."),
+            Speed5RenderMs: Math.Clamp(Config.Bind("Frames", "Speed5RenderMs", 16, "Milliseconds between two frames at speed 5. Up to 16 draws every frame; 125 at most."), 0, 1000),
+            IdleGraceMs: Math.Clamp(Config.Bind("Frames", "IdleGraceMs", 200, "Milliseconds without input before a frame may be dropped at speed 5. 0: at once."), 0, 60_000),
+            BackgroundRenderMs: Math.Clamp(Config.Bind("Frames", "BackgroundRenderMs", 350, "Milliseconds between two frames while the game is in the background. 0: every frame."), 0, 60_000),
+            StartupNoVsync: Config.Bind("Frames", "StartupNoVsync", true, "No vertical sync while loading and at speed 5."),
+            MenuFpsCap: Math.Clamp(Config.Bind("Frames", "MenuFpsCap", 60, "Frames per second in the main menu when vertical sync is off. 0: uncapped."), 0, 1000)), Log);
     }
 }

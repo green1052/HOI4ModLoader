@@ -194,6 +194,17 @@ public unsafe class ThreadPoolTests
     // ---- a struct field's offset as the game's code reads it ----
 
     [Fact]
+    public void TheInstructionStubsAreMadeAndTheClockRuns()
+    {
+        // Three instructions written to executable memory: without them the timed waits are off.
+        Assert.True(Instructions.HasClock);
+        var before = Instructions.Now();
+        Thread.Sleep(2);
+        Assert.True(Instructions.Now() > before);
+        if (Cpu.Info.Waitpkg) Assert.True(Instructions.HasWait); // the CPU has the wait instructions: so do we
+    }
+
+    [Fact]
     public void AFieldOffsetIsReadFromTheInstructionThatUsesIt()
     {
         Span<byte> code = [0x40, 0x53, 0x48, 0x8B, 0x59, 0x18, 0x0F, 0xB6, 0x43, 0x60, 0x3C, 0x02];

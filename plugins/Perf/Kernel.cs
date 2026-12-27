@@ -13,7 +13,7 @@ internal static unsafe partial class Kernel
     [StructLayout(LayoutKind.Sequential)]
     internal struct GroupAffinity { internal nuint Mask; internal ushort Group; }
 
-    private const uint ExecutionReserve = 0x100, Commit = 0x1000, ReadWrite = 4, ExecuteRead = 0x20, AboveNormalPriorityClass = 0x8000;
+    private const uint Reserve = 0x2000, Commit = 0x1000, ReadWrite = 4, ExecuteRead = 0x20, AboveNormalPriorityClass = 0x8000;
 
     [LibraryImport("kernel32.dll")] internal static partial void GetSystemInfo(out SystemInfo system);
     [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool SwitchToThread();
@@ -28,6 +28,19 @@ internal static unsafe partial class Kernel
     [LibraryImport("kernel32.dll", SetLastError = true)] internal static partial nint VirtualAlloc(nint address, nuint size, uint allocationType, uint protect);
     [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool VirtualProtect(nint address, nuint size, uint newProtect, out uint oldProtect);
     [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool FlushInstructionCache(nint process, nint address, nuint size);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool QueryPerformanceCounter(out long counter);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool QueryPerformanceFrequency(out long frequency);
+    [LibraryImport("kernel32.dll")] internal static partial uint GetTickCount();
+    [LibraryImport("kernel32.dll")] internal static partial ulong GetTickCount64();
+    [LibraryImport("kernel32.dll")] internal static partial void Sleep(uint milliseconds);
+    [LibraryImport("user32.dll")] internal static partial uint GetQueueStatus(uint flags);
+    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool GetLastInputInfo(ref LastInputInfo info);
+    [LibraryImport("user32.dll")] internal static partial nint GetForegroundWindow();
+    [LibraryImport("user32.dll")] internal static partial uint GetWindowThreadProcessId(nint window, out uint processId);
+
+    /// <summary>LASTINPUTINFO: its size and the tick count of the last input.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct LastInputInfo { internal uint Size, Time; }
 
     /// <summary>PROCESS_POWER_THROTTLING_STATE: ControlMask bits say which StateMask bits to set (1: execution speed, 4: timer resolution).</summary>
     [StructLayout(LayoutKind.Sequential)]
@@ -72,7 +85,7 @@ internal static unsafe partial class Kernel
     /// <summary>Makes executable memory of <paramref name="bytes"/>: where it was written first, then read and execute.</summary>
     internal static nint Executable(ReadOnlySpan<byte> bytes)
     {
-        var code = VirtualAlloc(0, (nuint)((bytes.Length + 15) & ~15), Commit | ExecutionReserve, ReadWrite);
+        var code = VirtualAlloc(0, (nuint)((bytes.Length + 15) & ~15), Commit | Reserve, ReadWrite);
         if (code == 0) return 0;
         bytes.CopyTo(new Span<byte>((void*)code, bytes.Length));
         if (!VirtualProtect(code, (nuint)bytes.Length, ExecuteRead, out _)) return 0;

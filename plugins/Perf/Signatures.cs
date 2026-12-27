@@ -62,4 +62,27 @@ public static class Signatures
 
     /// <summary>CHourlyTick(game state): one game hour.</summary>
     [Signature] public const string HourlyTick = "40 55 53 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 38 FF FF FF 48 81 EC C8 01 00 00 0F 29 B4 24 B0 01 00 00 4C 8B F9 45 33 E4";
+
+    // ---- the frame governor (Frames) ----
+
+    /// <summary>CInGameIdler::Render(idler): draws one frame in play.</summary>
+    [Signature] public const string InGameRender = "48 89 5C 24 18 55 56 57 48 8D 6C 24 B9 48 81 EC 90 00 00 00 0F 29 B4 24 80 00 00 00 48 8B F1 E8 ? ? ? ? 48 8B D8 48 8B 16 48 8B CE";
+
+    /// <summary>CFrontEndIdler::Render(idler): draws one frame in the main menu.</summary>
+    [Signature] public const string FrontEndRender = "40 57 48 83 EC 30 80 B9 37 06 00 00 00 48 8B F9 0F 85 2E 01 00 00 48 8B 01 48 89 5C 24 40 48 89 74 24 48 48 8B B1 F0 04 00 00 FF 90 80 00 00 00";
+
+    /// <summary>CScriptedWindowManager::Update(manager): updates the scripted windows. Its vtable's slot 7.</summary>
+    [Signature] public const string ScriptedWindowsUpdate = "48 89 5C 24 08 48 89 6C 24 10 48 89 74 24 18 57 48 83 EC 30 48 8B F9 41 B9 01 00 00 00 4C 8D 05 ? ? ? ? 33 D2 48 8D 4C 24 20 E8";
+
+    /// <summary>CGraphicalMap::Update(map, camera, elapsed seconds, idler, flag): the map's update for one frame.</summary>
+    [Signature] public const string MapUpdate = "48 89 5C 24 08 48 89 6C 24 18 48 89 74 24 20 48 89 54 24 10 57 41 54 41 55 41 56 41 57 48 81 EC 80 00 00 00 0F 29 74 24 70 0F 29 7C 24 60";
+
+    /// <summary>CEntityAnim::Update(map, elapsed seconds): the map's animations for one frame.</summary>
+    [Signature] public const string MapAnimation = "40 53 48 81 EC 80 00 00 00 48 8B 05 ? ? ? ? 48 8D 51 10 F3 0F 10 91 80 06 00 00 33 DB 0F 29 74 24 70 0F 28 F1";
+
+    /// <summary>
+    /// CD3D11Device::Present(device) -> whether it succeeded. Vertical sync unless the flag at +vsync is off: the byte
+    /// compared with 0 just before the swap chain's Present is called.
+    /// </summary>
+    [Signature] public const string Present = "4C 8B DC 53 57 48 83 EC 58 48 8B 41 08 48 8B D9 49 89 73 E8 BE 01 00 00 00 C6 80 98 02 00 00 00 39 71 10 0F 8E 38 01 00 00";
 }
