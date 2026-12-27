@@ -79,3 +79,5 @@
     com.green1052.perf.SupplySeries.desc:0 "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."
     com.green1052.perf.SupplyMotorization:0 "Four-at-a-time motorization"
     com.green1052.perf.SupplyMotorization.desc:0 "Looks for a country's motorization four entries at a time instead of twice one by one."
+    com.green1052.perf.AddToModifier:0 "Dynamic modifiers without tooltip texts"
+    com.green1052.perf.AddToModifier.desc:0 "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."
