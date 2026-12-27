@@ -4,4 +4,5 @@ out/
 .idea
 .vs/
 TestResults/
+bootstrap/vcpkg_installed/
 *.DotSettings.user

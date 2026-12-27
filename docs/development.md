@@ -3,7 +3,7 @@
 ## Layout
 | Path | What |
 |---|---|
-| `bootstrap/` | `version.dll` proxy: C# compiled with Native AOT (`Boot.cs`: boots .NET 10 through hostfxr just before the game's entry point; the start-up prefetch) linked with C for what runs on the game's threads: `native.c` (the export forwarders, the entry point hook and the crash handler) and `prefetch.c`. |
+| `bootstrap/` | `version.dll` proxy: C# compiled with Native AOT (`Boot.cs`: boots .NET 10 through hostfxr just before the game's entry point; the start-up prefetch) linked with C for what runs on the game's threads: `native.c` (the export forwarders, the entry point hook and the crash handler), `prefetch.c`, and `perf\perf_heap.c` (the game's heap on mimalloc). |
 | `HOI4ModLoader/` | The core: plugin loading, patch API, signature scanning, config, logging, game structures, the settings window's Mods tab, the main menu version label. |
 | `plugins/<name>/` | One plugin per folder. |
 | `plugins/<name>/gui/` | (optional) GUI snippets for `[assembly: GuiPatch]`, embedded in the DLL. |
@@ -18,7 +18,7 @@ dotnet build
 ```
 - Every build deploys into the game folder (found through Steam's registry entry, or `-p:HOI4Dir=`).
 - With the game running, locked files only warn; rebuilt plugins load at the next start.
-- `bootstrap` is published (`dotnet publish bootstrap`, Native AOT) when its sources or headers change; it needs the Visual Studio C++ tools for the C compiler and the linker.
+- `bootstrap` is published (`dotnet publish bootstrap`, Native AOT) when its sources or headers change; it needs the Visual Studio C++ tools for the C compiler and the linker. The static libraries `perf\*.c` use (vcpkg builds them once into `bootstrap\vcpkg_installed` from `bootstrap\vcpkg.json`, with the vcpkg Visual Studio ships; the first build fetches their sources from GitHub).
 
 A release folder (`out\`, relative to the repository). Release builds leave out the `.pdb` symbols (`-p:DeploySymbols=true` keeps them):
 ```

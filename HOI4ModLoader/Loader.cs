@@ -92,6 +92,8 @@ public static class Loader
 
             // The loader's hooks first, so plugin hooks on the same function stack on top and reload cleanly.
             Patches.Owner = "HOI4ModLoader";
+            try { PerfNative.Install(config, Log); } // the game's heap and zlib, taken over as early as possible
+            catch (Exception e) { Log.Error($"the game's heap and zlib: {e.Message}"); }
             try { GameFiles.Install(); }
             catch (Exception e) { Log.Error($"game files: {e.Message}"); }
             try { SettingsMods.Install(); }

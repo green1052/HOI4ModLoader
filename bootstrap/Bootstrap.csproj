@@ -3,6 +3,7 @@
     <!--
       version.dll: Native AOT C# plus the *.c files, linked into one DLL. Built by `dotnet publish` (HOI4ModLoader.csproj
       runs it when these sources change); needs the Visual Studio C++ build tools. Not in the .slnx.
+      perf\perf_heap.c is the loader's own heap part; it uses static libraries that vcpkg builds from vcpkg.json.
     -->
     <PropertyGroup>
         <AssemblyName>version</AssemblyName>
@@ -14,15 +15,19 @@
         <!-- No ICU, no background GC thread: it only boots .NET and does a little file work. -->
         <InvariantGlobalization>true</InvariantGlobalization>
         <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+        <!-- What vcpkg builds into bootstrap\vcpkg_installed (not in the repository: every machine builds it once). -->
+        <VcpkgInstalled>$(MSBuildProjectDirectory)\vcpkg_installed\x64-windows-static</VcpkgInstalled>
+        <_VsWhere>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</_VsWhere>
     </PropertyGroup>
 
     <ItemGroup>
-        <NativeSource Include="*.c" />
+        <NativeSource Include="*.c;perf\*.c" />
         <!-- The headers our C includes: what CompileNative is up to date with. -->
         <NativeHeader Include="*.h" />
         <NativeObject Include="@(NativeSource->'$(MSBuildProjectDirectory)\$(IntermediateOutputPath)native\%(Filename).obj')" />
         <!-- Linked in and called directly, not through LoadLibrary. -->
         <NativeLibrary Include="@(NativeObject)" />
+        <NativeLibrary Include="$(VcpkgInstalled)\lib\mimalloc.lib;$(VcpkgInstalled)\lib\minhook.x64.lib" />
         <DirectPInvoke Include="native" />
         <!-- NativeAOT brings its own DllMain: native.c's entry point wraps the CRT's and then hooks hoi4.exe's. -->
         <LinkerArg Include="/ENTRY:hm_entry" />
@@ -40,18 +45,29 @@
         </PropertyGroup>
     </Target>
 
-    <Target Name="CompileNative" BeforeTargets="LinkNative" Inputs="@(NativeSource);@(NativeHeader)" Outputs="@(NativeObject)">
-        <PropertyGroup>
-            <_VsWhere>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</_VsWhere>
-            <_NativeOut>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)native\</_NativeOut>
-            <!-- /MT: the static C runtime, as NativeAOT links it. -->
-            <_Cl>cl /nologo /c /O2 /MT</_Cl>
-        </PropertyGroup>
+    <Target Name="FindVisualStudio" BeforeTargets="InstallVcpkg;CompileNative">
         <Exec Condition="Exists('$(_VsWhere)')" Command="&quot;$(_VsWhere)&quot; -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath"
               ConsoleToMSBuild="true" StandardOutputImportance="low">
             <Output TaskParameter="ConsoleOutput" PropertyName="_VsInstall" />
         </Exec>
         <Error Condition="'$(_VsInstall)' == ''" Text="Visual Studio C++ build tools not found (needed for version.dll)." />
+    </Target>
+
+    <!--
+      The static libraries of perf\*.c: vcpkg (the one Visual Studio ships) builds them from vcpkg.json once, into
+      bootstrap\vcpkg_installed. The first build fetches the ports from GitHub.
+    -->
+    <Target Name="InstallVcpkg" BeforeTargets="CompileNative" Inputs="$(MSBuildProjectDirectory)\vcpkg.json"
+            Outputs="$(VcpkgInstalled)\lib\mimalloc.lib;$(VcpkgInstalled)\lib\minhook.x64.lib">
+        <Exec Command="&quot;$(_VsInstall)\VC\vcpkg\vcpkg.exe&quot; install --triplet x64-windows-static --x-manifest-root=&quot;$(MSBuildProjectDirectory)&quot; --x-install-root=&quot;$(MSBuildProjectDirectory)\vcpkg_installed&quot;" />
+    </Target>
+
+    <Target Name="CompileNative" BeforeTargets="LinkNative" Inputs="@(NativeSource);@(NativeHeader)" Outputs="@(NativeObject)">
+        <PropertyGroup>
+            <_NativeOut>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)native\</_NativeOut>
+            <!-- /MT: the static C runtime, as NativeAOT links it. -->
+            <_Cl>cl /nologo /c /O2 /MT /I&quot;$(VcpkgInstalled)\include&quot;</_Cl>
+        </PropertyGroup>
         <MakeDir Directories="$(_NativeOut)" />
         <Exec Command="call &quot;$(_VsInstall)\VC\Auxiliary\Build\vcvars64.bat&quot; &gt;nul &amp;&amp; $(_Cl) /W3 @(NativeSource->'&quot;%(FullPath)&quot;', ' ')" WorkingDirectory="$(_NativeOut)" />
     </Target>

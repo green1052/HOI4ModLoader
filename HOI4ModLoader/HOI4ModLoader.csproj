@@ -16,7 +16,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <BootstrapSource Include="..\bootstrap\*.c;..\bootstrap\*.h;..\bootstrap\*.cs;..\bootstrap\Bootstrap.csproj" />
+        <BootstrapSource Include="..\bootstrap\*.c;..\bootstrap\*.h;..\bootstrap\*.cs;..\bootstrap\Bootstrap.csproj;..\bootstrap\perf\*.c;..\bootstrap\vcpkg.json" />
         <None Include="@(BootstrapSource)" LinkBase="bootstrap" />
     </ItemGroup>
 
