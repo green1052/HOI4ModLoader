@@ -85,5 +85,8 @@ public class Performance : Plugin
             Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."));
         if (Config.Bind("Sim", "AddToModifier", true, "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."))
             new AddToModifier().Install(Log);
+        // The technology sharing groups take the compiled triggers' layout for the game state.
+        if (Config.Bind("Sim", "TechSharing", true, "Counts a technology sharing group's researched members by walking the game's tables instead of asking the game for each."))
+            new TechSharing().Install(Log);
     }
 }

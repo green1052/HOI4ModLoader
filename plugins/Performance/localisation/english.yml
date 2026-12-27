@@ -81,3 +81,5 @@
     com.green1052.perf.SupplyMotorization.desc:0 "Looks for a country's motorization four entries at a time instead of twice one by one."
     com.green1052.perf.AddToModifier:0 "Dynamic modifiers without tooltip texts"
     com.green1052.perf.AddToModifier.desc:0 "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."
+    com.green1052.perf.TechSharing:0 "Technology sharing count without calls"
+    com.green1052.perf.TechSharing.desc:0 "Counts a technology sharing group's researched members by walking the game's tables instead of asking the game for each."
