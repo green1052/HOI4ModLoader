@@ -142,37 +142,33 @@ internal static unsafe partial class Perf
     internal static void Install(ConfigFile config)
     {
         ref var s = ref State;
-        var enabled = config.Bind("Perf", "Enabled", true,
-            "The performance features ported from HOI4-MT: mimalloc, worker threads on their own cores, faster saves, speed 5 frame pacing. Off: none is installed. Takes effect at the next start.");
+        var enabled = config.Bind("Perf", "Enabled", true, "Turn the performance engine on.");
         s.Mimalloc = config.Bind("Perf", "Mimalloc", true,
-            "Route the game's heap through mimalloc instead of its own allocator. On by default: mimalloc once turned a use-after-free in the game into a crash in the graphics driver (October 2026), so freed pages are now never purged and nothing is collected at exit, and the crash dump of 2026-12-27 did not blame it; it was measured 2.5 % slower than the Windows heap at speed 5 in October. Set it to False if the game crashes inside the graphics driver.");
+            "Route the game's heap through mimalloc instead of its own allocator. Turn off if the game crashes.");
         s.ThreadAffinity = config.Bind("Perf", "ThreadAffinity", true,
-            "Choose the worker count and their cores from the CPU layout, pin each to its core, and the main thread to its. On by default: the game runs 10 task workers, so pinning them as though there were 6 leaves two workers on each of 5 CPUs on a 6-core machine; WorkerThreads chooses the count. Turn it off if the game crashes in the graphics driver.");
-        s.WorkerThreads = config.Bind("Perf", "WorkerThreads", 0, "Worker threads. 0: one per core other than the main thread's.");
-        s.AllowSmt = config.Bind("Perf", "AllowSmt", false, "Also use the second thread of each core (SMT, hyper-threading).");
-        s.DynamicChunking = config.Bind("Perf", "DynamicChunking", true, "Cut parallel work into chunks that fit the workers, so none waits at the end for one giant chunk.");
+            "Pin the game's worker threads and the main thread to their own cores. Turn off if the game crashes.");
+        s.WorkerThreads = config.Bind("Perf", "WorkerThreads", 0,
+            "Number of worker threads the game uses; 0 picks one per core other than the main thread's.");
+        s.AllowSmt = config.Bind("Perf", "AllowSmt", false, "Also use the second thread of each core.");
+        s.DynamicChunking = config.Bind("Perf", "DynamicChunking", true, "Split large parallel loops into smaller chunks.");
         s.WakeAllFix = config.Bind("Perf", "WakeAllFix", true,
-            "Wake as many workers as there are tasks: the game wakes half. On by default: it doubles a wake count that the game halves on purpose, and the crash dump of 2026-12-27 linked it to two workers using the D3D11 context at once, which corrupted the NVIDIA driver's command ring. Turn it off if the game crashes in the graphics driver.");
-        s.SpinWait = config.Bind("Perf", "SpinWait", true,
-            "A worker about to sleep first waits briefly for work while the simulation runs: a kernel wake costs far more.");
-        s.SpinMicroseconds = config.Bind("Perf", "SpinMicroseconds", 80, "How long such a worker waits for work before it sleeps, in microseconds.");
-        s.SmartBatching = config.Bind("Perf", "SmartBatching", true,
-            "Tiny loops run inline instead of as tasks; large one-item tasks hand out several items at a time.");
-        s.ReadonlyCache = config.Bind("Perf", "ReadonlyCache", true,
-            "Reuse the results of read-only adjacency checks during the supply and AI passes.");
-        s.AiScheduling = config.Bind("Perf", "AiScheduling", true, "Hand out the AI cores longest task first.");
-        s.Speed5Pacing = config.Bind("Perf", "Speed5Pacing", true, "At speed 5 in single player, run several game hours in one drawn frame.");
-        s.FrameBudgetMs = config.Bind("Perf", "FrameBudgetMs", 42, "How many milliseconds of game hours one frame may hold at speed 5.");
-        s.MaxTicksPerFrame = config.Bind("Perf", "MaxTicksPerFrame", 6, "The most game hours to run in one frame at speed 5.");
-        s.StopOnDaily = config.Bind("Perf", "StopOnDaily", true, "End a frame's extra game hours at a day boundary.");
-        s.AlertIntervalMs = config.Bind("Perf", "AlertIntervalMs", 100, "Update the alerts at most this often, in milliseconds. 0: every frame.");
-        s.DailyConcurrency = config.Bind("Perf", "DailyConcurrency", true, "Run the navy's daily update beside the air's.");
-        s.ModTriggerCache = config.Bind("Perf", "ModTriggerCache", true, "Reuse decision availability results during the same passes.");
-        s.StartupFileCache = config.Bind("Perf", "StartupFileCache", true,
-            "Cache the file metadata of the game and workshop folders until the first hour ticks: a faster startup.");
-        s.ZlibNg = config.Bind("Perf", "ZlibNg", true, "Compress and decompress saves with zlib-ng instead of zlib.");
-        s.MathTable = config.Bind("Perf", "MathTable", true, "Take integer square roots from a table.");
-        s.SimdLookups = config.Bind("Perf", "SimdLookups", true, "Look up a modifier's value without branches, and variables with SIMD.");
+            "Wake one worker per queued task instead of one per two. Turn off if the game crashes.");
+        s.SpinWait = config.Bind("Perf", "SpinWait", true, "Let idle worker threads spin briefly before sleeping.");
+        s.SpinMicroseconds = config.Bind("Perf", "SpinMicroseconds", 80, "How long idle worker threads spin before sleeping, in microseconds.");
+        s.SmartBatching = config.Bind("Perf", "SmartBatching", true, "Run tiny parallel loops directly and batch large fine-grained ones.");
+        s.ReadonlyCache = config.Bind("Perf", "ReadonlyCache", true, "Remember read-only checks within one update phase.");
+        s.AiScheduling = config.Bind("Perf", "AiScheduling", true, "Run the longest AI updates first.");
+        s.Speed5Pacing = config.Bind("Perf", "Speed5Pacing", true, "Run several game hours per frame at speed 5.");
+        s.FrameBudgetMs = config.Bind("Perf", "FrameBudgetMs", 42, "Time per frame the speed-5 batching may use, in milliseconds.");
+        s.MaxTicksPerFrame = config.Bind("Perf", "MaxTicksPerFrame", 6, "Most game hours to run in one frame at speed 5.");
+        s.StopOnDaily = config.Bind("Perf", "StopOnDaily", true, "Stop the speed-5 batching at a day boundary.");
+        s.AlertIntervalMs = config.Bind("Perf", "AlertIntervalMs", 100, "How often interface alerts update at speed 5, in milliseconds.");
+        s.DailyConcurrency = config.Bind("Perf", "DailyConcurrency", true, "Run the daily air and navy updates side by side.");
+        s.ModTriggerCache = config.Bind("Perf", "ModTriggerCache", true, "Remember decision availability checks within one update phase.");
+        s.StartupFileCache = config.Bind("Perf", "StartupFileCache", true, "Cache file lookups during start-up.");
+        s.ZlibNg = config.Bind("Perf", "ZlibNg", true, "Use zlib-ng for save and load compression.");
+        s.MathTable = config.Bind("Perf", "MathTable", true, "Answer small integer square roots from a table.");
+        s.SimdLookups = config.Bind("Perf", "SimdLookups", true, "Look up modifiers without branches and variables with SIMD.");
         if (!enabled) return;
 
         Allocator.Resolve(); // before the native hooks rewrite the heap functions, whose patterns then no longer match
