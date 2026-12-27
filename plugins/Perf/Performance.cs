@@ -40,5 +40,15 @@ public class Performance : Plugin
         MapRender.Install(Log, Config.Bind("Map", "FrustumCullSimd", true, "Checks four camera planes at a time when deciding what of the map to draw."), Config.Bind("Map", "ParallelRenderSort", true, "Sorts what the map draws with a faster sort, on several threads for long lists."));
 
         StartupCaches.Install(new(ShaderDiskCache: Config.Bind("Loading", "ShaderDiskCache", true, "Keep what the shader compiler made, so that a shader seen before is not compiled again."), ShaderLookupCache: Config.Bind("Loading", "ShaderLookupCache", true, "While loading, a shader asked for again is found instead of loaded again."), TextureNegativeCache: Config.Bind("Loading", "TextureNegativeCache", true, "While loading, a texture file that is not there is not searched for again.")), Log);
+
+        SaveSpool.Install(new SaveSpool.Settings(Config.Bind("Saving", "AsyncSaveSpool", true, "Save games are written in the background, so the game does not wait for the disk.")), Log, frames.TransferRecentlyActive);
+
+        new TransferWindow().Install(new TransferWindow.Settings(
+            Enabled: Config.Bind("MpTransfer", "Accelerated", true, "A save sent to a joining player goes with more chunks in flight at once, so the transfer is shorter."),
+            MaxInFlight: Config.Bind("MpTransfer", "MaxInFlightChunks", 48, "Chunks of a transfer in flight at most. 8 to 128."),
+            InitialInFlight: Config.Bind("MpTransfer", "InitialInFlightChunks", 32, "Chunks of a transfer in flight before any was acknowledged. 8 to the most."),
+            ImmediateAckRefill: Config.Bind("MpTransfer", "ImmediateAckRefill", true, "More chunks go out as soon as one was acknowledged, not on the next frame."),
+            Pacing: Config.Bind("MpTransfer", "Pacing", true, "Chunks go out evenly instead of in bursts."),
+            RetransmitTimeoutSec: Config.Bind("MpTransfer", "RetransmitTimeoutSec", 10, "Seconds without an acknowledgement before chunks are sent again. At least 2.")), Log, frames.TransferActive);
     }
 }
