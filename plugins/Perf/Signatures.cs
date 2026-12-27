@@ -3,7 +3,7 @@ using HOI4ModLoader;
 namespace Performance;
 
 /// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
-public static class Signatures
+public static partial class Signatures
 {
     // ---- the game's task system (ThreadPool) ----
 

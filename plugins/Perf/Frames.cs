@@ -101,7 +101,8 @@ internal sealed unsafe class Frames
     /// <summary>A multiplayer transfer is running: for three seconds no frame is dropped and vertical sync stays as it is.</summary>
     internal void TransferActive() => Volatile.Write(ref _lastTransferTick, Kernel.GetTickCount64());
 
-    private bool TransferRecentlyActive()
+    /// <summary>Whether a multiplayer transfer ran in the last three seconds.</summary>
+    internal bool TransferRecentlyActive()
     {
         var last = Volatile.Read(ref _lastTransferTick);
         return last != 0 && Kernel.GetTickCount64() - last <= 3000;
