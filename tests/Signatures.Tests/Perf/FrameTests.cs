@@ -10,6 +10,7 @@ namespace Signatures.Tests.Perf;
 /// The frame governor on paper: the shape of its hook delegates against a native function, the vertical sync flag read
 /// from Present's code, and the decisions it makes from times.
 /// </summary>
+[Collection("Patches")] // with every other class that hooks through Patches: they share its bookkeeping
 public unsafe class FrameTests
 {
     // The shape of CGraphicalMap::Update: two pointers, a float, a pointer, a byte on the stack.
