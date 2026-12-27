@@ -75,3 +75,7 @@
     com.green1052.perf.HeapSift.desc:0 "Moves a heap's entries up over the one sifting down once, instead of swapping it down level by level."
     com.green1052.perf.HashedStrings:0 "Hashed string index"
     com.green1052.perf.HashedStrings.desc:0 "Looks a hashed string up in an index of its table, kept on the thread that asks, instead of walking the table from the start."
+    com.green1052.perf.SupplySeries:0 "Supply score in one sum"
+    com.green1052.perf.SupplySeries.desc:0 "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."
+    com.green1052.perf.SupplyMotorization:0 "Four-at-a-time motorization"
+    com.green1052.perf.SupplyMotorization.desc:0 "Looks for a country's motorization four entries at a time instead of twice one by one."

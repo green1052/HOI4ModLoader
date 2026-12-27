@@ -75,3 +75,7 @@
     com.green1052.perf.HeapSift.desc:0 "내려가는 항목과 매 단계마다 맞바꾸는 대신, 그 위의 항목들을 한 번에 올려서 힙을 정리합니다."
     com.green1052.perf.HashedStrings:0 "해시 문자열 색인"
     com.green1052.perf.HashedStrings.desc:0 "해시 문자열을 테이블의 처음부터 훑는 대신, 요청한 스레드에 두는 색인에서 찾습니다."
+    com.green1052.perf.SupplySeries:0 "한 번에 더하는 보급 점수"
+    com.green1052.perf.SupplySeries.desc:0 "보급 점수의 줄어드는 단계를 100000씩 한 번에 더하는 대신 한 번에 더합니다."
+    com.green1052.perf.SupplyMotorization:0 "네 개씩 찾는 기계화"
+    com.green1052.perf.SupplyMotorization.desc:0 "나라의 기계화 정도를 두 번씩 하나하나 찾는 대신 네 항목씩 한 번에 찾습니다."
