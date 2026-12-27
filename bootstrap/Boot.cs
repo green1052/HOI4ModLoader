@@ -88,7 +88,7 @@ internal static unsafe class Boot
         return loaderInit;
     }
 
-    /// <summary>&lt;root&gt;\host\fxr\&lt;highest version&gt;\hostfxr.dll, or null.</summary>
+    /// <summary>The newest hostfxr.dll under root\host\fxr (one folder per version), or null.</summary>
     private static string? FindHostFxr(string root)
     {
         var fxr = Path.Combine(root, "host", "fxr");

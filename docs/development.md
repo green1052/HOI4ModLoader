@@ -3,7 +3,7 @@
 ## Layout
 | Path | What |
 |---|---|
-| `bootstrap/` | `version.dll` proxy: C# compiled with Native AOT (`Boot.cs`: boots .NET 10 through hostfxr just before the game's entry point; the start-up prefetch) linked with C for what runs on the game's threads: `native.c` (the export forwarders, the entry point hook and the crash handler), `prefetch.c`, and `perf\*.c` (the loader's own performance parts: the game's heap on mimalloc, its zlib on zlib-ng). |
+| `bootstrap/` | `version.dll` proxy: C# compiled with Native AOT (`Boot.cs`: boots .NET 10 through hostfxr just before the game's entry point, the crash log; `Prefetch.cs`: the start-up prefetch and its file recorder), linked with C for what must not run managed code: `native.c` (the export forwarders, the entry point hook, the breadcrumbs and the crash handler), and `perf\*.c` (the loader's own performance parts: the game's heap on mimalloc, its zlib on zlib-ng). |
 | `HOI4ModLoader/` | The core: plugin loading, patch API, signature scanning, config, logging, game structures, the settings window's Mods tab, the main menu version label, and `PerfNative.cs` (which turns on `version.dll`'s own parts and finds the game functions they take over). |
 | `plugins/<name>/` | One plugin per folder. |
 | `plugins/<name>/gui/` | (optional) GUI snippets for `[assembly: GuiPatch]`, embedded in the DLL. |
