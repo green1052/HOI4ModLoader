@@ -70,7 +70,7 @@ public class MyPlugin : Plugin
 - Plugin ids look like `com.green1052.<name>`.
 
 ### Performance plugin
-`plugins\Perf` speeds up the game's own code, not the plugins'. It changes when work is done, never what: no game rule, nothing other players see. Every part installs on its own in `Load()` (`Part.Try`), so one that fails is logged off and the others stay on. Hooks go in through `Patches.Hook<T>`, and offsets are read from the game's code (`FieldAfter`, `Frames.VsyncOffset`), not hardcoded. One file per part:
+`plugins\Performance` speeds up the game's own code, not the plugins'. It changes when work is done, never what: no game rule, nothing other players see. Every part installs on its own in `Load()` (`Part.Try`), so one that fails is logged off and the others stay on. Hooks go in through `Patches.Hook<T>`, and offsets are read from the game's code (`FieldAfter`, `Frames.VsyncOffset`), not hardcoded. One file per part:
 - `Performance.cs`: the plugin; binds every setting and installs the parts.
 - `TaskThreads.cs`: how the game's task threads are run: no more workers than the CPU can use, wake-ups that reach only the workers needed, a wait that spins before it gives up the thread. `TaskThreads.Waits.cs` has the task waits.
 - `Lpt.cs`: the schedule of one parallel-for site, its items ranked by what each cost the time before.
