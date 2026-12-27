@@ -59,6 +59,12 @@ public class Performance : Plugin
             new EquipStockpile().Install(Log);
         if (Config.Bind("Sim", "OrderGroupSeqlock", true, "Reads an order's root group and parent group without their lock while nobody writes them."))
             new OrderRoot().Install(Log);
+        if (Config.Bind("Sim", "TokenStringSeqlock", true, "Reads a lexer token's string from the table without its lock while nobody grows the table."))
+            new TokenString().Install(Log);
+        if (Config.Bind("Sim", "FixedSqrtMemo", true, "Remembers the fixed-point square root of an input on the thread that asked, so that it is not worked out again."))
+            new SqrtMemo().Install(Log);
+        if (Config.Bind("Sim", "GuiCleanupShield", true, "Passes over what is not there when the GUI sweeps its widgets marked for deletion, instead of following it."))
+            new GuiCleanup().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
