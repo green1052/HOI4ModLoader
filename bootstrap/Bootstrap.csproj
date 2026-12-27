@@ -4,6 +4,7 @@
       version.dll: Native AOT C# plus the *.c files, linked into one DLL. Built by `dotnet publish` (HOI4ModLoader.csproj
       runs it when these sources change); needs the Visual Studio C++ build tools. Not in the .slnx.
       perf\*.c are the loader's own performance parts; they use static libraries that vcpkg builds from vcpkg.json.
+      native.c is what must not run managed code: the export forwarders, the entry point hook and the crash handler.
     -->
     <PropertyGroup>
         <AssemblyName>version</AssemblyName>

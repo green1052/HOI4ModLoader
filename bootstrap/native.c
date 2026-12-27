@@ -1,5 +1,12 @@
-// The native half of version.dll (Boot.cs is the rest): export forwarders, the entry point hook and the crash handler.
-// C, because this runs on game threads at any moment, where calling into .NET could wait on its garbage collector.
+// What has to stay native in version.dll (Boot.cs and Prefetch.cs are the rest): export forwarders, the entry point hook
+// and the crash handler. C, because this runs on game threads at any moment, where calling into .NET could wait on its
+// garbage collector.
+// The forwarders stay a linker directive in an object: the same /export on the link command line (or in a .def file)
+// fails on GetFileVersionInfoByHandle, GetFileVersionInfoExA and GetFileVersionInfoSizeExA, which version.dll's own
+// managed part imports through version.lib.
+// The hook and the handler cannot be C# either: the runtime only starts at the first call into managed code, never in
+// DllMain, so nothing managed can hook the exe's entry point at load time; and a fault handler must not enter managed
+// code (the runtime refuses on a thread that is already inside it, and attaches an unknown thread under locks).
 #include <windows.h>
 #include <stdint.h>
 
