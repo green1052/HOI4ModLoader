@@ -116,26 +116,26 @@ internal sealed unsafe partial class TransferWindow
         /// <summary>
         /// <paramref name="acked"/> chunks are acknowledged so far, <paramref name="chunk"/> the one just now (-1:
         /// not said). The window grows by one every four acknowledgements in a row; a transfer with all its chunks
-        /// acknowledged is complete and loses its slot. Returns the window.
+        /// acknowledged is complete and loses its slot. An acknowledgment that says the same total again is no
+        /// progress: the window is given back and nothing else is touched. Returns the window.
         /// </summary>
         internal uint Acknowledged(nint key, int acked, int total, double now, out bool completed, int chunk)
         {
             completed = false;
             if (key == 0) return _initial;
             var slot = Acquire(key, total, now);
+            if (acked <= slot.Acked) return slot.Window;
             var delta = acked - slot.Acked;
-            if (delta > 0)
+            var elapsed = now - slot.LastAck;
+            if (elapsed >= 0.005)
             {
-                var elapsed = now - slot.LastAck;
-                if (elapsed >= 0.005)
-                {
-                    // The rate seen now; it only comes down slowly, so one slow moment does not spoil it.
-                    var rate = delta / elapsed;
-                    slot.Bandwidth = slot.Bandwidth > 0 ? Math.Max(slot.Bandwidth * 0.92, rate) : rate;
-                    slot.LastAck = now;
-                }
-                slot.Acked = acked;
+                // The rate seen now; it only comes down slowly, so one slow moment does not spoil it.
+                var rate = delta / elapsed;
+                slot.Bandwidth = slot.Bandwidth > 0 ? Math.Max(slot.Bandwidth * 0.92, rate) : rate;
+                slot.LastAck = now;
             }
+            slot.Acked = acked;
+            slot.Stalls = 0;
             var rtt = 0.0;
             if (chunk >= 0)
             {
@@ -233,8 +233,8 @@ internal sealed unsafe partial class TransferWindow
 
         /// <summary>
         /// Nothing was acknowledged for the timeout while <paramref name="inFlight"/> chunks are out and none are
-        /// waiting: the window halves, and that many unacknowledged chunks are sent again; at most eight times per
-        /// transfer. 0 when it is not time.
+        /// waiting: the window halves, and that many unacknowledged chunks are sent again; at most eight times
+        /// without an acknowledgment between them. 0 when it is not time.
         /// </summary>
         internal uint Stall(nint key, int waiting, int inFlight, int acked, int total, double now)
         {

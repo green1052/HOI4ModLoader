@@ -202,8 +202,9 @@ internal sealed unsafe partial class TransferWindow
 
     private void ChunkReceived(nint sender, int chunk)
     {
+        var before = sender != 0 ? *(int*)(sender + AckedTotal) : 0;
         _received!.OriginalFunction(sender, chunk);
-        if (sender == 0) return;
+        if (sender == 0 || *(int*)(sender + AckedTotal) <= before) return; // acknowledged before: no chunk was newly acknowledged
         try
         {
             Activity();

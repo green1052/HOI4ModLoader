@@ -150,4 +150,33 @@ public class TransferWindowTests
         Assert.Equal(0u, control.Stall(Transfer, 0, 8, 1000, 1000, 100)); // complete
         Assert.Equal(0u, control.Stall(0, 0, 8, 3, 1000, 100));
     }
+
+    // ---- only new acknowledgments count ----
+
+    [Fact]
+    public void OnlyANewAcknowledgmentIsProgressAndStartsTheStallRoundsOver()
+    {
+        var control = Control(Defaults);
+        control.Started(Transfer, 200, 1);
+        control.Acknowledged(Transfer, 4, 200, 1, out _, -1);
+        control.Pressured(Transfer, 1.5);
+        Assert.Equal(16u, control.Pressured(Transfer, 1.6));
+        for (var round = 0; round < 8; round++) Assert.Equal(8u, control.Stall(Transfer, 0, 16, 4, 200, 11 + round * 10));
+        Assert.Equal(0u, control.Stall(Transfer, 0, 16, 4, 200, 100));                      // every round is used up
+        Assert.Equal(8u, control.Acknowledged(Transfer, 5, 200, 101, out var completed, -1)); // a new chunk acknowledged starts them over
+        Assert.False(completed);
+        for (var i = 0; i < 4; i++)
+        {
+            Assert.Equal(8u, control.Acknowledged(Transfer, 5, 200, 102 + i, out completed, -1)); // the same total again: no fourth of a streak, no progress
+            Assert.False(completed);
+        }
+        Assert.Equal(0u, control.Stall(Transfer, 0, 9, 5, 200, 110.9));                      // still 9.9 s since the real one
+        for (var round = 0; round < 8; round++) Assert.Equal(8u, control.Stall(Transfer, 0, 9, 5, 200, 111 + round * 10));
+        Assert.Equal(8u, control.Acknowledged(Transfer, 5, 200, 200, out completed, -1));   // the same total again leaves the rounds used up
+        Assert.False(completed);
+        Assert.Equal(0u, control.Stall(Transfer, 0, 9, 5, 200, 300));
+        control.Acknowledged(Transfer, 200, 200, 301, out completed, -1);
+        Assert.True(completed);
+        Assert.Equal(0, control.Active);
+    }
 }
