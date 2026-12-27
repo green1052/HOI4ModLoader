@@ -55,6 +55,8 @@ public class Performance : Plugin
             new FlagIndex().Install(Log);
         if (Config.Bind("Sim", "OpenListQueue", true, "Moves the pathfinder's open list on without a division at each step."))
             new OpenListQueue().Install(Log);
+        if (Config.Bind("Sim", "EquipStockpile", true, "Reads a country's equipment stockpile two entries at a time when asked what is in it."))
+            new EquipStockpile().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

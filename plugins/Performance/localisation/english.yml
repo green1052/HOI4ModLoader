@@ -67,5 +67,7 @@
     com.green1052.perf.FlagIndex.desc:0 "Looks a flag up in an index of its container instead of walking the container from the start."
     com.green1052.perf.OpenListQueue:0 "Open list without divisions"
     com.green1052.perf.OpenListQueue.desc:0 "Moves the pathfinder's open list on without a division at each step."
+    com.green1052.perf.EquipStockpile:0 "Two-at-a-time stockpile reads"
+    com.green1052.perf.EquipStockpile.desc:0 "Reads a country's equipment stockpile two entries at a time when asked what is in it."
     com.green1052.perf.IdeaScan:0 "Four-at-a-time idea lookup"
     com.green1052.perf.IdeaScan.desc:0 "Looks for the idea a has_idea trigger names in the country's ideas four at a time."

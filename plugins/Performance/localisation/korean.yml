@@ -67,5 +67,7 @@
     com.green1052.perf.FlagIndex.desc:0 "플래그를 컨테이너의 처음부터 훑는 대신 색인에서 찾습니다."
     com.green1052.perf.OpenListQueue:0 "나눗셈 없는 열린 목록"
     com.green1052.perf.OpenListQueue.desc:0 "경로 탐색의 열린 목록을 매 단계 나눗셈 없이 진행합니다."
+    com.green1052.perf.EquipStockpile:0 "두 개씩 묶어 읽는 재고"
+    com.green1052.perf.EquipStockpile.desc:0 "나라의 장비 재고에 무엇이 있는지 물을 때 두 항목씩 묶어 읽습니다."
     com.green1052.perf.IdeaScan:0 "4개씩 묶어 찾는 이념 조회"
     com.green1052.perf.IdeaScan.desc:0 "has_idea 트리거가 가리키는 이념을 나라의 이념 목록에서 네 개씩 묶어 찾습니다."
