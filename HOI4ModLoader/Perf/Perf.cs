@@ -144,8 +144,8 @@ internal static unsafe partial class Perf
         ref var s = ref State;
         var enabled = config.Bind("Perf", "Enabled", true,
             "The performance features ported from HOI4-MT: mimalloc, worker threads on their own cores, faster saves, speed 5 frame pacing. Off: none is installed. Takes effect at the next start.");
-        s.Mimalloc = config.Bind("Perf", "Mimalloc", false,
-            "Route the game's heap through mimalloc instead of its own allocator. Off by default: the game reads memory after freeing it, which mimalloc turned into crashes in the graphics driver (see commits feca24d, cffc4af, 24ea3c4), and it was measured slower than the Windows heap at speed 5 (caa19a6, 655540c).");
+        s.Mimalloc = config.Bind("Perf", "Mimalloc", true,
+            "Route the game's heap through mimalloc instead of its own allocator. On by default: mimalloc once turned a use-after-free in the game into a crash in the graphics driver (October 2026), so freed pages are now never purged and nothing is collected at exit, and the crash dump of 2026-12-27 did not blame it; it was measured 2.5 % slower than the Windows heap at speed 5 in October. Set it to False if the game crashes inside the graphics driver.");
         s.ThreadAffinity = config.Bind("Perf", "ThreadAffinity", false,
             "Choose the worker count and their cores from the CPU layout, pin each to its core, and the main thread to its. Off by default, opt-in: the game runs 10 task workers, so pinning them as though there were 6 leaves two workers sharing each of 5 CPUs.");
         s.WorkerThreads = config.Bind("Perf", "WorkerThreads", 0, "Worker threads. 0: one per core other than the main thread's.");
