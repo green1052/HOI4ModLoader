@@ -34,5 +34,6 @@ public class Performance : Plugin
             BackgroundRenderMs: Math.Clamp(Config.Bind("Frames", "BackgroundRenderMs", 350, "Milliseconds between two frames while the game is in the background. 0: every frame."), 0, 60_000),
             StartupNoVsync: Config.Bind("Frames", "StartupNoVsync", true, "No vertical sync while loading and at speed 5."),
             MenuFpsCap: Math.Clamp(Config.Bind("Frames", "MenuFpsCap", 60, "Frames per second in the main menu when vertical sync is off. 0: uncapped."), 0, 1000)), Log);
+        StartupCaches.Install(new(ShaderDiskCache: Config.Bind("Loading", "ShaderDiskCache", true, "Keep what the shader compiler made, so that a shader seen before is not compiled again."), ShaderLookupCache: Config.Bind("Loading", "ShaderLookupCache", true, "While loading, a shader asked for again is found instead of loaded again."), TextureNegativeCache: Config.Bind("Loading", "TextureNegativeCache", true, "While loading, a texture file that is not there is not searched for again.")), Log);
     }
 }

@@ -85,4 +85,18 @@ public static class Signatures
     /// compared with 0 just before the swap chain's Present is called.
     /// </summary>
     [Signature] public const string Present = "4C 8B DC 53 57 48 83 EC 58 48 8B 41 08 48 8B D9 49 89 73 E8 BE 01 00 00 00 C6 80 98 02 00 00 00 39 71 10 0F 8E 38 01 00 00";
+
+    // ---- the loading-time caches (StartupCaches) ----
+
+    /// <summary>
+    /// CGraphics::GetOrLoadShader(graphics, a2, entry point, name, a5, a6, defines) -> the shader's index, -1 when it
+    /// could not be loaded: the whole call is under one lock, which every loading worker waits on.
+    /// </summary>
+    [Signature] public const string GetOrLoadShader = "48 8B C4 48 89 58 20 4C 89 40 18 48 89 50 10 55 56 57 41 54 41 55 41 56 41 57 48 8D 68 A8 48 81 EC 20 01 00 00 0F 29 70 B8 4D 8B F9 4C 8B E9";
+
+    /// <summary>
+    /// OpenTextureFile(out file, path, whether to log) -> out file: tries the path with each image extension, and a
+    /// null file means the texture is not there. The path is a copy, which it destroys.
+    /// </summary>
+    [Signature] public const string OpenTextureFile = "48 8B C4 48 89 58 08 48 89 70 18 48 89 50 10 55 57 41 54 41 56 41 57 48 8D 68 98 48 81 EC 40 01 00 00 0F 29 70 C8 45 0F B6 F8 48 8B FA 4C 8B F1 45 33 E4";
 }
