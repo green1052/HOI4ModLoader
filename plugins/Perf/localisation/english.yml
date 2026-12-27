@@ -59,3 +59,5 @@
     com.green1052.perf.Pacing.desc:0 "Chunks go out evenly instead of in bursts."
     com.green1052.perf.RetransmitTimeoutSec:0 "Resend timeout (s)"
     com.green1052.perf.RetransmitTimeoutSec.desc:0 "Seconds without an acknowledgement before chunks are sent again. At least 2."
+    com.green1052.perf.TriggerJit:0 "Compiled triggers"
+    com.green1052.perf.TriggerJit.desc:0 "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."

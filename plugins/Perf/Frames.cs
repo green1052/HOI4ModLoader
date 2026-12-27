@@ -101,6 +101,9 @@ internal sealed unsafe class Frames
     /// <summary>A multiplayer transfer is running: for three seconds no frame is dropped and vertical sync stays as it is.</summary>
     internal void TransferActive() => Volatile.Write(ref _lastTransferTick, Kernel.GetTickCount64());
 
+    /// <summary>Told of every frame drawn in play and of every hourly tick: the compiled triggers watch the game world with it.</summary>
+    internal Action? Watched { get; set; }
+
     /// <summary>Whether a multiplayer transfer ran in the last three seconds.</summary>
     internal bool TransferRecentlyActive()
     {
@@ -113,6 +116,7 @@ internal sealed unsafe class Frames
     /// <summary>One hourly tick ran from <paramref name="startMs"/> to <paramref name="endMs"/>.</summary>
     internal void Tick(double startMs, double endMs)
     {
+        Watched?.Invoke();
         _seenFirstTick = true;
         _governor.SimActiveAt(endMs);
         if (_previousTickStartMs > 0)
@@ -163,6 +167,7 @@ internal sealed unsafe class Frames
 
     private void UpdateWindows(nint manager)
     {
+        Watched?.Invoke();
         var nowMs = _governor.NowMs();
         var skip = SkipVisuals(nowMs, out var background);
         _windowsDecisionValid = true;

@@ -59,3 +59,5 @@
     com.green1052.perf.Pacing.desc:0 "조각을 한꺼번에 몰아서가 아니라 고르게 보냅니다."
     com.green1052.perf.RetransmitTimeoutSec:0 "재전송 대기(초)"
     com.green1052.perf.RetransmitTimeoutSec.desc:0 "확인 응답이 이 시간(초) 동안 없으면 조각을 다시 보냅니다. 최소 2초."
+    com.green1052.perf.TriggerJit:0 "컴파일된 트리거"
+    com.green1052.perf.TriggerJit.desc:0 "자주 만나는 and, nor, or 트리거를 생성된 코드로 평가하고, 단순한 부분은 호출 없이 조회합니다."
