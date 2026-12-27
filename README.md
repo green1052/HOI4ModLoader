@@ -2,7 +2,7 @@
 
 A C# plugin loader for Hearts of Iron IV, in the spirit of BepInEx. It changes no game files: everything happens in memory while the game runs.
 
-The bundled plugins add quality-of-life features: national focus and research queues, auto construction, air wings for field marshals and more. The Performance plugin makes the game itself faster by how its task threads are run, how its parallel loops are shared out and how few frames it draws; the loader itself serves the game's own allocations from mimalloc and compresses with zlib-ng.
+The bundled plugins add quality-of-life features: national focus and research queues, auto construction, air wings for field marshals and more. The Performance plugin makes the game itself faster: by how its task threads are run, how its parallel loops are shared out, how few frames it draws, how the map is drawn, how it loads, and how saves are written and sent in multiplayer; the loader itself serves the game's own allocations from mimalloc and compresses with zlib-ng.
 
 The full documentation is on the [wiki](https://github.com/green1052/HOI4ModLoader/wiki).
 
@@ -33,6 +33,16 @@ Delete `version.dll` and the `HOI4ModLoader` folder from the game folder.
 - Each plugin's settings file is created in `HOI4ModLoader\config\` on first start.
 - To try it: **Shift+click** a national focus or a technology to reserve it, and in the construction tab **Shift+click** a building to raise its auto construction target. What every plugin does is on the wiki: [Plugins](https://github.com/green1052/HOI4ModLoader/wiki/Plugins).
 
+## Performance settings
+All of them are on by default. Change them in Settings → Mods → Performance (they take effect at the next start), or in `HOI4ModLoader\config\com.green1052.perf.cfg`.
+- `[ThreadPool]`: `TaskWaitBackoff` waits for a task with a short spin before giving up the thread; `WorkerScoutYield` has workers pick up queued work sooner and wake others only while more is queued; `WorkerSpinHoldUs` is how long a worker with no work spins for more (0: off); `NormalWorkerCap` and `LowWorkerCap` are the most workers of a lane (0: automatic, -1: no limit); `PinHybridCores` keeps the main thread and the first workers on a hybrid CPU's fast cores; `WorkerWakeNFix` bounds how many workers one wake-up reaches; `WorkerWakeStormFix` wakes one worker at a time; `WorkerWakeCascade` has a worker that takes work wake up to two more; `AntiBgThrottle` keeps Windows from slowing the game down in the background; `LptStaticShadowSteal` has each worker work through its planned share of a parallel loop first.
+- `[Frames]`: `Speed5Decouple` draws fewer frames at speed 5, one every `Speed5RenderMs` (16) milliseconds; `IdleGraceMs` (200) is how long the player must be idle before one is dropped; `BackgroundRenderMs` (350) is the time between two frames in the background; `StartupNoVsync` turns vertical sync off while loading and at speed 5; `MenuFpsCap` (60) caps the frame rate in the main menu (0: uncapped).
+- `[Map]`: `FrustumCullSimd` checks four camera planes at a time when deciding what of the map to draw; `ParallelRenderSort` sorts what the map draws with a faster sort, on several threads for long lists.
+- `[Loading]`: `ShaderDiskCache` keeps what the shader compiler made, so a shader seen before is not compiled again; `ShaderLookupCache` finds a shader asked for again instead of loading it; `TextureNegativeCache` does not search again for a texture file that is not there.
+- `[Saving]`: `AsyncSaveSpool` writes saves in the background, so the game does not wait for the disk.
+- `[MpTransfer]`: `Accelerated` sends a save to a joining player with more chunks in flight, `InitialInFlightChunks` (32) at first and `MaxInFlightChunks` (48) at most; `ImmediateAckRefill` sends more as soon as one was acknowledged; `Pacing` sends them evenly; `RetransmitTimeoutSec` (10) is when unacknowledged chunks are sent again.
+- The loader's own, in `HOI4ModLoader\config\HOI4ModLoader.cfg`: `[Memory] Mimalloc` serves the game's own allocations up to 16 MB from mimalloc; `[Compression] ZlibNg` compresses and decompresses with zlib-ng, and `DeflateLevelCap` (0: no cap) caps the compression level the game may ask for.
+
 ## Documentation
 - [Home](https://github.com/green1052/HOI4ModLoader/wiki/Home)
 - [Installation](https://github.com/green1052/HOI4ModLoader/wiki/Installation): requirements, update, uninstall, usage
@@ -40,6 +50,7 @@ Delete `version.dll` and the `HOI4ModLoader` folder from the game folder.
   - [Front Line](https://github.com/green1052/HOI4ModLoader/wiki/FrontLine)
   - [Army Support](https://github.com/green1052/HOI4ModLoader/wiki/ArmySupport)
   - [AI Assist](https://github.com/green1052/HOI4ModLoader/wiki/AiAssist)
+  - [Performance](https://github.com/green1052/HOI4ModLoader/wiki/Plugins#performance)
 - [Multiplayer](https://github.com/green1052/HOI4ModLoader/wiki/Multiplayer)
 - [Start-up speed](https://github.com/green1052/HOI4ModLoader/wiki/Start-up-speed)
 - [Game fixes](https://github.com/green1052/HOI4ModLoader/wiki/Game-fixes)

@@ -18,7 +18,7 @@ dotnet build
 ```
 - Every build deploys into the game folder (found through Steam's registry entry, or `-p:HOI4Dir=`).
 - With the game running, locked files only warn; rebuilt plugins load at the next start.
-- `bootstrap` is published (`dotnet publish bootstrap`, Native AOT) when its sources or headers change; it needs the Visual Studio C++ tools for the C compiler and the linker. The static libraries `perf\*.c` use (vcpkg builds them once into `bootstrap\vcpkg_installed` from `bootstrap\vcpkg.json`, with the vcpkg Visual Studio ships; the first build fetches their sources from GitHub).
+- `bootstrap` is published (`dotnet publish bootstrap`, Native AOT) when its sources or headers change; it needs the Visual Studio C++ tools for the C compiler and the linker. The static libraries `perf\*.c` use come from vcpkg, the one Visual Studio ships: the `InstallVcpkg` target builds them once into `bootstrap\vcpkg_installed` from `bootstrap\vcpkg.json`, and the first build that publishes `bootstrap` downloads their sources from GitHub, so it needs a network connection.
 
 A release folder (`out\`, relative to the repository). Release builds leave out the `.pdb` symbols (`-p:DeploySymbols=true` keeps them):
 ```
@@ -70,7 +70,24 @@ public class MyPlugin : Plugin
 - Plugin ids look like `com.green1052.<name>`.
 
 ### Performance plugin
-`plugins\Perf` speeds up the game's own code, not the plugins'. It changes when work is done, never what: no game rule, nothing other players see. One file per part: `TaskThreads.cs` (+ `.Waits.cs`) for the task threads, `Lpt.cs` (with `ParallelFor.cs`, which finds the game's parallel-for drivers and their workers' lambdas and hooks them) for how the items of a parallel loop are dealt out to the workers, and `Frames.cs` (with the `Governor` it decides by) for how few frames are drawn, each with the signatures it needs in `Signatures.cs`. Their offsets are read from the game's code (`FieldAfter`, `Frames.VsyncOffset`), not hardcoded. Hooks go in through `Patches.Hook<T>`; each part installs on its own in `Load()` (`Part.Try`) and is logged off when it fails. The decisions that can be made on paper (which workers a wake-up reaches, how many workers a CPU gets, when a frame is dropped, how a parallel loop is ranked and shared) are unit-tested in `tests\Signatures.Tests\Perf`, as is the shape of every hook delegate against a native function and where every parallel-for site is in the installed game. Three instructions the runtime has no intrinsic for (`rdtsc`, `umonitor`, `umwait`) are written to executable memory in `Instructions.cs`. Its settings are the plugin's own (`[ThreadPool]`, `[Frames]`).
+`plugins\Perf` speeds up the game's own code, not the plugins'. It changes when work is done, never what: no game rule, nothing other players see. Every part installs on its own in `Load()` (`Part.Try`), so one that fails is logged off and the others stay on. Hooks go in through `Patches.Hook<T>`, and offsets are read from the game's code (`FieldAfter`, `Frames.VsyncOffset`), not hardcoded. One file per part:
+- `Performance.cs`: the plugin; binds every setting and installs the parts.
+- `TaskThreads.cs`: how the game's task threads are run: no more workers than the CPU can use, wake-ups that reach only the workers needed, a wait that spins before it gives up the thread. `TaskThreads.Waits.cs` has the task waits.
+- `Lpt.cs`: the schedule of one parallel-for site, its items ranked by what each cost the time before.
+- `ParallelFor.cs`: finds the game's parallel-for drivers (countries, AI, supply, trade) and hooks their workers' lambdas to take the items in that order.
+- `Frames.cs`: how few frames are drawn (at speed 5, in the background, in the main menu) and when vertical sync comes off. `Governor.cs` is what that is decided from: the clock, the player's input, how long frames and ticks took.
+- `MapRender.cs`: the hooks of the map's frustum culling and of the sort of its render keys. `MapRender.Frustum.cs` tests four camera planes at a time; `MapRender.Sort.cs` is a radix sort, which `SortThreads.cs` runs in four parts at once for long lists.
+- `StartupCaches.cs`: while the game loads, a shader asked for again is found instead of loaded again, and a texture file known to be missing is not searched for again. `ShaderDiskCache.cs` keeps what the shader compiler made, in a pack file under `HOI4ModLoader\cache\hoi4_shader_cache`.
+- `SaveSpool.cs`: a save goes to memory first and a thread of the plugin's own writes it, to a temporary file that is then moved over the save. `SaveSpool.Files.cs` is the disk side: which paths are saves, the file calls and the queue.
+- `TransferWindow.cs`: the host's side of a multiplayer save transfer keeps more chunks in flight than the game's eight. `TransferWindow.Control.cs` is the window's bookkeeping, with no game memory in it.
+- `Signatures.cs`, `Signatures.Save.cs`, `Signatures.Transfer.cs`: the byte patterns of all of them, checked by the tests.
+- `Cpu.cs`, `Kernel.cs`, `Instructions.cs`, `Part.cs`: shared helpers (the CPU layout and the worker numbers derived from it, Windows calls the runtime has no wrapper for, three instructions it has no intrinsic for: `rdtsc`, `umonitor`, `umwait`, and `Part.Try`).
+
+The decisions that can be made on paper (which workers a wake-up reaches, how many workers a CPU gets, when a frame is dropped, how a parallel loop is ranked and shared, the transfer window) are unit-tested in `tests\Signatures.Tests\Perf`, as is the shape of every hook delegate against a native function and where every parallel-for site is in the installed game. A test class that calls `Patches.Hook` must carry `[Collection("Patches")]`: xunit runs test classes in parallel, and they share the patch bookkeeping (`Patches.Owner`, `Patches.Record`), which would be corrupted.
+
+Its settings are the plugin's own, in `config\com.green1052.perf.cfg`: `[ThreadPool]`, `[Frames]`, `[Map]`, `[Loading]`, `[Saving]` and `[MpTransfer]`, all on by default.
+
+The loader itself has two native parts, compiled into `version.dll`: `bootstrap\perf\perf_heap.c` serves the game's own allocations (up to 16 MB) from mimalloc, and `bootstrap\perf\perf_zlib.c` puts zlib-ng in place of the game's zlib. `PerfNative.cs` finds the game functions they take over and turns them on as the core config (`config\HOI4ModLoader.cfg`) asks: `[Memory] Mimalloc` and `[Compression] ZlibNg`, with `DeflateLevelCap` the most compression level the game may ask for (0: no cap). Their static libraries come from vcpkg (see Building).
 
 ### Translations
 Files in `localisation/<language>.yml` (the game's format, UTF-8 with BOM) are embedded in the DLL.
