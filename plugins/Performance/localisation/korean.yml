@@ -63,3 +63,5 @@
     com.green1052.perf.TriggerJit.desc:0 "자주 만나는 and, nor, or 트리거를 생성된 코드로 평가하고, 단순한 부분은 호출 없이 조회합니다."
     com.green1052.perf.FormulaJit:0 "컴파일된 공식"
     com.green1052.perf.FormulaJit.desc:0 "자주 만나는 스크립트 값 공식을 생성된 코드로 평가하고, 상수 곱과 더하기를 코드에 접어 넣습니다."
+    com.green1052.perf.FlagIndex:0 "플래그 색인"
+    com.green1052.perf.FlagIndex.desc:0 "플래그를 컨테이너의 처음부터 훑는 대신 색인에서 찾습니다."

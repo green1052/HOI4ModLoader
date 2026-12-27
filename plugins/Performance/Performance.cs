@@ -51,6 +51,9 @@ public class Performance : Plugin
             Pacing: Config.Bind("MpTransfer", "Pacing", true, "Chunks go out evenly instead of in bursts."),
             RetransmitTimeoutSec: Config.Bind("MpTransfer", "RetransmitTimeoutSec", 10, "Seconds without an acknowledgement before chunks are sent again. At least 2.")), Log, frames.TransferActive);
 
+        if (Config.Bind("Sim", "FlagIndex", true, "Looks a flag up in an index of its container instead of walking the container from the start."))
+            new FlagIndex().Install(Log);
+
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
         {

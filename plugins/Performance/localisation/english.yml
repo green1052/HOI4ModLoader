@@ -63,3 +63,5 @@
     com.green1052.perf.TriggerJit.desc:0 "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."
     com.green1052.perf.FormulaJit:0 "Compiled formulas"
     com.green1052.perf.FormulaJit.desc:0 "Evaluates scripted value formulas that are met often with generated code, folding their constant multipliers and addends into it."
+    com.green1052.perf.FlagIndex:0 "Flag index"
+    com.green1052.perf.FlagIndex.desc:0 "Looks a flag up in an index of its container instead of walking the container from the start."
