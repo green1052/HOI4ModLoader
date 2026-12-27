@@ -12,8 +12,8 @@ namespace HOI4ModLoader;
 
 /// <summary>
 /// A "Mods" tab in the game's settings window: a checkbox per plugin to turn it on or off, and an arrow to its settings
-/// (checkboxes, number arrows, or ▶ to a list of choices; 8 per page). Changes are saved to the plugin's config and all
-/// plugins reload. Needs the GuiPatch above.
+/// (checkboxes, number arrows, or ▶ to a list of choices; 8 per page). Changes are saved to the plugin's config and take
+/// effect at the next start. Needs the GuiPatch above.
 /// </summary>
 internal static unsafe class SettingsMods
 {
@@ -203,8 +203,7 @@ internal static unsafe class SettingsMods
         var id = plugins[(int)row].Id;
         if (Loader.IsEnabled(id) == on) return; // called once per observer slot
         Loader.SetEnabled(id, on);
-        Log.Info($"{id} {(on ? "enabled" : "disabled")}: reloading plugins");
-        Loader.RequestReload();
+        Log.Info($"{id} {(on ? "enabled" : "disabled")}: takes effect at the next start");
     });
 
     /// <summary>What a plugin does and whether it runs, for its name's tooltip.</summary>
@@ -217,7 +216,7 @@ internal static unsafe class SettingsMods
             Loader.IsLoaded(plugin.Id) ? Loc.Get("HOIMOD_STATUS_RUNNING", "Running.") :
             !Loader.IsEnabled(plugin.Id) ? Loc.Get("HOIMOD_STATUS_OFF", "Off.") :
             plugin.AffectsGameState && Loader.Multiplayer ? Loc.Get("HOIMOD_STATUS_OFF_MP", "On, but paused in multiplayer because it changes game rules.") :
-            Loader.ReloadWaiting ? Loc.Get("HOIMOD_STATUS_WAITING", "On: it loads once this game is left.") :
+            Loader.LoadsNextStart(plugin.Id) ? Loc.Get("HOIMOD_STATUS_NEXT_START", "On: it loads at the next start.") :
             Loc.Get("HOIMOD_STATUS_FAILED", "Failed to load: see HOI4ModLoader/LogOutput.log."));
         if (plugin.AffectsGameState && !Loader.Multiplayer) text.Append(' ').Append(Loc.Get("HOIMOD_SP_ONLY", "Single player only: it changes game rules."));
         return text.ToString();
@@ -406,9 +405,8 @@ internal static unsafe class SettingsMods
     private static void Save(string section, string key, string value, string description)
     {
         Loader.Config(_plugin!).Set(section, key, value, description);
-        Log.Info($"{_plugin}: {section}.{key} = {value}, reloading plugins");
+        Log.Info($"{_plugin}: {section}.{key} = {value}, takes effect at the next start");
         ShowSettings();
-        Loader.RequestReload();
     }
 
     // ---- helpers ----

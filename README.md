@@ -28,7 +28,7 @@ There is no mod to enable in the launcher. The few interface files the plugins c
 Delete `version.dll` and the `HOI4ModLoader` folder from the game folder.
 
 ## Quick start
-- **Settings → Mods tab:** turn plugins on or off and change their settings. Hover a plugin for its description. In a game, a change loads once the game is left.
+- **Settings → Mods tab:** turn plugins on or off and change their settings. Hover a plugin for its description. A change takes effect at the next start.
 - **Main menu version label:** hover it for the list of loaded plugins.
 - Each plugin's settings file is created in `HOI4ModLoader\config\` on first start.
 - To try it: **Shift+click** a national focus or a technology to reserve it, and in the construction tab **Shift+click** a building to raise its auto construction target. What every plugin does is on the wiki: [Plugins](https://github.com/green1052/HOI4ModLoader/wiki/Plugins).

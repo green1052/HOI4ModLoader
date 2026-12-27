@@ -119,7 +119,7 @@ public static unsafe partial class Patches
 
     /// <summary>
     /// Activates a hook and records its undo: disable it, then restore the original bytes so signatures match again on
-    /// hot reload. If something hooked over it since, it stays in the chain, disabled.
+    /// reload. If something hooked over it since, it stays in the chain, disabled.
     /// </summary>
     private static int Restorable(nint at, Action activate, Action disable, object hook)
     {
@@ -153,7 +153,7 @@ public static unsafe partial class Patches
         if (Owner == null) throw new InvalidOperationException("patches belong to a plugin: make them in Plugin.Load");
     }
 
-    /// <summary>Runs <paramref name="undo"/> when the current <see cref="Owner"/> is reverted (failed load, hot reload).</summary>
+    /// <summary>Runs <paramref name="undo"/> when the current <see cref="Owner"/> is reverted (failed load, reload).</summary>
     internal static void Record(Action undo, object? keepAlive = null)
     {
         if (keepAlive != null) KeepAlive.Add(keepAlive);

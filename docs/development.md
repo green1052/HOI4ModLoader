@@ -17,7 +17,7 @@ Requirements: a .NET SDK, version 10 or later (the projects target .NET 10 and n
 dotnet build
 ```
 - Every build deploys into the game folder (found through Steam's registry entry, or `-p:HOI4Dir=`).
-- With the game running, plugins hot reload; locked core files only warn.
+- With the game running, locked files only warn; rebuilt plugins load at the next start.
 - `bootstrap` is published (`dotnet publish bootstrap`, Native AOT) when its sources or headers change; it needs the Visual Studio C++ tools for the C compiler and the linker.
 
 A release folder (`out\`, relative to the repository). Release builds leave out the `.pdb` symbols (`-p:DeploySymbols=true` keeps them):
@@ -90,9 +90,9 @@ If a pattern stops matching after a game update, the loader leaves the vanilla f
 ### Map arrows
 `MapArrows` draws arrows with the game's own map arrow manager, in the supply map's style, tinted, in any map mode; nothing is sent, so other players see nothing. The manager is caught from the game's first arrow in each game (`Ready`). `Make(r, g, b)` gives an arrow to keep for the game, `Draw(arrow, points)` shows it along map positions (`Position(province)`) with its head on the last, `Hide(arrow)` hides it. `Flash(fromId, toId, r, g, b)` shows an arrow between two provinces for about 8 seconds, from a small reused pool, only with `[Debug] AiActionArrows` on: the AI plugins mark what they just did with it. Main thread only.
 
-## Debugging and hot reload
+## Debugging
 - Set `WaitForDebugger = True` in `config\HOI4ModLoader.cfg`, start the game and attach a debugger to `hoi4.exe`: it stops before `Load()`.
-- Rebuilding a plugin with the game running reverts every patch and loads the new DLLs. Plugin state (queues and such) resets. `HotReload = False` turns it off.
+- Plugins load once per start: restart the game to try a rebuilt one.
 - `HOI4ModLoader\crash.log` (kept across starts, deleted at start once past 1 MB): native faults on a thread inside a hook or timer (the label names the hook the thread is under; the faulting `module+offset` says whose code it was, so a hook's label also covers the game original it calls), faults outside every module (hook stubs), and .NET's own fatal errors with the managed stack. `CrashTest = 1` or `2` under `[Debug]` crashes the game on purpose once, to check it.
 
 ## Measuring speed

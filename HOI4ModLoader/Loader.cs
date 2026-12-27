@@ -32,15 +32,10 @@ public static class Loader
 
     /// <summary>Every plugin found in the plugins folder at the last load, loaded or not, by id.</summary>
     internal static IReadOnlyList<PluginAttribute> Known { get; private set; } = [];
-    private static long _reloadAt = long.MaxValue; // a requested reload runs once nothing new was requested for a moment
-    private static bool _reloadWaiting; // ...which waits for the game to end: said so in the log
-    private static string _loadedFiles = "", _changedFiles = "";
-    private static FileSystemWatcher? _pluginWatcher;
-    private static volatile bool _pluginsTouched = true; // a DLL in plugins\ was written: check (on the main thread) until it settles
     private static int _generation;
     private static bool _avLogged;
 
-    /// <summary>Plugins are loading for the first time, before the game reads its files; false on later (hot) reloads.</summary>
+    /// <summary>Plugins are loading for the first time, before the game reads its files; false on later reloads (the multiplayer mode changed).</summary>
     public static bool AtStartup { get; private set; } = true;
 
     /// <summary>Called once by the native bootstrap (version.dll), before the game's entry point.</summary>
@@ -65,8 +60,6 @@ public static class Loader
             var config = new ConfigFile(Path.Combine(ModsDir, "config", "HOI4ModLoader.cfg"));
             if (config.Bind("Debug", "WaitForDebugger", false, "Pause startup until a debugger attaches to hoi4.exe."))
                 while (!Debugger.IsAttached) Thread.Sleep(100);
-            var hotReload = config.Bind("Debug", "HotReload", true,
-                "Reload all plugins when a DLL in HOI4ModLoader\\plugins changes. Plugin state is lost.");
             Logger.Verbose = config.Bind("Debug", "VerboseLog", false,
                 "Also write DEBUG lines to LogOutput.log: every unit move and front change the plugins make. Off: only actions, summaries and errors.");
             MapArrows.Enabled = config.Bind("Debug", "AiActionArrows", false,
@@ -117,32 +110,6 @@ public static class Loader
             Patches.Owner = "HOI4ModLoader";
             if (followMultiplayer) MainThread.Every(TimeSpan.FromMilliseconds(250), FollowMultiplayer);
             MainThread.Every(TimeSpan.FromMinutes(1), Logger.ReportRepeats); // what failed again since it was last logged
-            if (hotReload)
-            {
-                // Listing the plugin files each second cost the main thread a few ms; the watcher only flags a change.
-                Directory.CreateDirectory(PluginsDir);
-                _pluginWatcher = new FileSystemWatcher(PluginsDir, "*.dll") { NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size };
-                _pluginWatcher.Changed += (_, _) => _pluginsTouched = true;
-                _pluginWatcher.Created += (_, _) => _pluginsTouched = true;
-                _pluginWatcher.Deleted += (_, _) => _pluginsTouched = true;
-                _pluginWatcher.Renamed += (_, _) => _pluginsTouched = true;
-                _pluginWatcher.EnableRaisingEvents = true;
-                MainThread.Every(TimeSpan.FromSeconds(1), ReloadIfChanged);
-            }
-            MainThread.Every(TimeSpan.FromMilliseconds(100), () =>
-            {
-                if (Environment.TickCount64 < _reloadAt) return;
-                if (Multiplayer) { _reloadAt = long.MaxValue; return; } // FollowMultiplayer reloads on return to single player
-                if (Game.HasStarted) // in play: a reload rewrites hooks that game threads run (see ReloadIfChanged)
-                {
-                    if (!_reloadWaiting) Log.Info("plugins reload once this game is left");
-                    _reloadWaiting = true;
-                    _reloadAt = Environment.TickCount64 + 1000;
-                    return;
-                }
-                _reloadAt = long.MaxValue;
-                Reload();
-            });
             var crashTest = config.Bind("Debug", "CrashTest", 0, CrashTestDescription);
             RemoveDroppedSettings(config, "", Log); // every setting is bound by now
             if (crashTest is 1 or 2)
@@ -171,25 +138,6 @@ public static class Loader
         *(int*)unchecked((nint)0x7FFF_FFFF_0000) = 0;       // wild write: .NET fatal error
     }
 
-    // Reloads once the plugin DLLs changed and then stayed the same for a tick (a build may still be copying them).
-    // Never in multiplayer. ponytail: hooks are rewritten while game threads run, which can crash a thread inside a hooked
-    // prologue; suspend the other threads if that bites. The Mods tab's reloads wait for the game to end; this is the
-    // developer's own rebuild.
-    private static void ReloadIfChanged()
-    {
-        if (Multiplayer || !_pluginsTouched) return;
-        var files = PluginFiles();
-        if (files == _loadedFiles || files != _changedFiles) // unchanged, or still being written: look again in a second
-        {
-            _pluginsTouched = files != _loadedFiles;
-            _changedFiles = files;
-            return;
-        }
-        _pluginsTouched = false;
-        Log.Info("plugin files changed: reloading");
-        Reload();
-    }
-
     // Multiplayer is lockstep, so game rule plugins would desync other players. They are off from the multiplayer lobby on
     // and back on in single player.
     private static void FollowMultiplayer()
@@ -204,21 +152,8 @@ public static class Loader
         if (multiplayer == Multiplayer) return;
         Multiplayer = multiplayer;
         Log.Info(Multiplayer ? "multiplayer: game rule plugins off" : "single player: game rule plugins on");
-        _reloadAt = long.MaxValue; // this reload covers any deferred one
         Reload();
     }
-
-    /// <summary>
-    /// Reloads every plugin once no further request came for half a second, so a burst of clicks costs one reload.
-    /// </summary>
-    internal static void RequestReload()
-    {
-        _reloadAt = Environment.TickCount64 + 500;
-        _reloadWaiting = false;
-    }
-
-    /// <summary>A requested reload waits for the game to end: enabled plugins load then, not now.</summary>
-    internal static bool ReloadWaiting => _reloadAt != long.MaxValue && Game.HasStarted;
 
     /// <summary>A plugin's config file.</summary>
     internal static ConfigFile Config(string id) => new(Path.Combine(ModsDir, "config", id + ".cfg"));
@@ -235,23 +170,29 @@ public static class Loader
     /// <summary>Whether the plugins were last loaded for multiplayer.</summary>
     internal static bool Multiplayer { get; private set; }
 
-    // [General] Enabled of each plugin as last loaded: the Mods tab asks per frame while the mouse is over a plugin's name.
+    // [General] Enabled of each plugin as last set: the Mods tab asks per frame while the mouse is over a plugin's name.
     private static Dictionary<string, bool> _enabled = [];
+    private static readonly HashSet<string> Switched = []; // switched in the Mods tab since the plugins were loaded
 
     /// <summary>Whether the plugin's config lets it load ([General] Enabled).</summary>
     internal static bool IsEnabled(string id) => _enabled.TryGetValue(id, out var on) && on;
 
     private static bool IsEnabled(ConfigFile config) => config.Bind("General", "Enabled", true, EnabledDescription);
 
-    /// <summary>Switches the plugin on or off in its config, from the next reload.</summary>
+    /// <summary>Switches the plugin on or off in its config, from the next start.</summary>
     internal static void SetEnabled(string id, bool on)
     {
         Config(id).Set("General", "Enabled", on, EnabledDescription);
         _enabled[id] = on;
+        Switched.Add(id);
     }
+
+    /// <summary>Whether the plugin was switched on in the Mods tab since the plugins were loaded: it loads at the next start.</summary>
+    internal static bool LoadsNextStart(string id) => Switched.Contains(id);
 
     private const string EnabledDescription = "Load this plugin.";
 
+    // Unloads every plugin and loads them again: the multiplayer mode changed, so the game rule plugins go on or off.
     private static void Reload()
     {
         for (var i = Loaded.Count - 1; i >= 0; i--) Patches.Revert(Loaded[i].Info.Id);
@@ -261,12 +202,9 @@ public static class Loader
         LoadPlugins();
     }
 
-    private static string PluginFiles() => !Directory.Exists(PluginsDir) ? "" :
-        string.Join("|", Directory.EnumerateFiles(PluginsDir, "*.dll").Order(StringComparer.Ordinal).Select(f => $"{f}@{File.GetLastWriteTimeUtc(f).Ticks}"));
-
     private static void LoadPlugins()
     {
-        _loadedFiles = PluginFiles(); // before reading, so a change during the load reloads again
+        Switched.Clear();
         var folder = Directory.Exists(PluginsDir);
         var allRead = folder; // every DLL was read, so the plugins found are all there are
         var files = new Dictionary<string, string>(); // assembly name -> file
@@ -321,7 +259,7 @@ public static class Loader
         if (AtStartup) // the game reads its interface files once, after this
         {
             GameFiles.Build([typeof(Loader).Assembly, .. found.Values.Where(f => IsEnabled(f.Info.Id)).Select(f => f.Type.Assembly).Distinct()]);
-            // Not on hot reload: a DLL may be mid-copy. Nor with plugins still staged: an update that stopped midway.
+            // Only at startup: later, a DLL may be mid-copy. Nor with plugins still staged: an update that stopped midway.
             if (allRead && !Directory.Exists(Updater.Staged)) RemoveOrphanConfigs(found.Keys);
         }
         var state = new Dictionary<string, bool?>(); // null while loading, so a dependency cycle fails

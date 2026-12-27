@@ -35,7 +35,7 @@ public sealed class DependencyAttribute(string id) : Attribute
     public string Id { get; } = id;
 }
 
-/// <summary>Base class for plugins. Subclasses in HOI4ModLoader\plugins\*.dll load before the game's entry point and again on hot reload.</summary>
+/// <summary>Base class for plugins. Subclasses in HOI4ModLoader\plugins\*.dll load before the game's entry point and again when the multiplayer mode changes.</summary>
 public abstract class Plugin
 {
     /// <summary>This plugin's [Plugin] attribute.</summary>

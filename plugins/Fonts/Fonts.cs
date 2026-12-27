@@ -36,7 +36,7 @@ public sealed class Fonts : Plugin
         var installed = new Lazy<IReadOnlyList<string>>(() => ["", .. Gdi.Families()]);
         Config.Choices("Fonts", "Font", () => installed.Value);
         Config.Choices("Fonts", "HeaderFont", () => installed.Value);
-        if (font == "" || !Loader.AtStartup) return; // a reload (a setting changed in the menu): the game read its fonts already
+        if (font == "" || !Loader.AtStartup) return; // a later load: the game read its fonts already
         if (header == "") header = font;
 
         var fnts = Directory.GetFiles(Path.Combine(Loader.GameDir, dir), "*.fnt")

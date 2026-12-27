@@ -6,7 +6,7 @@ namespace HOI4ModLoader;
 /// <summary>
 /// Auto-update from GitHub releases: checks at startup and every few hours, and installs a newer release for the next
 /// start. Loaded files are renamed to *.old (deleted next start) and replaced. Plugins are staged in update\plugins and
-/// moved in next start, so a reload can't pair new plugins with the old core.
+/// moved in at the next start, so a start never pairs new plugins with the old core.
 /// </summary>
 internal static class Updater
 {
