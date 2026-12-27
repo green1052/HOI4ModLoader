@@ -71,3 +71,5 @@
     com.green1052.perf.EquipStockpile.desc:0 "Reads a country's equipment stockpile two entries at a time when asked what is in it."
     com.green1052.perf.IdeaScan:0 "Four-at-a-time idea lookup"
     com.green1052.perf.IdeaScan.desc:0 "Looks for the idea a has_idea trigger names in the country's ideas four at a time."
+    com.green1052.perf.HeapSift:0 "Sift without swaps"
+    com.green1052.perf.HeapSift.desc:0 "Moves a heap's entries up over the one sifting down once, instead of swapping it down level by level."
