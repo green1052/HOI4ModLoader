@@ -42,12 +42,50 @@ internal static unsafe partial class TaskThreads
 
     private static int FastSlots;              // the normal priority workers counted as the simulation's own
     private static long TicksPerUs = 3500, SpinFast, SpinSlow, RecentWorkWindow, WorkStampStride;
-    private static bool HasWaitpkg, SplitWorkers, _fastPop, _cascadeActive;
+    private static bool HasWaitpkg, _splitWorkers, _fastPop, _cascadeActive;
     private static int _priority, _taskStateObject, _taskState;
-    private static int _inHourlyTick, _normalWorkers;
+    private static int _inHourlyTick, _normalWorkers, _clampedNormal;
     private static ulong _lastWork;
     [ThreadStatic] private static ulong _threadLastWork;
     private static readonly int[] LaneHolding = new int[3 * 16]; // workers of a lane spinning for work
+    private static readonly object SlowThreads = new();
+    private static uint[] _slowThreadIds = []; // the threads steered to the slow cores, published whole
+
+    /// <summary>Whether the workers are split over fast and slow cores (the setting, on a CPU with both).</summary>
+    internal static bool SplitWorkers => _splitWorkers;
+
+    /// <summary>How many normal priority workers count as the simulation's own: the fast ones.</summary>
+    internal static int SteeredFastSlots => FastSlots;
+
+    /// <summary>The worker count CTaskManager::Init was last held to, 0 before that (or with no cap).</summary>
+    internal static int ClampedNormalWorkers => Volatile.Read(ref _clampedNormal);
+
+    /// <summary>Whether the calling thread is a worker steered to the slow cores; false for every other thread.</summary>
+    [ThreadStatic] private static int _threadClass; // 0 not looked up yet, 1 fast, 2 slow
+
+    internal static bool OnSlowCore
+    {
+        get
+        {
+            var known = _threadClass;
+            if (known != 0) return known == 2;
+            var id = Kernel.GetCurrentThreadId();
+            var slow = false;
+            foreach (var steered in Volatile.Read(ref _slowThreadIds)) if (steered == id) { slow = true; break; }
+            _threadClass = slow ? 2 : 1;
+            return slow;
+        }
+    }
+
+    private static void RememberSlowThread(nint thread)
+    {
+        var id = Kernel.GetThreadId(thread);
+        lock (SlowThreads)
+        {
+            if (_slowThreadIds.Contains(id)) return;
+            Volatile.Write(ref _slowThreadIds, [.. _slowThreadIds, id]);
+        }
+    }
 
     private static IHook<TaskInitFn>? _init;
     private static IHook<CreateWorkerFn>? _create;
@@ -70,7 +108,7 @@ internal static unsafe partial class TaskThreads
         FastSlots = Math.Max(Cpu.SafeNormalWorkerCap(_cpu), 2);
         TicksPerUs = _cpu.TscKhz is >= 500_000 and <= 20_000_000 ? Math.Clamp((long)_cpu.TscKhz / 1000, 1000, 10000) : 3500;
         HasWaitpkg = _cpu.Waitpkg && Instructions.HasWait;
-        SplitWorkers = settings.PinHybridCores && _cpu.Asymmetric;
+        _splitWorkers = settings.PinHybridCores && _cpu.Asymmetric;
         // The spin hold: off by the setting, and on a CPU whose cores differ (spinning workers would starve its fast ones).
         if (settings.WorkerSpinHoldUs == 0 || Cpu.SpinHoldDisabled(_cpu)) SpinFast = SpinSlow = 0;
         else
@@ -158,13 +196,15 @@ internal static unsafe partial class TaskThreads
         var recommended = Cpu.Recommend(cpu, 64, 32);
         var normal = normalSetting < 0 ? -1
             : normalSetting > 0 ? Math.Clamp(normalSetting, 2, 64)
-            : cpu.SteamDeck ? Cpu.SafeNormalWorkerCap(cpu)
-            : Math.Max(recommended.Normal, 2);
+            : AutomaticNormalCap(cpu);
         var low = lowSetting < 0 ? -1
             : lowSetting > 0 ? Math.Clamp(lowSetting, 2, 32)
             : Math.Max(recommended.Low, 2);
         return (normal, low);
     }
+
+    /// <summary>The normal priority worker count the CPU layout asks for when the setting leaves it open.</summary>
+    internal static int AutomaticNormalCap(Cpu.Layout cpu) => cpu.SteamDeck ? Cpu.SafeNormalWorkerCap(cpu) : Math.Max(Cpu.Recommend(cpu, 64, 32).Normal, 2);
 
     private static void InstallCap()
     {
@@ -176,6 +216,7 @@ internal static unsafe partial class TaskThreads
             if (normalCap > 0 && normal > normalCap) normal = normalCap;
             if (lowCap > 0 && low > lowCap) low = lowCap;
             FastSlots = Math.Max(Cpu.SafeNormalWorkerCap(_cpu), 2);
+            Volatile.Write(ref _clampedNormal, normal);
             _log.Info($"task workers: normal {wantedNormal} -> {normal}, low {wantedLow} -> {low}");
             return _init!.OriginalFunction(manager, name, normal, low);
         });
@@ -202,7 +243,7 @@ internal static unsafe partial class TaskThreads
         if (priority < 1 || Interlocked.Increment(ref _normalWorkers) > FastSlots)
         {
             // Low priority workers, and the normal ones past the first FastSlots: the slow cores.
-            if (handle != 0) Cpu.SteerHandleToSlowCores(handle);
+            if (handle != 0) { Cpu.SteerHandleToSlowCores(handle); RememberSlowThread(handle); }
         }
         else if (handle != 0) Cpu.SteerHandleToFastCores(handle, true); // the simulation's own: the fast cores, pinned
     }

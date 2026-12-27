@@ -23,6 +23,8 @@ internal static unsafe partial class Kernel
     [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool GetThreadGroupAffinity(nint thread, out GroupAffinity affinity);
     [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool SetThreadGroupAffinity(nint thread, in GroupAffinity affinity, nint previous);
     [LibraryImport("kernel32.dll")] internal static partial uint GetActiveProcessorCount(ushort group);
+    [LibraryImport("kernel32.dll")] internal static partial uint GetThreadId(nint thread);
+    [LibraryImport("kernel32.dll")] internal static partial uint GetCurrentThreadId();
     [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool SetPriorityClass(nint process, uint priorityClass);
     [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool SetProcessInformation(nint process, int informationClass, in PowerThrottlingState state, uint size);
     [LibraryImport("kernel32.dll", SetLastError = true)] internal static partial nint VirtualAlloc(nint address, nuint size, uint allocationType, uint protect);
