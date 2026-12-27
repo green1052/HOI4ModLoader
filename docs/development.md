@@ -68,6 +68,9 @@ public class MyPlugin : Plugin
 - Game structures more than one plugin reads live in the core, with their offsets and signatures: `Game` (countries, `Hour`, `AtWar`/`Allied`, `StrategicAir`, supply flow and network), `Province` (fields, terrain, forts, enemy/friendly, pockets, supply starvation, railways, key ground and break-ins), `State`, `Buildings`, `Construction` (free levels, lines, the construction command), `Division` (CArmy, its order group member, low supply), `LandCombat`, `Order` (COrder), `OrdersGroup`, `ProductionLine`, `AirRegions` (strategic regions, air combat and superiority in them), `GroundCrews` (More Ground Crews), `Native.Token` (lexer token names); `Gui.HotkeyPressed` (Ctrl+Alt+key) and `Gui.Selection`. Their game functions resolve on first use and are safe on the game's AI threads. Add a layout there once a second plugin needs it.
 - Plugin ids look like `com.green1052.<name>`.
 
+### Performance plugin
+`plugins\Perf` speeds up the game's own code, not the plugins'. It changes when work is done, never what: no game rule, nothing other players see. One file per part: `TaskThreads.cs` (+ `.Waits.cs`) for the task threads, each with the signatures it needs in `Signatures.cs`. Their offsets are read from the game's code (`FieldAfter`), not hardcoded. Hooks go in through `Patches.Hook<T>`; each part installs on its own in `Load()` and is logged off when it fails. The decisions that can be made on paper (which workers a wake-up reaches, how many workers a CPU gets) are unit-tested in `tests\Signatures.Tests\Perf`. Three instructions the runtime has no intrinsic for (`rdtsc`, `umonitor`, `umwait`) are written to executable memory in `Instructions.cs`. Its settings are the plugin's own (`[ThreadPool]`).
+
 ### Translations
 Files in `localisation/<language>.yml` (the game's format, UTF-8 with BOM) are embedded in the DLL.
 

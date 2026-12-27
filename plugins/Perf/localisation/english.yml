@@ -1,0 +1,3 @@
+﻿l_english:
+    com.green1052.perf.name:0 "Performance"
+    com.green1052.perf.desc:0 "Makes the game faster by running its task threads in smarter ways.\nNothing it does changes the game rules or reaches other players."

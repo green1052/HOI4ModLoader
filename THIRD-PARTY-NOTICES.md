@@ -12,6 +12,8 @@ GNU LGPL v3.0 (`LICENSE`).
 
 The Reloaded libraries are separate DLLs and can be replaced with other builds of them.
 
+The `Performance` plugin follows the design of [HOI4-Perf-Accelerator](https://github.com/nsYW/HOI4-Perf-Accelerator) (nsYW): its ideas are re-implemented here in this project's own code, and none of its source is copied or shipped.
+
 ## Iced
 
 ```

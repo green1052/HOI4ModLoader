@@ -1,0 +1,65 @@
+using HOI4ModLoader;
+
+namespace Performance;
+
+/// <summary>Byte patterns for HOI4 1.20.2.1, checked by tests\Signatures.Tests.</summary>
+public static class Signatures
+{
+    // ---- the game's task system (ThreadPool) ----
+
+    /// <summary>
+    /// CTaskManager::Init(manager, name, normal, low) -> manager: makes five workers (two normal, two low priority), then
+    /// (normal - 2) and (low - 2) more.
+    /// </summary>
+    [Signature] public const string TaskInit = "48 8B C4 48 89 58 18 48 89 68 20 48 89 50 10 48 89 48 08 56 57 41 56 48 83 EC 50 41 8B E9 45 8B F0 48 8B DA 48 8B F1 0F 10 02";
+
+    /// <summary>
+    /// CTaskManager::CreateWorker(manager, name, priority, thread description) -> the lane slot holding the new worker, 0 when
+    /// the lane is full: the worker object and its thread are made here.
+    /// </summary>
+    [Signature] public const string CreateWorker = "48 89 5C 24 18 48 89 54 24 10 55 56 57 41 54 41 55 41 56 41 57 48 81 EC 90 00 00 00 4D 8B F9 45 8B E0 48 8B FA 4C 8B E9 48 8D 99 00 01 00 00 41 8B C8";
+
+    /// <summary>
+    /// CTaskWorker::ThreadEntry(worker): takes the worker's index from +0x38 and its priority from +0x3C, then runs its loop.
+    /// Not hooked: it only anchors the worker layout (a worker's thread must not start in managed code).
+    /// </summary>
+    [Signature] public const string WorkerEntry = "48 89 5C 24 18 48 89 6C 24 20 56 57 41 54 41 56 41 57 48 83 EC 40 48 8B D9 8B 51 38 E8 ? ? ? ? 8B 4B 3C";
+
+    /// <summary>
+    /// CTaskWorker::TryPopOrSleep(worker, out task) -> keep going: counts itself as a scout, pops its own queue, then the
+    /// lane's, and sleeps on its slot when there is nothing to do.
+    /// </summary>
+    [Signature] public const string TryPop = "48 89 5C 24 10 48 89 74 24 18 48 89 7C 24 20 41 56 48 83 EC 40 48 8B FA 4C 8B F1 48 8B 31 8B 49 3C E8 ? ? ? ? 8B C0 4C 69 C0 C0 02 00 00 48 81 C6 00 01 00 00 49 03 F0 33 DB 48 89 1F F0 FF 86 80 00 00 00";
+
+    /// <summary>The try-pop of a worker's own task queue (queue, out task) -> bool. Its index mask is 0xFFF.</summary>
+    [Signature] public const string LocalTryPop = "44 8B 41 40 4C 8B D2 4C 8B C9 66 0F 1F 44 00 00 8B 01 41 2B C0 85 C0 7E 6B 41 8D 50 01 41 8B C0 F0 0F B1 51 40 74 05 44 8B C0 EB E4 41 81 E0 FF 0F 00 00";
+
+    /// <summary>The try-pop of a lane's shared task queue (queue, out task) -> bool. Its index mask is 0x7FFFFF.</summary>
+    [Signature] public const string GlobalTryPop = "44 8B 41 40 4C 8B D2 4C 8B C9 66 0F 1F 44 00 00 8B 01 41 2B C0 85 C0 7E 6B 41 8D 50 01 41 8B C0 F0 0F B1 51 40 74 05 44 8B C0 EB E4 41 81 E0 FF FF 07 00";
+
+    /// <summary>
+    /// CTaskSystem::Wake(lane, mode): mode 0 wakes the first sleeping worker and, if none sleeps, every one; mode 1 wakes every one.
+    /// </summary>
+    [Signature] public const string Wake = "48 89 5C 24 10 56 48 83 EC 20 48 63 41 18 33 DB 48 8B F1 90 85 D2 75 51 44 8B C3 8B D3 85 C0 7E 25 4C 8B 0E 48 8B C8 49 8D 81 98 00 00 00 66 90 80 38 01";
+
+    /// <summary>CTaskSystem::WakeN(lane, n): wakes n workers, every one of them if fewer than n are asleep.</summary>
+    [Signature] public const string WakeN = "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 20 8B 41 18 48 8B F1 90 3B D0 7C 3E 8B 41 18 90 85 C0 0F 8E 82 00 00 00";
+
+    /// <summary>CTaskSystem::WakeSlot(slot): marks the slot notified (2 at +0x98) and signals the worker sleeping on it.</summary>
+    [Signature] public const string WakeSlot = "40 53 48 83 EC 20 48 8B D9 E8 ? ? ? ? 85 C0 75 4C 8B 43 4C 3D FF FF FF 7F 74 32 0F B6 83 98 00 00 00 48 8B CB C6 83 98 00 00 00 02 3C 01";
+
+    /// <summary>
+    /// CTask::Wait(task): pauses up to 512 times for 30 rounds, then yields the thread, until the task's state is 2 or 3
+    /// (the byte at task[0x18] + 0x60).
+    /// </summary>
+    [Signature] public const string TaskWait = "40 53 48 83 EC 20 48 8B 59 18 48 85 DB 74 72 0F B6 43 60 3C 02 74 6A 33 D2 B9 01 00 00 00 66 90 0F B6 43 60 2C 02 3C 01 76 33 83 FA 1E 73 2E 81 F9 00 02 00 00";
+
+    /// <summary>
+    /// The hourly tick's wait for its parallel work: yields the thread and jumps back to the task's state check. The match is
+    /// the last byte before the call; the task is in rbx there.
+    /// </summary>
+    [Signature] public const string HourlyWaitYield = "C6 80 25 07 00 00 01 E8 ? ? ? ? E9 ? ? ? ? 8B 45 77";
+
+    /// <summary>CHourlyTick(game state): one game hour.</summary>
+    [Signature] public const string HourlyTick = "40 55 53 56 57 41 54 41 55 41 56 41 57 48 8D AC 24 38 FF FF FF 48 81 EC C8 01 00 00 0F 29 B4 24 B0 01 00 00 4C 8B F9 45 33 E4";
+}
