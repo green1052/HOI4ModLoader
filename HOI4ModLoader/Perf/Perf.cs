@@ -146,13 +146,13 @@ internal static unsafe partial class Perf
             "The performance features ported from HOI4-MT: mimalloc, worker threads on their own cores, faster saves, speed 5 frame pacing. Off: none is installed. Takes effect at the next start.");
         s.Mimalloc = config.Bind("Perf", "Mimalloc", true,
             "Route the game's heap through mimalloc instead of its own allocator. On by default: mimalloc once turned a use-after-free in the game into a crash in the graphics driver (October 2026), so freed pages are now never purged and nothing is collected at exit, and the crash dump of 2026-12-27 did not blame it; it was measured 2.5 % slower than the Windows heap at speed 5 in October. Set it to False if the game crashes inside the graphics driver.");
-        s.ThreadAffinity = config.Bind("Perf", "ThreadAffinity", false,
-            "Choose the worker count and their cores from the CPU layout, pin each to its core, and the main thread to its. Off by default, opt-in: the game runs 10 task workers, so pinning them as though there were 6 leaves two workers sharing each of 5 CPUs.");
+        s.ThreadAffinity = config.Bind("Perf", "ThreadAffinity", true,
+            "Choose the worker count and their cores from the CPU layout, pin each to its core, and the main thread to its. On by default: the game runs 10 task workers, so pinning them as though there were 6 leaves two workers on each of 5 CPUs on a 6-core machine; WorkerThreads chooses the count. Turn it off if the game crashes in the graphics driver.");
         s.WorkerThreads = config.Bind("Perf", "WorkerThreads", 0, "Worker threads. 0: one per core other than the main thread's.");
         s.AllowSmt = config.Bind("Perf", "AllowSmt", false, "Also use the second thread of each core (SMT, hyper-threading).");
         s.DynamicChunking = config.Bind("Perf", "DynamicChunking", true, "Cut parallel work into chunks that fit the workers, so none waits at the end for one giant chunk.");
-        s.WakeAllFix = config.Bind("Perf", "WakeAllFix", false,
-            "Wake as many workers as there are tasks: the game wakes half. Off by default, opt-in: the game halves the count on purpose, and doubling it let two workers use the D3D11 context at once, which corrupted the NVIDIA driver's command ring (crash of 2026-12-27 13:56).");
+        s.WakeAllFix = config.Bind("Perf", "WakeAllFix", true,
+            "Wake as many workers as there are tasks: the game wakes half. On by default: it doubles a wake count that the game halves on purpose, and the crash dump of 2026-12-27 linked it to two workers using the D3D11 context at once, which corrupted the NVIDIA driver's command ring. Turn it off if the game crashes in the graphics driver.");
         s.SpinWait = config.Bind("Perf", "SpinWait", true,
             "A worker about to sleep first waits briefly for work while the simulation runs: a kernel wake costs far more.");
         s.SpinMicroseconds = config.Bind("Perf", "SpinMicroseconds", 80, "How long such a worker waits for work before it sleeps, in microseconds.");
