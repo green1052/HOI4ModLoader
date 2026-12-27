@@ -146,12 +146,13 @@ internal static unsafe partial class Perf
             "The performance features ported from HOI4-MT: mimalloc, worker threads on their own cores, faster saves, speed 5 frame pacing. Off: none is installed. Takes effect at the next start.");
         s.Mimalloc = config.Bind("Perf", "Mimalloc", false,
             "Route the game's heap through mimalloc instead of its own allocator. Off by default: the game reads memory after freeing it, which mimalloc turned into crashes in the graphics driver (see commits feca24d, cffc4af, 24ea3c4), and it was measured slower than the Windows heap at speed 5 (caa19a6, 655540c).");
-        s.ThreadAffinity = config.Bind("Perf", "ThreadAffinity", true,
-            "Choose the worker count and their cores from the CPU layout, pin each to its core, and the main thread to its.");
+        s.ThreadAffinity = config.Bind("Perf", "ThreadAffinity", false,
+            "Choose the worker count and their cores from the CPU layout, pin each to its core, and the main thread to its. Off by default, opt-in: the game runs 10 task workers, so pinning them as though there were 6 leaves two workers sharing each of 5 CPUs.");
         s.WorkerThreads = config.Bind("Perf", "WorkerThreads", 0, "Worker threads. 0: one per core other than the main thread's.");
         s.AllowSmt = config.Bind("Perf", "AllowSmt", false, "Also use the second thread of each core (SMT, hyper-threading).");
         s.DynamicChunking = config.Bind("Perf", "DynamicChunking", true, "Cut parallel work into chunks that fit the workers, so none waits at the end for one giant chunk.");
-        s.WakeAllFix = config.Bind("Perf", "WakeAllFix", true, "Wake as many workers as there are tasks: the game wakes half.");
+        s.WakeAllFix = config.Bind("Perf", "WakeAllFix", false,
+            "Wake as many workers as there are tasks: the game wakes half. Off by default, opt-in: the game halves the count on purpose, and doubling it let two workers use the D3D11 context at once, which corrupted the NVIDIA driver's command ring (crash of 2026-12-27 13:56).");
         s.SpinWait = config.Bind("Perf", "SpinWait", true,
             "A worker about to sleep first waits briefly for work while the simulation runs: a kernel wake costs far more.");
         s.SpinMicroseconds = config.Bind("Perf", "SpinMicroseconds", 80, "How long such a worker waits for work before it sleeps, in microseconds.");
