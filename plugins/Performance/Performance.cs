@@ -65,6 +65,8 @@ public class Performance : Plugin
             new SqrtMemo().Install(Log);
         if (Config.Bind("Sim", "GuiCleanupShield", true, "Passes over what is not there when the GUI sweeps its widgets marked for deletion, instead of following it."))
             new GuiCleanup().Install(Log);
+        if (Config.Bind("Sim", "StatAccumulation", true, "Adds a unit's statistics four shares at a time, passing over the groups that are all zero."))
+            new StatAccumulation().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
@@ -80,5 +82,10 @@ public class Performance : Plugin
             IdeaScan.Install(Log);
             frames.Watched += IdeaScan.Poll;
         }
+        // The trade relation and the overlords' chains take the compiled triggers' layout too: they come after them.
+        if (Config.Bind("Sim", "TradeRelation", true, "Reads whether two countries can trade from their relation directly, the cheap asks first."))
+            new TradeRelation().Install(Log);
+        if (Config.Bind("Sim", "OverlordChain", true, "Walks the overlords' chains of two countries from the stack instead of a list on the heap."))
+            new OverlordChain().Install(Log);
     }
 }
