@@ -6,8 +6,8 @@ using HOI4ModLoader;
 namespace Performance;
 
 /// <summary>
-/// Makes the game's own code faster: how its task threads are run, and how few frames it can draw. It changes when work is
-/// done, never what is done: no game rule, and nothing other players see.
+/// Makes the game's own code faster: how its task threads are run, how its parallel loops are shared out, and how few
+/// frames it can draw. It changes when work is done, never what is done: no game rule, and nothing other players see.
 /// </summary>
 [Plugin("com.green1052.perf", "Performance", "1.0.0", GameVersion = "1.20.2.1", AffectsGameState = false)]
 public class Performance : Plugin
@@ -25,6 +25,8 @@ public class Performance : Plugin
             WorkerWakeStormFix: Config.Bind("ThreadPool", "WorkerWakeStormFix", true, "Wake one worker at a time instead of all of them."),
             WorkerWakeCascade: Config.Bind("ThreadPool", "WorkerWakeCascade", true, "A worker that takes work wakes up to two more, and only while more is queued."),
             AntiBgThrottle: Config.Bind("ThreadPool", "AntiBgThrottle", true, "Keep Windows from slowing the game down in the background, and give it above normal priority.")), Log);
+        // The plan needs the task threads' layout, so it comes after them.
+        ParallelFor.Install(Config.Bind("ThreadPool", "LptStaticShadowSteal", true, "Each worker first works through its planned share of a parallel loop, then takes what the others left."), Log);
 
         var frames = new Frames();
         frames.Install(new Frames.Settings(

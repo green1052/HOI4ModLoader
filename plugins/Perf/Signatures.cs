@@ -85,4 +85,31 @@ public static class Signatures
     /// compared with 0 just before the swap chain's Present is called.
     /// </summary>
     [Signature] public const string Present = "4C 8B DC 53 57 48 83 EC 58 48 8B 41 08 48 8B D9 49 89 73 E8 BE 01 00 00 00 C6 80 98 02 00 00 00 39 71 10 0F 8E 38 01 00 00";
+
+    // ---- the parallel-for plan (Lpt) ----
+
+    /// <summary>
+    /// The AI update's parallel-for driver: its own loop over the AI objects, calling vtable slot 2 on each. The match is
+    /// inside the driver.
+    /// </summary>
+    [Signature] public const string LptAiUpdate = "48 63 D3 48 8B 06 48 8B 08 48 8B 0C D1 48 8B 01 FF 50 10 FF C3 3B DF 75 E7";
+
+    /// <summary>
+    /// The country update's serial function: the game state's country array (the displacement at +23) read by index, the
+    /// country's daily update called. The match is the function's first byte.
+    /// </summary>
+    [Signature] public const string LptCountryDaily = "4C 8B 16 4C 63 C3 49 8B 02 48 8B 10 49 8B 42 08 4E 63 0C 82 48 8B 88 ?? ?? ?? ?? 4A 8B 0C C9 E8 ?? ?? ?? ?? FF C3 3B DF";
+
+    /// <summary>
+    /// The country supply update's serial function: a supply system's country slots (at +0x108) by index, the slot's
+    /// update called. Matched twice: the second country supply loop's is the same, only its update differs. The match
+    /// is the function's first byte.
+    /// </summary>
+    [Signature(2)] public const string LptSupplyCountry = "48 8B 06 4C 63 C3 48 8B 10 48 8B 46 08 4E 63 0C 82 48 8B 88 08 01 00 00 4A 8D 0C C9 E8 ?? ?? ?? ?? 48 8B C8 E8 ?? ?? ?? ?? FF C3 3B DF";
+
+    /// <summary>
+    /// Whether two countries may trade: three of a country's fields compared with null in a row. The match is the second
+    /// and third compare; the first lies up to 0x98 bytes before.
+    /// </summary>
+    [Signature] public const string LptCanTrade = "48 83 BB 60 02 00 00 00 75 11 48 83 BB 68 02 00 00 00 0F 94 C0";
 }

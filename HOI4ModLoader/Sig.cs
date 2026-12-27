@@ -32,6 +32,24 @@ public static class Sig
 
     /// <summary>vtable of the C++ class <paramref name="className"/> (e.g. "CSetResearchCommand"), found through its RTTI.</summary>
     public static nint VTable(string className) => Image.Game.VTable(className);
+
+    /// <summary>
+    /// The function containing <paramref name="at"/>: where it begins and where it ends. (0, 0) outside every function.
+    /// A function whose unwind info is split in chained parts counts as one.
+    /// </summary>
+    public static (nint Begin, nint End) Function(nint at) => Image.Game.Function(at);
+
+    /// <summary>Every direct call (<c>E8 rel32</c>) in the game's code to <paramref name="target"/>, by call site, in address order.</summary>
+    public static nint[] Callers(nint target) => Image.Game.Callers(target);
+
+    /// <summary>
+    /// Every <c>lea/mov reg,[rip+disp32]</c> that takes the address of the exact null-terminated ASCII string
+    /// <paramref name="text"/>, in address order.
+    /// </summary>
+    public static nint[] References(string text) => Image.Game.References(text);
+
+    /// <summary>The pointer stored at <paramref name="at"/> in the game's data, as an address of the running game.</summary>
+    public static nint Pointer(nint at) => Image.Game.Pointer(at);
 }
 
 /// <summary>A PE image mapped in memory: the running game, or hoi4.exe mapped as data (tests).</summary>
@@ -51,7 +69,7 @@ public sealed unsafe partial class Image
     private readonly nint _base;
     private readonly long _pointerBase; // base for absolute pointers: actual when loaded, preferred when mapped as data
     private readonly List<(nint Start, int Size, bool Code)> _sections = [];
-    private readonly (int Begin, int End)[] _functions;
+    private readonly (int Begin, int End, int Unwind)[] _functions;
     private readonly Dictionary<nint, (int Version, byte[] Bytes)> _pristine = []; // code sections with original bytes restored
     private readonly Dictionary<object, object> _lookups = [];                        // FindAll and VTable results or exceptions
     private readonly string _version;                                                  // the exe's link time and size
@@ -72,8 +90,73 @@ public sealed unsafe partial class Image
         // .pdata (exception directory, data directory #3): RUNTIME_FUNCTION { Begin, End, UnwindInfo } RVAs, sorted by Begin.
         var dir = opt + 112 + 3 * 8;
         var pdata = new ReadOnlySpan<int>((void*)(b + *(int*)dir), *(int*)(dir + 4) / 4);
-        _functions = new (int, int)[pdata.Length / 3];
-        for (var i = 0; i < _functions.Length; i++) _functions[i] = (pdata[i * 3], pdata[i * 3 + 1]);
+        _functions = new (int Begin, int End, int Unwind)[pdata.Length / 3];
+        for (var i = 0; i < _functions.Length; i++) _functions[i] = (pdata[i * 3], pdata[i * 3 + 1], pdata[i * 3 + 2]);
+    }
+
+    /// <summary>
+    /// The function containing <paramref name="address"/>: where it begins and where it ends. (0, 0) outside every
+    /// function. A function whose unwind info is split in chained parts (a second .pdata entry whose UNWIND_INFO
+    /// chains to the first) counts as one, from the first part's begin to the last part's end.
+    /// </summary>
+    public (nint Begin, nint End) Function(nint address)
+    {
+        var rva = (int)(address - _base);
+        var i = IndexOfFunction(rva);
+        if (i < 0) return (0, 0);
+        var unwind = _functions[i].Unwind;
+        for (var depth = 0; depth < 16 && unwind != 0; depth++)
+        {
+            const byte chained = 4, handler = 3; // UNW_FLAG_CHAININFO, UNW_FLAG_EHANDLER | UNW_FLAG_UHANDLER
+            var info = _base + unwind;
+            var flags = *(byte*)info >> 3;
+            if ((flags & chained) == 0 || (flags & handler) != 0) break; // a chained part with a handler: its data has no known size
+            var parent = _base + unwind + 4 + (*(byte*)(info + 2) + 1 & ~1) * 2; // the header, then the unwind codes, each 2 bytes, an even count
+            var begin = *(int*)parent;
+            if (begin <= 0 || begin >= _functions[i].Begin) break; // no progress
+            var j = IndexOfFunction(begin);
+            if (j < 0) break;
+            (i, unwind) = (j, _functions[j].Unwind);
+        }
+        return (_base + _functions[i].Begin, _base + _functions[i].End);
+    }
+
+    /// <summary>The index of the .pdata entry containing the RVA, -1 when there is none.</summary>
+    private int IndexOfFunction(int rva)
+    {
+        int lo = 0, hi = _functions.Length - 1;
+        while (lo <= hi)
+        {
+            var mid = (lo + hi) / 2;
+            if (rva < _functions[mid].Begin) hi = mid - 1;
+            else if (rva >= _functions[mid].End) lo = mid + 1;
+            else return mid;
+        }
+        return -1;
+    }
+
+    /// <summary>
+    /// The pointer stored at <paramref name="at"/>: an absolute address as the exe was linked, turned into one of the
+    /// image as it is mapped (the tests map the exe as data, somewhere else than it prefers).
+    /// </summary>
+    public nint Pointer(nint at) => (nint)(*(long*)at - _pointerBase) + _base;
+
+    /// <summary>Every direct call (<c>E8 rel32</c>) in code to <paramref name="target"/>: its address, in address order.</summary>
+    public nint[] Callers(nint target)
+    {
+        var sites = new List<nint>();
+        foreach (var (start, size, code) in _sections)
+        {
+            if (!code) continue;
+            var span = Unpatched(start, size);
+            for (int i = 0, next; i + 5 <= size; i++)
+            {
+                if ((next = span[i..].IndexOf((byte)0xE8)) < 0) break;
+                if ((i += next) + 5 > size) break;
+                if (start + i + 5 + MemoryMarshal.Read<int>(span[(i + 1)..]) == target) sites.Add(start + i);
+            }
+        }
+        return [.. sites];
     }
 
     /// <summary>Maps an exe/dll read-only with sections at their RVAs, without running it.</summary>
@@ -200,7 +283,11 @@ public sealed unsafe partial class Image
         if (anchor != null)
         {
             var funcs = FunctionsReferencing(anchor);
-            hits = [.. hits.Where(h => FunctionAt(h) is { } f && funcs.Contains(f))];
+            hits = [.. hits.Where(h =>
+            {
+                var (begin, _) = Function(h);
+                return begin != 0 && funcs.Contains((int)(begin - _base));
+            })];
         }
         if (hits.Count != count)
             throw new InvalidOperationException($"pattern matched {hits.Count}x (expected {count}): {pattern}{(anchor != null ? $" in functions using \"{anchor}\"" : "")}");
@@ -271,8 +358,11 @@ public sealed unsafe partial class Image
         return InData(td + 16, name.Length) && new ReadOnlySpan<byte>((void*)(td + 16), name.Length).SequenceEqual(name);
     }
 
+    /// <summary>Whether [at, at + length) lies in a code section.</summary>
+    public bool InCode(nint at, int length) => _sections.Any(s => s.Code && at >= s.Start && at + length <= s.Start + s.Size);
+
     /// <summary>Whether [at, at + length) lies in a data section.</summary>
-    private bool InData(nint at, int length) => _sections.Any(s => !s.Code && at >= s.Start && at + length <= s.Start + s.Size);
+    public bool InData(nint at, int length) => _sections.Any(s => !s.Code && at >= s.Start && at + length <= s.Start + s.Size);
 
     private nint FindVTable(string className)
     {
@@ -322,27 +412,18 @@ public sealed unsafe partial class Image
         return hits;
     }
 
-    /// <summary>Begin RVA of the .pdata function containing <paramref name="address"/>.</summary>
-    private int? FunctionAt(nint address)
-    {
-        var rva = (int)(address - _base);
-        int lo = 0, hi = _functions.Length - 1;
-        while (lo <= hi)
-        {
-            var mid = (lo + hi) / 2;
-            if (rva < _functions[mid].Begin) hi = mid - 1;
-            else if (rva >= _functions[mid].End) lo = mid + 1;
-            else return _functions[mid].Begin;
-        }
-        return null;
-    }
+    /// <summary>Functions (begin RVAs) that take the address of the null-terminated ASCII string <paramref name="text"/> (<see cref="References"/>).</summary>
+    private HashSet<int> FunctionsReferencing(string text) => References(text).Select(a => (int)(Function(a).Begin - _base)).Where(f => f != 0).ToHashSet();
 
-    /// <summary>Functions that take the address of the null-terminated ASCII string <paramref name="text"/> (lea/mov reg,[rip+disp32]).</summary>
-    private HashSet<int> FunctionsReferencing(string text)
+    /// <summary>
+    /// Every <c>lea/mov reg,[rip+disp32]</c> that takes the address of the null-terminated ASCII string
+    /// <paramref name="text"/> (not a longer string's tail), in address order.
+    /// </summary>
+    public nint[] References(string text)
     {
-        var strings = FindData(Encoding.ASCII.GetBytes(text + "\0")).Where(a => *(byte*)(a - 1) == 0).ToHashSet(); // not a longer string's tail
+        var strings = FindData(Encoding.ASCII.GetBytes(text + "\0")).Where(a => *(byte*)(a - 1) == 0).ToHashSet();
 
-        var funcs = new HashSet<int>();
+        var sites = new List<nint>();
         foreach (var (start, size, code) in _sections)
         {
             if (!code) continue;
@@ -351,10 +432,10 @@ public sealed unsafe partial class Image
             {
                 // REX.W (48/4C) + 8D (lea) or 8B (mov), ModRM mod=00 rm=101: [rip+disp32]
                 if ((span[i] & 0xFB) != 0x48 || (span[i + 1] != 0x8D && span[i + 1] != 0x8B) || (span[i + 2] & 0xC7) != 0x05) continue;
-                if (strings.Contains(start + i + 7 + MemoryMarshal.Read<int>(span[(i + 3)..])) && FunctionAt(start + i) is { } f) funcs.Add(f);
+                if (strings.Contains(start + i + 7 + MemoryMarshal.Read<int>(span[(i + 3)..]))) sites.Add(start + i);
             }
         }
-        return funcs;
+        return [.. sites];
     }
 
     [LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
