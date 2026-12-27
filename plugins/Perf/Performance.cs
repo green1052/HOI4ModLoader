@@ -36,5 +36,13 @@ public class Performance : Plugin
             MenuFpsCap: Math.Clamp(Config.Bind("Frames", "MenuFpsCap", 60, "Frames per second in the main menu when vertical sync is off. 0: uncapped."), 0, 1000)), Log);
 
         SaveSpool.Install(new SaveSpool.Settings(Config.Bind("Saving", "AsyncSaveSpool", true, "Save games are written in the background, so the game does not wait for the disk.")), Log, frames.TransferRecentlyActive);
+
+        new TransferWindow().Install(new TransferWindow.Settings(
+            Enabled: Config.Bind("MpTransfer", "Accelerated", true, "A save sent to a joining player goes with more chunks in flight at once, so the transfer is shorter."),
+            MaxInFlight: Config.Bind("MpTransfer", "MaxInFlightChunks", 48, "Chunks of a transfer in flight at most. 8 to 128."),
+            InitialInFlight: Config.Bind("MpTransfer", "InitialInFlightChunks", 32, "Chunks of a transfer in flight before any was acknowledged. 8 to the most."),
+            ImmediateAckRefill: Config.Bind("MpTransfer", "ImmediateAckRefill", true, "More chunks go out as soon as one was acknowledged, not on the next frame."),
+            Pacing: Config.Bind("MpTransfer", "Pacing", true, "Chunks go out evenly instead of in bursts."),
+            RetransmitTimeoutSec: Config.Bind("MpTransfer", "RetransmitTimeoutSec", 10, "Seconds without an acknowledgement before chunks are sent again. At least 2.")), Log, frames.TransferActive);
     }
 }
