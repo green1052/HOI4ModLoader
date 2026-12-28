@@ -177,3 +177,5 @@
     com.green1052.perf.SupplyProvNodes.desc:0 "지방의 보급 노드를 모을 때 각 노드의 거리를 스레드의 메모나 맵에서 먼저 읽고, 값이 없는 지방만 조회합니다."
     com.green1052.perf.SupplyUnitWeight:0 "유닛 보급 가중치를 국가 한 번 읽기로"
     com.green1052.perf.SupplyUnitWeight.desc:0 "보급 갱신에서 지방의 유닛을 평가할 때 각 유닛의 국가를 태그 표에서 한 번만 읽고 게임에 두 번 묻지 않습니다."
+    com.green1052.perf.SupplyDistanceDivision:0 "나눗셈 명령 없는 보급 노드 몫"
+    com.green1052.perf.SupplyDistanceDivision.desc:0 "보급 노드의 거리 몫을 게임의 나눗셈 명령 없이 구하고, 몫이 쓰이지 않는 지방 목록의 마지막 쌍에서는 구하지 않습니다."

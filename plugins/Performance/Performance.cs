@@ -136,6 +136,8 @@ public class Performance : Plugin
         // The units' weight takes the compiled triggers' layout for the game state and the tag table.
         if (Config.Bind("Sim", "SupplyUnitWeight", true, "Weighs a province's units for the supply update with each unit's country read once from the tag table, not asked of the game twice."))
             new SupplyUnitWeight().Install(Log);
+        if (Config.Bind("Sim", "SupplyDistanceDivision", true, "Divides a supply node's share of its distance without the game's division instruction, and not at all for a province list's last pair, whose share is not used."))
+            new SupplyDistance().Install(Log);
         // The supply maps' insertion: what the supply search, its witness and the memo call.
         if (Config.Bind("Sim", "SupplyHelpers", true, "Puts a new entry into a supply map, or onto the end of a supply list, without the game's further work when its place is free."))
             new SupplyMap().Install(Log);
