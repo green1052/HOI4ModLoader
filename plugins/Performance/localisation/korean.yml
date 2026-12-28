@@ -181,3 +181,5 @@
     com.green1052.perf.SupplyDistanceDivision.desc:0 "보급 노드의 거리 몫을 게임의 나눗셈 명령 없이 구하고, 몫이 쓰이지 않는 지방 목록의 마지막 쌍에서는 구하지 않습니다."
     com.green1052.perf.SupplyNodeSort:0 "국가를 한 번 읽는 안정적인 보급 노드 정렬"
     com.green1052.perf.SupplyNodeSort.desc:0 "보급 노드의 기록과 항목을 안정적으로 정렬하면서 각 기록의 국가를 태그 표에서 한 번만 읽고, 비교마다 게임에 묻지 않습니다."
+    com.green1052.perf.NavalSupplyAdj:0 "로그 범위 없는 해상 보급 연결"
+    com.green1052.perf.NavalSupplyAdj.desc:0 "보급이 인접 경계를 건널 수 있는지를 게임이 매번 여는 로그 범위 없이 결정합니다."

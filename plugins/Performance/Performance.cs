@@ -140,6 +140,8 @@ public class Performance : Plugin
             new SupplyDistance().Install(Log);
         if (Config.Bind("Sim", "SupplyNodeSort", true, "Sorts a supply node's records and entries stably with each record's country read once from the tag table, not asked of the game for every comparison."))
             new SupplyNodeSort().Install(Log);
+        if (Config.Bind("Sim", "NavalSupplyAdj", true, "Decides whether supply may cross an adjacency without the log scope the game opens for every ask."))
+            new NavalSupplyAdj().Install(Log);
         // The supply maps' insertion: what the supply search, its witness and the memo call.
         if (Config.Bind("Sim", "SupplyHelpers", true, "Puts a new entry into a supply map, or onto the end of a supply list, without the game's further work when its place is free."))
             new SupplyMap().Install(Log);
