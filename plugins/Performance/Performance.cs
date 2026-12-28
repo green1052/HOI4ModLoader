@@ -83,5 +83,8 @@ public class Performance : Plugin
         // The motorization reads the same layout for a tag's country.
         new SupplyMath().Install(Log, Config.Bind("Sim", "SupplySeries", true, "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."),
             Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."));
+        // The leaves take the compiled triggers' layout for the game state: they come after them.
+        if (Config.Bind("Sim", "LeafBypass", true, "Answers four small asks of the game without the checks around them: a tag's index and country, a cached trade influence and a supply entry."))
+            new LeafBypass().Install(Log);
     }
 }
