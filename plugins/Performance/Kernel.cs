@@ -35,6 +35,7 @@ internal static unsafe partial class Kernel
     [LibraryImport("kernel32.dll")] internal static partial uint GetTickCount();
     [LibraryImport("kernel32.dll")] internal static partial ulong GetTickCount64();
     [LibraryImport("kernel32.dll")] internal static partial void Sleep(uint milliseconds);
+[LibraryImport("kernel32.dll")] internal static partial void ExitProcess(uint code);
     [LibraryImport("user32.dll")] internal static partial uint GetQueueStatus(uint flags);
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] internal static partial bool GetLastInputInfo(ref LastInputInfo info);
     [LibraryImport("user32.dll")] internal static partial nint GetForegroundWindow();

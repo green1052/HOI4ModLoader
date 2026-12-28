@@ -14,6 +14,12 @@ public class Performance : Plugin
 {
     public override void Load()
     {
+        // The body contracts come first: every lookup from here on is held to them.
+        BodyContracts.Install(Math.Clamp(Config.Bind("General", "BodyContractMode", 1, "A hook stays off when the code of its function is not as it was in 1.20.2.1. 0: off, 1: field offsets only, 2: the code too."), 0, 2));
+        // The benchmark times the run from here; it listens to the hourly ticks once everything else does.
+        var bench = new Bench($"{Info.Name} v{Info.Version}", Loader.ModsDir,
+            Config.Bind("General", "LogBench", true, "Writes a line per simulated day to bench_days.csv, and a summary to bench_summary.txt when the game leaves."),
+            Math.Clamp(Config.Bind("General", "AutoExitHours", 0, "Simulated hours before the game leaves by itself. 0: never."), 0, int.MaxValue));
         TaskThreads.Install(new TaskThreads.Settings(
             TaskWaitBackoff: Config.Bind("ThreadPool", "TaskWaitBackoff", true, "Wait for a task with a short spin before giving up the thread."),
             WorkerScoutYield: Config.Bind("ThreadPool", "WorkerScoutYield", true, "Workers pick up queued work sooner, and wake others only while more is queued."),
@@ -27,6 +33,8 @@ public class Performance : Plugin
             AntiBgThrottle: Config.Bind("ThreadPool", "AntiBgThrottle", true, "Keep Windows from slowing the game down in the background, and give it above normal priority.")), Log);
         // The plan needs the task threads' layout, so it comes after them.
         ParallelFor.Install(Config.Bind("ThreadPool", "LptStaticShadowSteal", true, "Each worker first works through its planned share of a parallel loop, then takes what the others left."), Log);
+        if (Config.Bind("ThreadPool", "WorkerFpuState", true, "Every task worker starts with its FPU set to round to nearest with all exceptions masked."))
+            WorkerFpu.Install(Log);
 
         var frames = new Frames();
         frames.Install(new Frames.Settings(
@@ -93,6 +101,18 @@ public class Performance : Plugin
             new TradeCoalescer().Install(Log);
         if (Config.Bind("Sim", "VariableMapLookup", true, "Finds a variable in a variable map, asks whether it is there and reads it with one probe of the map's buckets instead of the game's walk."))
             VarMap.Install(Log);
+        if (Config.Bind("Sim", "TargetedDecisions", true, "The targeted decisions are not gone through again when nothing is queued for them."))
+            new TargetedDecisions().Install(Log);
+        new TreeClear().Install(Log, Config.Bind("Sim", "TreeClear", true, "Clears a tree of its nodes one by one down its left branches, instead of by recursion."),
+            Config.Bind("Sim", "TreeEmptyFast", true, "Clearing a tree that is already empty returns at once."));
+        if (Config.Bind("Sim", "SoundFade", true, "A fading sound reads and sets its fade flag without a call, and asks for its play time only when it may end."))
+            new SoundFade().Install(Log);
+        if (Config.Bind("Sim", "ArrayInsert", true, "Moves the tail of an array aside at once when an 8-byte pair is inserted, instead of swapping it along pair by pair."))
+            new ArrayInsert().Install(Log);
+        if (Config.Bind("Sim", "SparseRemove", true, "Takes a set out of the arrays that hold it in one step through their index, instead of walking each array."))
+            new SparseRemove().Install(Log);
+        if (Config.Bind("Sim", "HashAccel", true, "Hashes data faster: four MurmurHash3 blocks at a time, and MD5's block words read at once."))
+            new HashAccel().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
@@ -187,5 +207,7 @@ public class Performance : Plugin
             new ActiveResource().Install(Log);
         if (Config.Bind("Sim", "BuildingHealth", true, "Works a building's health out without the game's division instruction."))
             new BuildingHealth().Install(Log);
+        BodyContracts.Report(Log);
+        bench.Install();
     }
 }
