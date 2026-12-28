@@ -87,3 +87,5 @@
     com.green1052.perf.Diplomacy.desc:0 "Looks for a special relation through the tag table directly, and says no at once to access and war goal questions whose lists are empty."
     com.green1052.perf.VariableNames:0 "Variable names in one string"
     com.green1052.perf.VariableNames.desc:0 "Builds a variable's name, its prefix and its index included, in one string on the stack instead of five."
+    com.green1052.perf.TheatreBundle:0 "Theatre updates in one bundle"
+    com.green1052.perf.TheatreBundle.desc:0 "Runs an event fired at once, a chosen event option and a peace conference's handovers of provinces in the game's theatre bundle, so its theatres are rebuilt once."

@@ -94,5 +94,8 @@ public class Performance : Plugin
         // The variables' names take the compiled triggers' layout for the game state and the tag manager.
         if (Config.Bind("Sim", "VariableNames", true, "Builds a variable's name, its prefix and its index included, in one string on the stack instead of five."))
             new VariableName().Install(Log);
+        // The bundle takes the compiled triggers' layout for the slot of the game state.
+        if (Config.Bind("Sim", "TheatreBundle", true, "Runs an event fired at once, a chosen event option and a peace conference's handovers of provinces in the game's theatre bundle, so its theatres are rebuilt once."))
+            new TheatreBatch().Install(Log);
     }
 }

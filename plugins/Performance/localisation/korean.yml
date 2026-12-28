@@ -87,3 +87,5 @@
     com.green1052.perf.Diplomacy.desc:0 "특수 관계를 태그 표에서 바로 찾고, 목록이 비어 있는 접근과 전쟁 목표 질문에는 곧바로 아니라고 답합니다."
     com.green1052.perf.VariableNames:0 "한 번에 만드는 변수 이름"
     com.green1052.perf.VariableNames.desc:0 "변수 이름을 다섯 개의 문자열로 조립하는 대신 접두어와 첨자까지 한 번에 만듭니다."
+    com.green1052.perf.TheatreBundle:0 "한 번에 다시 만드는 전구"
+    com.green1052.perf.TheatreBundle.desc:0 "즉시 발생하는 사건, 선택한 사건 옵션, 강화 회의에서 도를 넘기는 일을 게임의 전구 묶음 안에서 실행하여 전구를 한 번에 다시 만듭니다."
