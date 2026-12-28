@@ -87,3 +87,5 @@
     com.green1052.perf.TreeEmptyFast.desc:0 "Clearing a tree that is already empty returns at once."
     com.green1052.perf.SoundFade:0 "Sound fade without calls"
     com.green1052.perf.SoundFade.desc:0 "A fading sound reads and sets its fade flag without a call, and asks for its play time only when it may end."
+    com.green1052.perf.ArrayInsert:0 "Array insert in one move"
+    com.green1052.perf.ArrayInsert.desc:0 "Moves the tail of an array aside at once when an 8-byte pair is inserted, instead of swapping it along pair by pair."

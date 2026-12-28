@@ -65,6 +65,8 @@ public class Performance : Plugin
             Config.Bind("Sim", "TreeEmptyFast", true, "Clearing a tree that is already empty returns at once."));
         if (Config.Bind("Sim", "SoundFade", true, "A fading sound reads and sets its fade flag without a call, and asks for its play time only when it may end."))
             new SoundFade().Install(Log);
+        if (Config.Bind("Sim", "ArrayInsert", true, "Moves the tail of an array aside at once when an 8-byte pair is inserted, instead of swapping it along pair by pair."))
+            new ArrayInsert().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
