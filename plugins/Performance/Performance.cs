@@ -93,5 +93,7 @@ public class Performance : Plugin
             new NavalSpotting().Install(Log);
         if (Config.Bind("Sim", "TaskForceWeather", true, "Skips a task force's second modifier lookup when the first one is zero."))
             new TaskForceWeather().Install(Log);
+        if (Config.Bind("Sim", "AttritionDraws", true, "Works an army's attrition out with a random draw only where it can change what is lost."))
+            new AttritionLoss().Install(Log);
     }
 }

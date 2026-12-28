@@ -93,3 +93,5 @@
     com.green1052.perf.NavalSpotting.desc:0 "Skips a naval mission's hourly spotting while its kind has none to spot."
     com.green1052.perf.TaskForceWeather:0 "Zero task force modifier skipped"
     com.green1052.perf.TaskForceWeather.desc:0 "Skips a task force's second modifier lookup when the first one is zero."
+    com.green1052.perf.AttritionDraws:0 "Attrition draws only where they matter"
+    com.green1052.perf.AttritionDraws.desc:0 "Works an army's attrition out with a random draw only where it can change what is lost."

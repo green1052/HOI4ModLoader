@@ -93,3 +93,5 @@
     com.green1052.perf.NavalSpotting.desc:0 "해군 임무의 종류가 정찰할 것이 없는 동안 매 시간의 정찰 계산을 건너뜁니다."
     com.green1052.perf.TaskForceWeather:0 "함대의 0 수정치 건너뜀"
     com.green1052.perf.TaskForceWeather.desc:0 "함대의 첫 수정치 값이 0이면 두 번째 수정치 조회를 건너뜁니다."
+    com.green1052.perf.AttritionDraws:0 "필요한 곳에서만 무작위 손실 계산"
+    com.green1052.perf.AttritionDraws.desc:0 "군의 소모 손실을 무작위 값이 손실을 바꿀 수 있는 곳에서만 무작위 값으로 계산합니다."
