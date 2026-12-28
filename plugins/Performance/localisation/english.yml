@@ -79,3 +79,5 @@
     com.green1052.perf.SupplySeries.desc:0 "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."
     com.green1052.perf.SupplyMotorization:0 "Four-at-a-time motorization"
     com.green1052.perf.SupplyMotorization.desc:0 "Looks for a country's motorization four entries at a time instead of twice one by one."
+    com.green1052.perf.TargetedDecisions:0 "Targeted decisions"
+    com.green1052.perf.TargetedDecisions.desc:0 "The targeted decisions are not gone through again when nothing is queued for them."
