@@ -98,5 +98,7 @@ public class Performance : Plugin
         // The state's values take the compiled triggers' layout for a tag's index.
         if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
             new StateValues().Install(Log);
+        if (Config.Bind("Sim", "ActiveResource", true, "Says whether a state has an active resource item without the game's calls."))
+            new ActiveResource().Install(Log);
     }
 }

@@ -91,3 +91,5 @@
     com.green1052.perf.AirBaseCount.desc:0 "나라의 공군 기지에 있는 항공기 수를 각 비행단에게 묻는 대신 한 번에 더합니다."
     com.green1052.perf.StateValues:0 "호출 없는 지역 값"
     com.green1052.perf.StateValues.desc:0 "태그의 수정자 값과 자원의 기본량을 게임의 호출 없이 지역에서 바로 찾습니다."
+    com.green1052.perf.ActiveResource:0 "호출 없는 활성 자원"
+    com.green1052.perf.ActiveResource.desc:0 "지역에 활성 자원 건물이 있는지 게임의 호출 없이 바로 답합니다."
