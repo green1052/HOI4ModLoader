@@ -93,5 +93,7 @@ public class Performance : Plugin
         // The blocking order takes the same layout for the order's country.
         if (Config.Bind("Sim", "BlockingOrder", true, "Says whether a unit's orders block it without the checks around the country lookup."))
             new BlockingOrder().Install(Log);
+        if (Config.Bind("Sim", "AirBaseCount", true, "Adds up the planes in a country's air bases in one pass instead of asking each wing group."))
+            new AirBaseCount().Install(Log);
     }
 }

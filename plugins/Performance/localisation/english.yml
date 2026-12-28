@@ -87,3 +87,5 @@
     com.green1052.perf.FlipDir.desc:0 "Turns the direction across a border around without the check around it."
     com.green1052.perf.BlockingOrder:0 "Blocking orders without checks"
     com.green1052.perf.BlockingOrder.desc:0 "Says whether a unit's orders block it without the checks around the country lookup."
+    com.green1052.perf.AirBaseCount:0 "One-pass plane count"
+    com.green1052.perf.AirBaseCount.desc:0 "Adds up the planes in a country's air bases in one pass instead of asking each wing group."

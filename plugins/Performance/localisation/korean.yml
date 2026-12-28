@@ -87,3 +87,5 @@
     com.green1052.perf.FlipDir.desc:0 "국경을 가로지르는 방향을 주변의 검사 없이 바로 뒤집습니다."
     com.green1052.perf.BlockingOrder:0 "검사 없는 명령 확인"
     com.green1052.perf.BlockingOrder.desc:0 "부대의 명령이 막고 있는지 나라 찾기 주변의 검사 없이 바로 답합니다."
+    com.green1052.perf.AirBaseCount:0 "한 번에 세는 항공기 수"
+    com.green1052.perf.AirBaseCount.desc:0 "나라의 공군 기지에 있는 항공기 수를 각 비행단에게 묻는 대신 한 번에 더합니다."
