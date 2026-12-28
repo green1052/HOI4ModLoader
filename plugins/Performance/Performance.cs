@@ -90,5 +90,8 @@ public class Performance : Plugin
             new ControllerMatch().Install(Log);
         if (Config.Bind("Sim", "FlipDir", true, "Turns the direction across a border around without the check around it."))
             new FlipDir().Install(Log);
+        // The blocking order takes the same layout for the order's country.
+        if (Config.Bind("Sim", "BlockingOrder", true, "Says whether a unit's orders block it without the checks around the country lookup."))
+            new BlockingOrder().Install(Log);
     }
 }

@@ -85,3 +85,5 @@
     com.green1052.perf.ControllerMatch.desc:0 "Says whether a state's owner is in a sorted list of controllers, and whether two tags name one country, without the checks around them."
     com.green1052.perf.FlipDir:0 "Direction flip without checks"
     com.green1052.perf.FlipDir.desc:0 "Turns the direction across a border around without the check around it."
+    com.green1052.perf.BlockingOrder:0 "Blocking orders without checks"
+    com.green1052.perf.BlockingOrder.desc:0 "Says whether a unit's orders block it without the checks around the country lookup."
