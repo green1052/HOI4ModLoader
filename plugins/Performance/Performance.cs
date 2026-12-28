@@ -127,6 +127,8 @@ public class Performance : Plugin
             new CountrySlotClear().Install(Log);
         if (Config.Bind("Sim", "CiRobinHood", true, "Finds a string without regard to case in a Robin-Hood map of strings with its own hash and compare."))
             new CiRobinHood().Install(Log);
+        if (Config.Bind("Sim", "RefPtrFastReturn", true, "Two reference-pointer getters return their pointer at once while the debug assert flag is off."))
+            RefPtrFast.Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

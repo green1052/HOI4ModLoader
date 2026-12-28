@@ -211,3 +211,5 @@
     com.green1052.perf.CountrySlotClear.desc:0 "국가 슬롯의 여덟 바이트를 태그 색인을 태그 표에서 바로 읽어 비웁니다."
     com.green1052.perf.CiRobinHood:0 "대소문자 무시 문자열 맵 조회"
     com.green1052.perf.CiRobinHood.desc:0 "문자열 로빈후드 맵에서 대소문자를 무시하고 자체 해시와 비교로 문자열을 찾습니다."
+    com.green1052.perf.RefPtrFastReturn:0 "참조 포인터 바로 반환"
+    com.green1052.perf.RefPtrFastReturn.desc:0 "디버그 어설트 플래그가 꺼져 있는 동안 두 참조 포인터 getter가 포인터를 바로 반환합니다."
