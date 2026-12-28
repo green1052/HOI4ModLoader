@@ -221,3 +221,5 @@
     com.green1052.perf.PtrArrayRemove.desc:0 "포인터 배열에서 포인터를 제거할 때 첫 복사본을 두 개씩 찾습니다."
     com.green1052.perf.TwoDObjectDelete:0 "2D 객체 두 개씩 찾아 삭제"
     com.green1052.perf.TwoDObjectDelete.desc:0 "관리자 목록을 두 개씩 찾아 2D 객체를 삭제하고, 등록 해제 후 게임처럼 목록을 다시 읽습니다."
+    com.green1052.perf.LockedPtrRemove:0 "잠긴 포인터 배열 두 개씩 찾아 제거"
+    com.green1052.perf.LockedPtrRemove.desc:0 "잠긴 포인터 배열에서 첫 복사본을 두 개씩 찾아 모든 복사본을 맨 뒤의 것과 맞바꿔 제거합니다."

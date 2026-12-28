@@ -137,6 +137,8 @@ public class Performance : Plugin
             new PtrArrayRemove().Install(Log);
         if (Config.Bind("Sim", "TwoDObjectDelete", true, "Deletes a 2D object with the manager's list searched two at a time, re-read after the unregistering as the game does."))
             new TwoDObjectDelete().Install(Log);
+        if (Config.Bind("Sim", "LockedPtrRemove", true, "Swaps every copy of a pointer out of a locked pointer array from the first place holding it, found two at a time."))
+            new LockedPtrRemove().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
