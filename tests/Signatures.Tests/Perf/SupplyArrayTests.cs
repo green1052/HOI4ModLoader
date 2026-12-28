@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using HOI4ModLoader;
 using Performance;
 
 namespace Signatures.Tests.Perf;
@@ -35,5 +36,12 @@ public unsafe class SupplyArrayTests
         Assert.Equal(0, *(int*)(list + 0x0C));
         Assert.False(SupplyArray.Grown(list, 9, &fill)); // beyond the room: the game grows the list
         Assert.Equal(0, *(int*)(list + 0x0C));
+    }
+
+    [Fact]
+    public void TheResizingIsFoundAtItsBeginningInTheInstalledGame()
+    {
+        var game = Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe"));
+        Assert.Equal(0x204FC0, game.Function(game.FindAll(Performance.Signatures.SupplyArrayResize, 1)[0]).Begin - game.Base);
     }
 }
