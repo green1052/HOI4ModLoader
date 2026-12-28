@@ -219,3 +219,5 @@
     com.green1052.perf.WorkerFrustum.desc:0 "Tests a province's four corners against a camera plane with one vector sum per corner instead of three scalar ones."
     com.green1052.perf.PtrArrayRemove:0 "Pointer array remove with a two-at-a-time search"
     com.green1052.perf.PtrArrayRemove.desc:0 "Finds the first copy of a pointer in a pointer array two at a time when it is removed from the array."
+    com.green1052.perf.TwoDObjectDelete:0 "2D object deleted with two-at-a-time searches"
+    com.green1052.perf.TwoDObjectDelete.desc:0 "Deletes a 2D object with the manager's list searched two at a time, re-read after the unregistering as the game does."
