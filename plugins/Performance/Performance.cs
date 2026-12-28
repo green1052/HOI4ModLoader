@@ -113,6 +113,8 @@ public class Performance : Plugin
             new SparseRemove().Install(Log);
         if (Config.Bind("Sim", "HashAccel", true, "Hashes data faster: four MurmurHash3 blocks at a time, and MD5's block words read at once."))
             new HashAccel().Install(Log);
+        if (Config.Bind("Sim", "ScopeTreeClear", true, "Clears a scope tree's children without a hard delete from here, an empty one at once."))
+            new ScopeTreeClear().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

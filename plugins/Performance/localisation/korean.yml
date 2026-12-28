@@ -197,3 +197,5 @@
     com.green1052.perf.AutoExitHours.desc:0 "이만큼의 시뮬레이션 시간이 지나면 게임이 스스로 종료됩니다. 0: 종료하지 않음."
     com.green1052.perf.BodyContractMode:0 "훅 본문 확인"
     com.green1052.perf.BodyContractMode.desc:0 "훅이 속한 함수의 코드가 1.20.2.1과 다를 때 그 훅은 꺼집니다. 0: 끔, 1: 필드 오프셋만, 2: 코드까지."
+    com.green1052.perf. "스코프 트리 빠른 비우기"
+    com.green1052.perf.ScopeTreeClear.desc:0 "하드 삭제가 없는 스코프 트리의 자식들을 여기서 비우고, 빈 트리는 바로 돌아갑니다."

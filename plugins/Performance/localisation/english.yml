@@ -197,3 +197,5 @@
     com.green1052.perf.AutoExitHours.desc:0 "Simulated hours before the game leaves by itself. 0: never."
     com.green1052.perf.BodyContractMode:0 "Hook body check"
     com.green1052.perf.BodyContractMode.desc:0 "A hook stays off when the code of its function is not as it was in 1.20.2.1. 0: off, 1: field offsets only, 2: the code too."
+    com.green1052.perf. "Scope tree cleared without a hard delete"
+    com.green1052.perf.ScopeTreeClear.desc:0 "Clears a scope tree's children without a hard delete from here, an empty one at once."
