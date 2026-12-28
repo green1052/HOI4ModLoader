@@ -27,6 +27,8 @@ public class Performance : Plugin
             AntiBgThrottle: Config.Bind("ThreadPool", "AntiBgThrottle", true, "Keep Windows from slowing the game down in the background, and give it above normal priority.")), Log);
         // The plan needs the task threads' layout, so it comes after them.
         ParallelFor.Install(Config.Bind("ThreadPool", "LptStaticShadowSteal", true, "Each worker first works through its planned share of a parallel loop, then takes what the others left."), Log);
+        if (Config.Bind("ThreadPool", "WorkerFpuState", true, "Every task worker starts with its FPU set to round to nearest with all exceptions masked."))
+            WorkerFpu.Install(Log);
 
         var frames = new Frames();
         frames.Install(new Frames.Settings(

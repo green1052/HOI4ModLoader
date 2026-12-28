@@ -73,6 +73,7 @@ public class MyPlugin : Plugin
 `plugins\Performance` speeds up the game's own code, not the plugins'. It changes when work is done, never what: no game rule, nothing other players see. Every part installs on its own in `Load()` (`Part.Try`), so one that fails is logged off and the others stay on. Hooks go in through `Patches.Hook<T>`, and offsets are read from the game's code (`FieldAfter`, `Frames.VsyncOffset`), not hardcoded. One file per part:
 - `Performance.cs`: the plugin; binds every setting and installs the parts.
 - `TaskThreads.cs`: how the game's task threads are run: no more workers than the CPU can use, wake-ups that reach only the workers needed, a wait that spins before it gives up the thread. `TaskThreads.Waits.cs` has the task waits.
+- `WorkerFpu.cs`: the task worker's thread entry (its first instruction, re-emitted) sets the control bits of MXCSR to round to nearest with all exceptions masked before the game's code runs, in assembly so the thread never starts in managed code.
 - `Lpt.cs`: the schedule of one parallel-for site, its items ranked by what each cost the time before.
 - `ParallelFor.cs`: finds the game's parallel-for drivers (countries, AI, supply, trade) and hooks their workers' lambdas to take the items in that order.
 - `Frames.cs`: how few frames are drawn (at speed 5, in the background, in the main menu) and when vertical sync comes off. `Governor.cs` is what that is decided from: the clock, the player's input, how long frames and ticks took.

@@ -89,3 +89,5 @@
     com.green1052.perf.SoundFade.desc:0 "페이드 중인 사운드가 호출 없이 페이드 플래그를 읽고 설정하며, 끝날 수 있을 때만 재생 시간을 묻습니다."
     com.green1052.perf.ArrayInsert:0 "한 번에 하는 배열 삽입"
     com.green1052.perf.ArrayInsert.desc:0 "8바이트 쌍을 삽입할 때 하나씩 맞바꾸는 대신 배열의 뒷부분을 한 번에 옮깁니다."
+    com.green1052.perf.WorkerFpuState:0 "작업 스레드의 FPU 상태"
+    com.green1052.perf.WorkerFpuState.desc:0 "모든 작업 스레드가 가장 가까운 값으로 반올림하고 모든 예외를 무시하는 FPU 상태로 시작합니다."
