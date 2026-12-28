@@ -141,6 +141,8 @@
     com.green1052.perf.TaskForceWeather.desc:0 "함대의 첫 수정치 값이 0이면 두 번째 수정치 조회를 건너뜁니다."
     com.green1052.perf.AttritionDraws:0 "필요한 곳에서만 무작위 손실 계산"
     com.green1052.perf.AttritionDraws.desc:0 "군의 소모 손실을 무작위 값이 손실을 바꿀 수 있는 곳에서만 무작위 값으로 계산합니다."
+    com.green1052.perf.Reinforcement:0 "확인 없는 보강 처리"
+    com.green1052.perf.Reinforcement.desc:0 "게임의 확인 없이 부대의 매 시간 보강을 처리하고, 부족한 병력이 없으면 병력 단계를 건너뜁니다."
     com.green1052.perf.AreaRebuild:0 "색인으로 다시 만드는 지역"
     com.green1052.perf.AreaRebuild.desc:0 "지역의 목록에서 주를 두 개씩 찾고, 새 지역의 항목을 기존 지역과 색인으로 맞추며, 공유하는 쌍도 색인으로 찾습니다."
     com.green1052.perf.TradeCoalescer:0 "외부 건물의 무역 갱신"
