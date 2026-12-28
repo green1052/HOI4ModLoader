@@ -129,6 +129,10 @@ public class Performance : Plugin
             new CiRobinHood().Install(Log);
         if (Config.Bind("Sim", "RefPtrFastReturn", true, "Two reference-pointer getters return their pointer at once while the debug assert flag is off."))
             RefPtrFast.Install(Log);
+        if (Config.Bind("Sim", "PairPreFilter", true, "Checks a border pair's distance before the start-up's known-pair lookup, and skips the lookup for a pair too far."))
+            PairPreFilter.Install(Log);
+        if (Config.Bind("Sim", "WorkerFrustum", true, "Tests a province's four corners against a camera plane with one vector sum per corner instead of three scalar ones."))
+            WorkerFrustum.Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

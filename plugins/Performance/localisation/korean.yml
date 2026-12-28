@@ -213,3 +213,7 @@
     com.green1052.perf.CiRobinHood.desc:0 "문자열 로빈후드 맵에서 대소문자를 무시하고 자체 해시와 비교로 문자열을 찾습니다."
     com.green1052.perf.RefPtrFastReturn:0 "참조 포인터 바로 반환"
     com.green1052.perf.RefPtrFastReturn.desc:0 "디버그 어설트 플래그가 꺼져 있는 동안 두 참조 포인터 getter가 포인터를 바로 반환합니다."
+    com.green1052.perf.PairPreFilter:0 "국경 쌍 거리 먼저 확인"
+    com.green1052.perf.PairPreFilter.desc:0 "시작 단계의 알려진 쌍 조회 전에 국경 쌍의 거리를 확인하고, 너무 먼 쌍은 조회를 건너뜁니다."
+    com.green1052.perf.WorkerFrustum:0 "벡터 합 한 번으로 네 모서리 평면 검사"
+    com.green1052.perf.WorkerFrustum.desc:0 "지방의 네 모서리를 카메라 평면에 검사할 때 스칼라 세 번 대신 모서리마다 벡터 합 한 번으로 계산합니다."

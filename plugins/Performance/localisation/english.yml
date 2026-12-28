@@ -213,3 +213,7 @@
     com.green1052.perf.CiRobinHood.desc:0 "Finds a string without regard to case in a Robin-Hood map of strings with its own hash and compare."
     com.green1052.perf.RefPtrFastReturn:0 "Reference pointers returned at once"
     com.green1052.perf.RefPtrFastReturn.desc:0 "Two reference-pointer getters return their pointer at once while the debug assert flag is off."
+    com.green1052.perf.PairPreFilter:0 "Border pair distance checked first"
+    com.green1052.perf.PairPreFilter.desc:0 "Checks a border pair's distance before the start-up's known-pair lookup, and skips the lookup for a pair too far."
+    com.green1052.perf.WorkerFrustum:0 "Four corners against a plane with one vector sum"
+    com.green1052.perf.WorkerFrustum.desc:0 "Tests a province's four corners against a camera plane with one vector sum per corner instead of three scalar ones."

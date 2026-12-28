@@ -6,6 +6,7 @@ using Reloaded.Assembler;
 namespace Signatures.Tests.Perf;
 
 /// <summary>The reference-pointer getters on paper: both have the shape the patch is made for, name one assert flag, and the code put over their first bytes says what it should.</summary>
+[Collection("Fasm")]
 public class RefPtrFastTests
 {
     private static readonly Lazy<Image> Game = new(() => Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe")));
