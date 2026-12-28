@@ -86,5 +86,7 @@ public class Performance : Plugin
         // The leaves take the compiled triggers' layout for the game state: they come after them.
         if (Config.Bind("Sim", "LeafBypass", true, "Answers four small asks of the game without the checks around them: a tag's index and country, a cached trade influence and a supply entry."))
             new LeafBypass().Install(Log);
+        if (Config.Bind("Sim", "ControllerMatch", true, "Says whether a state's owner is in a sorted list of controllers, and whether two tags name one country, without the checks around them."))
+            new ControllerMatch().Install(Log);
     }
 }

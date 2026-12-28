@@ -81,3 +81,5 @@
     com.green1052.perf.SupplyMotorization.desc:0 "Looks for a country's motorization four entries at a time instead of twice one by one."
     com.green1052.perf.LeafBypass:0 "Leaves without checks"
     com.green1052.perf.LeafBypass.desc:0 "Answers four small asks of the game without the checks around them: a tag's index and country, a cached trade influence and a supply entry."
+    com.green1052.perf.ControllerMatch:0 "Controller match without checks"
+    com.green1052.perf.ControllerMatch.desc:0 "Says whether a state's owner is in a sorted list of controllers, and whether two tags name one country, without the checks around them."

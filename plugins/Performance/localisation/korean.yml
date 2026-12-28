@@ -81,3 +81,5 @@
     com.green1052.perf.SupplyMotorization.desc:0 "나라의 기계화 정도를 두 번씩 하나하나 찾는 대신 네 항목씩 한 번에 찾습니다."
     com.green1052.perf.LeafBypass:0 "검사 없는 단말 함수"
     com.green1052.perf.LeafBypass.desc:0 "태그의 색인과 나라, 캐시된 무역 영향력, 보급 항목 등 네 가지 질문을 주변의 검사 없이 바로 답합니다."
+    com.green1052.perf.ControllerMatch:0 "검사 없는 지배국 대조"
+    com.green1052.perf.ControllerMatch.desc:0 "어느 지역의 주인이 정렬된 지배국 목록에 있는지, 두 태그가 한 나라인지 주변의 검사 없이 바로 답합니다."
