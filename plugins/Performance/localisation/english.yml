@@ -155,3 +155,5 @@
      com.green1052.perf.SupplyLambdaBatch.desc:0 "The supply update's seven worker lambdas take a larger share of their loop at a time, so they take from its shared cursor less often."
      com.green1052.perf.UnitLambdaBatch:0 "Larger shares for the army and air lambdas"
      com.green1052.perf.UnitLambdaBatch.desc:0 "The lambdas over an army's members and the strategic air wings take a larger share of their loop at a time."
+     com.green1052.perf.SupplyMaxValue:0 "Greatest supply node value with one table read"
+     com.green1052.perf.SupplyMaxValue.desc:0 "Finds a province list's greatest supply node value with the node table read once, not for every province."

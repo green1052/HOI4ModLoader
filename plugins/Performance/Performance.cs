@@ -135,6 +135,8 @@ public class Performance : Plugin
             new SupplyMap().Install(Log);
         if (Config.Bind("Sim", "SupplyListResize", true, "Fills the added entries of a supply list made longer all at once."))
             new SupplyArray().Install(Log);
+        if (Config.Bind("Sim", "SupplyMaxValue", true, "Finds a province list's greatest supply node value with the node table read once, not for every province."))
+            new SupplyMaxValue().Install(Log);
         if (Config.Bind("Sim", "AddToModifier", true, "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."))
             new AddToModifier().Install(Log);
         // The technology sharing groups take the compiled triggers' layout for the game state.

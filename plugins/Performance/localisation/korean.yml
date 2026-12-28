@@ -155,3 +155,5 @@
      com.green1052.perf.SupplyLambdaBatch.desc:0 "보급 갱신의 일곱 작업 람다가 한 번에 루프의 더 큰 몫을 가져가, 공유 커서에서 더 드물게 가져갑니다."
      com.green1052.perf.UnitLambdaBatch:0 "군대와 공군의 람다가 더 큰 몫을 가져감"
      com.green1052.perf.UnitLambdaBatch.desc:0 "군대의 구성원과 전략 공군 편대를 도는 람다가 한 번에 루프의 더 큰 몫을 가져갑니다."
+     com.green1052.perf.SupplyMaxValue:0 "표를 한 번 읽는 가장 큰 보급 노드 값"
+     com.green1052.perf.SupplyMaxValue.desc:0 "지방 목록의 가장 큰 보급 노드 값을 노드 표를 지방마다가 아니라 한 번만 읽어 찾습니다."
