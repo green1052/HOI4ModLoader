@@ -178,5 +178,8 @@ public class Performance : Plugin
             new ActiveResource().Install(Log);
         if (Config.Bind("Sim", "BuildingHealth", true, "Works a building's health out without the game's division instruction."))
             new BuildingHealth().Install(Log);
+        // The modifier's shadow takes the same layout for the game state, and watches the game world from the frames too.
+        if (Config.Bind("Sim", "ModifierShadow", true, "Finds a modifier's value through a shadow of a country's modifier and what is remembered of its definitions, instead of the game's search."))
+            new ModifierShadow().Install(Log, frames);
     }
 }

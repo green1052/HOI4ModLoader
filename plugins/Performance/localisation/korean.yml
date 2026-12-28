@@ -167,3 +167,5 @@
     com.green1052.perf.ActiveResource.desc:0 "지역에 활성 자원 건물이 있는지 게임의 호출 없이 바로 답합니다."
     com.green1052.perf.BuildingHealth:0 "나눗셈 없는 건물 내구도"
     com.green1052.perf.BuildingHealth.desc:0 "건물의 내구도를 게임의 나눗셈 명령 없이 계산합니다."
+    com.green1052.perf.ModifierShadow:0 "그림자를 통한 수정자 값"
+    com.green1052.perf.ModifierShadow.desc:0 "게임의 검색 대신 나라 수정자의 그림자와 그 정의에 대해 기억해 둔 것을 통해 수정자의 값을 찾습니다."
