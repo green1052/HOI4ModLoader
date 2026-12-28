@@ -88,5 +88,7 @@ public class Performance : Plugin
             new LeafBypass().Install(Log);
         if (Config.Bind("Sim", "ControllerMatch", true, "Says whether a state's owner is in a sorted list of controllers, and whether two tags name one country, without the checks around them."))
             new ControllerMatch().Install(Log);
+        if (Config.Bind("Sim", "FlipDir", true, "Turns the direction across a border around without the check around it."))
+            new FlipDir().Install(Log);
     }
 }

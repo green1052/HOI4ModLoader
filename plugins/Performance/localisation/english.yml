@@ -83,3 +83,5 @@
     com.green1052.perf.LeafBypass.desc:0 "Answers four small asks of the game without the checks around them: a tag's index and country, a cached trade influence and a supply entry."
     com.green1052.perf.ControllerMatch:0 "Controller match without checks"
     com.green1052.perf.ControllerMatch.desc:0 "Says whether a state's owner is in a sorted list of controllers, and whether two tags name one country, without the checks around them."
+    com.green1052.perf.FlipDir:0 "Direction flip without checks"
+    com.green1052.perf.FlipDir.desc:0 "Turns the direction across a border around without the check around it."
