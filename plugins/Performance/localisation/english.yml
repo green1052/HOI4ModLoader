@@ -167,6 +167,8 @@
     com.green1052.perf.StateValues.desc:0 "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."
     com.green1052.perf.ActiveResource:0 "Active resource without calls"
     com.green1052.perf.ActiveResource.desc:0 "Says whether a state has an active resource item without the game's calls."
+    com.green1052.perf.StateResourceOutput:0 "State resource output without calls"
+    com.green1052.perf.StateResourceOutput.desc:0 "Works a state's resource output out from its arrays and the game static's slot without the game's calls."
     com.green1052.perf.BuildingHealth:0 "Building health without a division"
     com.green1052.perf.BuildingHealth.desc:0 "Works a building's health out without the game's division instruction."
     com.green1052.perf.SupplyLambdaBatch:0 "Larger shares for the supply update's lambdas"
