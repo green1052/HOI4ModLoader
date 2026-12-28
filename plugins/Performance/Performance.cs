@@ -77,6 +77,8 @@ public class Performance : Plugin
             witness?.Install(Log);
             new SupplySearch().Install(Log, witness);
         }
+        if (Config.Bind("Sim", "TradeCoalescer", true, "A loop of offsite building effects updates each state's trade once at its end, not after every level."))
+            new TradeCoalescer().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
