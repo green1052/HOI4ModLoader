@@ -106,6 +106,9 @@ public class Performance : Plugin
         // The motorization reads the same layout for a tag's country.
         new SupplyMath().Install(Log, Config.Bind("Sim", "SupplySeries", true, "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."),
             Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."));
+        // The supply memo takes the compiled triggers' layout for the game state and the tag table.
+        if (Config.Bind("Sim", "SupplyMemo", true, "Reads a province's supply distance from its memo without changing the map, and keeps it on the thread during a country's non-local routes."))
+            new SupplyMemo().Install(Log);
         if (Config.Bind("Sim", "AddToModifier", true, "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."))
             new AddToModifier().Install(Log);
         // The technology sharing groups take the compiled triggers' layout for the game state.
