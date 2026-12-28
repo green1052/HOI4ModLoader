@@ -113,3 +113,5 @@
     com.green1052.perf.SupplyWitness.desc:0 "나라의 지난 보급 경로 탐색이 읽었던 모든 것이 그대로일 때, 그 결과를 다시 써 넣습니다."
     com.green1052.perf.SupplyMemo:0 "읽기 전용 보급 메모"
     com.green1052.perf.SupplyMemo.desc:0 "지방의 보급 거리를 지도를 바꾸지 않고 메모에서 읽고, 한 나라의 원거리 경로를 계산하는 동안에는 스레드에 보관합니다."
+    com.green1052.perf.SupplyHelpers:0 "짧은 보급 표와 목록 넣기"
+    com.green1052.perf.SupplyHelpers.desc:0 "자리가 비어 있을 때 보급 표에 새 항목을, 보급 목록 끝에 새 항목을 게임의 덧붙는 일 없이 넣습니다."

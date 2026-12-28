@@ -113,3 +113,5 @@
     com.green1052.perf.SupplyWitness.desc:0 "Writes a country's last supply search out again when everything that search read is still the same."
     com.green1052.perf.SupplyMemo:0 "Read-only supply memo"
     com.green1052.perf.SupplyMemo.desc:0 "Reads a province's supply distance from its memo without changing the map, and keeps it on the thread during a country's non-local routes."
+    com.green1052.perf.SupplyHelpers:0 "Short supply map and list inserts"
+    com.green1052.perf.SupplyHelpers.desc:0 "Puts a new entry into a supply map, or onto the end of a supply list, without the game's further work when its place is free."
