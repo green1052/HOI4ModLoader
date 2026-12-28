@@ -83,6 +83,8 @@
     com.green1052.perf.IdeaScan.desc:0 "has_idea 트리거가 가리키는 이념을 나라의 이념 목록에서 네 개씩 묶어 찾습니다."
     com.green1052.perf.HeapSift:0 "교환 없이 내리기"
     com.green1052.perf.HeapSift.desc:0 "내려가는 항목과 매 단계마다 맞바꾸는 대신, 그 위의 항목들을 한 번에 올려서 힙을 정리합니다."
+    com.green1052.perf.VariableMapLookup:0 "변수 표 조회"
+    com.green1052.perf.VariableMapLookup.desc:0 "변수 표에서 변수를 찾고, 있는지 물어보고, 값을 읽을 때 게임의 순회 대신 표의 버킷을 한 번씩만 훑어 답합니다."
     com.green1052.perf.HashedStrings:0 "해시 문자열 색인"
     com.green1052.perf.HashedStrings.desc:0 "해시 문자열을 테이블의 처음부터 훑는 대신, 요청한 스레드에 두는 색인에서 찾습니다."
     com.green1052.perf.SupplySeries:0 "한 번에 더하는 보급 점수"
