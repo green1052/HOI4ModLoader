@@ -50,6 +50,16 @@ public static class Sig
 
     /// <summary>The pointer stored at <paramref name="at"/> in the game's data, as an address of the running game.</summary>
     public static nint Pointer(nint at) => Image.Game.Pointer(at);
+
+    /// <summary>
+    /// A plugin's check of the function each hit of a pattern lies in (the pattern, the hit), set before the plugin's
+    /// first lookup. A hit it refuses makes the lookup throw, so a hook that depends on the function's code stays off
+    /// when the code is not as the plugin knows it.
+    /// </summary>
+    public static Func<string, nint, bool>? BodyContract;
+
+    /// <summary>The code the game shipped in [<paramref name="begin"/>, <paramref name="end"/>) of a code section, with patched bytes restored.</summary>
+    public static ReadOnlySpan<byte> Code(nint begin, nint end) => Image.Game.Code(begin, end);
 }
 
 /// <summary>A PE image mapped in memory: the running game, or hoi4.exe mapped as data (tests).</summary>
@@ -174,7 +184,18 @@ public sealed unsafe partial class Image
     /// </summary>
     public nint[] FindAll(string pattern, int count = 1, string? anchor = null) =>
         [.. Cached((pattern, count, anchor), () => Search(pattern, count, anchor),
-            hits => hits.Length == count && hits.All(h => Matches(Bytes(pattern), h)))];
+            hits => hits.Length == count && hits.All(h => Matches(Bytes(pattern), h)) && Lets(pattern, hits))];
+
+    /// <summary>Whether the plugin's body contract lets each hit's function stand (always, when none is set).</summary>
+    private static bool Lets(string pattern, nint[] hits) => Sig.BodyContract == null || hits.All(h => Sig.BodyContract(pattern, h));
+
+    /// <summary>The code the game shipped in [begin, end) of a code section, with patched bytes restored; empty outside one.</summary>
+    public ReadOnlySpan<byte> Code(nint begin, nint end)
+    {
+        foreach (var (start, size, code) in _sections)
+            if (code && begin >= start && end <= start + size) return Unpatched(start, size)[(int)(begin - start)..(int)(end - start)];
+        return [];
+    }
 
     /// <summary>
     /// Caches a lookup for the whole run, failures too, so a broken signature resolved every frame doesn't rescan the exe.
@@ -291,7 +312,10 @@ public sealed unsafe partial class Image
         }
         if (hits.Count != count)
             throw new InvalidOperationException($"pattern matched {hits.Count}x (expected {count}): {pattern}{(anchor != null ? $" in functions using \"{anchor}\"" : "")}");
-        return [.. hits];
+        nint[] found = [.. hits];
+        if (!Lets(pattern, found))
+            throw new InvalidOperationException($"a hit's function is not as its body contract has it: {pattern}");
+        return found;
     }
 
     private List<nint> Scan(string pattern)

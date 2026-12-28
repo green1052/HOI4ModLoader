@@ -99,3 +99,5 @@
     com.green1052.perf.LogBench.desc:0 "시뮬레이션된 하루마다 bench_days.csv에 한 줄을 쓰고, 게임이 종료될 때 bench_summary.txt에 요약을 씁니다."
     com.green1052.perf.AutoExitHours:0 "자동 종료 (시간)"
     com.green1052.perf.AutoExitHours.desc:0 "이만큼의 시뮬레이션 시간이 지나면 게임이 스스로 종료됩니다. 0: 종료하지 않음."
+    com.green1052.perf.BodyContractMode:0 "훅 본문 확인"
+    com.green1052.perf.BodyContractMode.desc:0 "훅이 속한 함수의 코드가 1.20.2.1과 다를 때 그 훅은 꺼집니다. 0: 끔, 1: 필드 오프셋만, 2: 코드까지."

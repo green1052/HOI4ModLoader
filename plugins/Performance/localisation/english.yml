@@ -99,3 +99,5 @@
     com.green1052.perf.LogBench.desc:0 "Writes a line per simulated day to bench_days.csv, and a summary to bench_summary.txt when the game leaves."
     com.green1052.perf.AutoExitHours:0 "Leave after (hours)"
     com.green1052.perf.AutoExitHours.desc:0 "Simulated hours before the game leaves by itself. 0: never."
+    com.green1052.perf.BodyContractMode:0 "Hook body check"
+    com.green1052.perf.BodyContractMode.desc:0 "A hook stays off when the code of its function is not as it was in 1.20.2.1. 0: off, 1: field offsets only, 2: the code too."
