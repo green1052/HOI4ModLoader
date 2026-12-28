@@ -95,3 +95,7 @@
     com.green1052.perf.SparseRemove.desc:0 "각 배열을 돌지 않고 인덱스로 한 단계에 집합을 담는 배열에서 제거합니다."
     com.green1052.perf.HashAccel:0 "더 빠른 해시"
     com.green1052.perf.HashAccel.desc:0 "MurmurHash3를 네 블록씩 한 번에 섞고 MD5 블록의 단어를 한 번에 읽어 해시를 더 빠르게 계산합니다."
+    com.green1052.perf.LogBench:0 "벤치마크 기록"
+    com.green1052.perf.LogBench.desc:0 "시뮬레이션된 하루마다 bench_days.csv에 한 줄을 쓰고, 게임이 종료될 때 bench_summary.txt에 요약을 씁니다."
+    com.green1052.perf.AutoExitHours:0 "자동 종료 (시간)"
+    com.green1052.perf.AutoExitHours.desc:0 "이만큼의 시뮬레이션 시간이 지나면 게임이 스스로 종료됩니다. 0: 종료하지 않음."

@@ -14,6 +14,10 @@ public class Performance : Plugin
 {
     public override void Load()
     {
+        // The benchmark times the run from here; it listens to the hourly ticks once everything else does.
+        var bench = new Bench($"{Info.Name} v{Info.Version}", Loader.ModsDir,
+            Config.Bind("General", "LogBench", true, "Writes a line per simulated day to bench_days.csv, and a summary to bench_summary.txt when the game leaves."),
+            Math.Clamp(Config.Bind("General", "AutoExitHours", 0, "Simulated hours before the game leaves by itself. 0: never."), 0, int.MaxValue));
         TaskThreads.Install(new TaskThreads.Settings(
             TaskWaitBackoff: Config.Bind("ThreadPool", "TaskWaitBackoff", true, "Wait for a task with a short spin before giving up the thread."),
             WorkerScoutYield: Config.Bind("ThreadPool", "WorkerScoutYield", true, "Workers pick up queued work sooner, and wake others only while more is queued."),
@@ -97,5 +101,6 @@ public class Performance : Plugin
         // The motorization reads the same layout for a tag's country.
         new SupplyMath().Install(Log, Config.Bind("Sim", "SupplySeries", true, "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."),
             Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."));
+        bench.Install();
     }
 }

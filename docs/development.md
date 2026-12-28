@@ -72,6 +72,7 @@ public class MyPlugin : Plugin
 ### Performance plugin
 `plugins\Performance` speeds up the game's own code, not the plugins'. It changes when work is done, never what: no game rule, nothing other players see. Every part installs on its own in `Load()` (`Part.Try`), so one that fails is logged off and the others stay on. Hooks go in through `Patches.Hook<T>`, and offsets are read from the game's code (`FieldAfter`, `Frames.VsyncOffset`), not hardcoded. One file per part:
 - `Performance.cs`: the plugin; binds every setting and installs the parts.
+- `Bench.cs`: the day-by-day benchmark: every hourly tick is timed from the readings the task threads' hook of the tick hands on, a line goes to `bench_days.csv` for every 24 ticks and `bench_summary.txt` is written when the game leaves; with `AutoExitHours` set the game leaves by itself after that many hours, the summary written first.
 - `TaskThreads.cs`: how the game's task threads are run: no more workers than the CPU can use, wake-ups that reach only the workers needed, a wait that spins before it gives up the thread. `TaskThreads.Waits.cs` has the task waits.
 - `WorkerFpu.cs`: the task worker's thread entry (its first instruction, re-emitted) sets the control bits of MXCSR to round to nearest with all exceptions masked before the game's code runs, in assembly so the thread never starts in managed code.
 - `Lpt.cs`: the schedule of one parallel-for site, its items ranked by what each cost the time before.

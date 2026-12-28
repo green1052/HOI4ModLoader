@@ -95,3 +95,7 @@
     com.green1052.perf.SparseRemove.desc:0 "Takes a set out of the arrays that hold it in one step through their index, instead of walking each array."
     com.green1052.perf.HashAccel:0 "Faster hashes"
     com.green1052.perf.HashAccel.desc:0 "Hashes data faster: four MurmurHash3 blocks at a time, and MD5's block words read at once."
+    com.green1052.perf.LogBench:0 "Benchmark log"
+    com.green1052.perf.LogBench.desc:0 "Writes a line per simulated day to bench_days.csv, and a summary to bench_summary.txt when the game leaves."
+    com.green1052.perf.AutoExitHours:0 "Leave after (hours)"
+    com.green1052.perf.AutoExitHours.desc:0 "Simulated hours before the game leaves by itself. 0: never."
