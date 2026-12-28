@@ -79,6 +79,8 @@
     com.green1052.perf.SupplySeries.desc:0 "보급 점수의 줄어드는 단계를 100000씩 한 번에 더하는 대신 한 번에 더합니다."
     com.green1052.perf.SupplyMotorization:0 "네 개씩 찾는 기계화"
     com.green1052.perf.SupplyMotorization.desc:0 "나라의 기계화 정도를 두 번씩 하나하나 찾는 대신 네 항목씩 한 번에 찾습니다."
+    com.green1052.perf.SupplyScore:0 "한 번에 계산하는 보급 점수"
+    com.green1052.perf.SupplyScore.desc:0 "보급 점수를 거점의 값의 합, 줄어드는 급수, 날짜와 보너스로 한 번에 계산합니다."
     com.green1052.perf.NavalAStar:0 "스레드에 두는 해군 경로 탐색"
     com.green1052.perf.NavalAStar.desc:0 "함대의 항로를 지난 탐색부터 스레드에 남긴 것으로 찾습니다."
     com.green1052.perf.StateAStar:0 "스레드에 두는 주 경로 탐색"

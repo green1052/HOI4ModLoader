@@ -15,36 +15,57 @@ internal sealed unsafe class SupplyMath
 {
     [Function(CallingConventions.Microsoft)] internal delegate nint SeriesFn(nint result, long amount);
     [Function(CallingConventions.Microsoft)] internal delegate nint MotorFn(nint modes, nint result, uint tag, byte defaultMode);
+    [Function(CallingConventions.Microsoft)] internal delegate nint ScoreFn(nint score, nint result, nint context, long bonus);
 
     private const int Step = 100000, Count = 0x0C;
     private static JitLayout _game = null!;
     private nint _floor, _rate, _scale;
     private long* _step;
+    private int* _day;
+    private long* _dayScale;
     private IHook<SeriesFn>? _series;
     private IHook<MotorFn>? _motor;
+    private IHook<ScoreFn>? _score;
 
-    /// <summary>Installs the two leaves, each on its own: one whose code is not as expected stays off.</summary>
-    internal void Install(Logger log, bool series, bool motorization)
+    /// <summary>Installs the three leaves, each on its own: one whose code is not as expected stays off.</summary>
+    internal void Install(Logger log, bool series, bool motorization, bool score)
     {
         if (series) Part.Try(log, "the supply score's series", () =>
         {
             var at = Sig.Find(Signatures.SupplySeries);
-            // mov rax,[floor] is the value a negative amount takes; mov r10,[step] and mov r8,[rate] come next.
-            _floor = Global(at, 0x0F, [0x48, 0x8B, 0x05]);
-            _step = (long*)Global(at, 0x26, [0x4C, 0x8B, 0x15]);
-            _rate = Global(at, 0x32, [0x4C, 0x8B, 0x05]);
+            ReadSeriesGlobals(at);
             _series = Patches.Hook<SeriesFn>(at, Series);
         });
-        if (!motorization) return;
+        if (!motorization && !score) return;
         Part.Try(log, "the game's layout for the motorization", () => _game = TriggerJit.Game ?? JitLayout.Resolve());
         if (_game == null) return;
-        Part.Try(log, "the motorization's lookup", () =>
+        if (motorization) Part.Try(log, "the motorization's lookup", () =>
         {
             var at = Sig.Find(Signatures.SupplyMotorization);
             // imul rbx,[scale]: the global the mode scales.
             _scale = Global(at, 0xDE, [0x48, 0x0F, 0xAF, 0x1D]);
             _motor = Patches.Hook<MotorFn>(at, Motor);
         });
+        if (score) Part.Try(log, "the supply score's evaluation", () =>
+        {
+            var at = Sig.Find(Signatures.SupplyScore);
+            ReadSeriesGlobals(Sig.Find(Signatures.SupplySeries));
+            var (day, dayScale) = ReadScore(at);
+            _day = (int*)day;
+            _dayScale = (long*)dayScale;
+            _score = Patches.Hook<ScoreFn>(at, Score);
+        });
+    }
+
+    /// <summary>The day (mov eax,[..]) and the day scale (imul rcx,[..]) the evaluation at <paramref name="at"/> reads.</summary>
+    internal static (nint Day, nint DayScale) ReadScore(nint at) => (Global(at, 0xB2, [0x8B, 0x05]), Global(at, 0xCB, [0x48, 0x0F, 0xAF, 0x0D]));
+
+    /// <summary>The three globals the series reads: the floor (mov rax,[..]), then the step (mov r10,[..]) and the rate (mov r8,[..]).</summary>
+    private void ReadSeriesGlobals(nint at)
+    {
+        _floor = Global(at, 0x0F, [0x48, 0x8B, 0x05]);
+        _step = (long*)Global(at, 0x26, [0x4C, 0x8B, 0x15]);
+        _rate = Global(at, 0x32, [0x4C, 0x8B, 0x05]);
     }
 
     /// <summary>The global a rip-relative instruction at <paramref name="offset"/> of <paramref name="at"/> names, when its opcode is as expected.</summary>
@@ -72,6 +93,58 @@ internal sealed unsafe class SupplyMath
         var scale = *(long*)_scale;
         *(long*)result = mode == 0 ? 0 : unchecked((mode == 1 ? 50000L : 100000L) * scale) / 100000;
         return result;
+    }
+
+    private nint Score(nint score, nint result, nint context, long bonus)
+    {
+        if (score == 0 || result == 0 || context == 0) return _score!.OriginalFunction(score, result, context, bonus);
+        *(long*)result = Evaluate(score, context, bonus, *_day, *_dayScale, *(long*)_floor, *_step, *(long*)_rate);
+        return result;
+    }
+
+    /// <summary>
+    /// The game's evaluation of a supply score. What it draws on is summed: the score's entries of 8 bytes (the count
+    /// at 0x6C, the array at 0x60) name a hub node by id, whose object (the context's array at 0x108, the pointer at
+    /// 0x80) carries a value at 0x138, halved for a type 1 and whole for a type 2; a value too large to halve is scaled
+    /// instead. The sum goes through the falling series; the days since the score's day (the int at 0x94) times the day
+    /// scale and the series of -100000 (a fixed point 1) come off, the bonus goes on, and nothing below 0 remains. That
+    /// is scaled by what the score's part (0x48) leaves of 100000 over the three at 0x38, 0x20 and 0x48.
+    /// </summary>
+    internal static long Evaluate(nint score, nint context, long bonus, int day, long dayScale, long floor, long step, long rate)
+    {
+        long sum = 0;
+        var count = *(int*)(score + 0x6C);
+        var entries = *(byte**)(score + 0x60);
+        var nodes = *(nint**)(*(nint*)(context + 0x108));
+        if (count > 0 && entries != null && nodes != null)
+        {
+            var end = entries + count * 8L;
+            for (var entry = entries; entry != end; entry += 8)
+            {
+                var type = entry[4];
+                if (type != 1 && type != 2) continue;
+                var id = *(int*)entry;
+                if (id < 0 || nodes[id] == 0) continue;
+                var node = *(nint*)(nodes[id] + 0x80);
+                if (node == 0) continue;
+                var value = *(long*)(node + 0x138);
+                const long half = 1L << 45;
+                sum += type == 1 ? value >= -half && value <= half ? value / 2 : unchecked(value * 50000) / 100000 : value;
+            }
+        }
+        var whole = Series(sum, floor, step, rate) - unchecked((long)(day - *(int*)(score + 0x94)) * dayScale * 100000) / 100000 - Series(-100000, floor, step, rate) + bonus;
+        var positive = whole > 0 ? whole : 0;
+        var part = *(long*)(score + 0x48);
+        var total = *(long*)(score + 0x38) + *(long*)(score + 0x20) + part;
+        var factor = 100000L;
+        if (total > 0)
+        {
+            var share = (ulong)part + 0x7FFFFFFFFFFFFFFEUL > 0xFFFFFFFFFFFFFFFCUL ? 0xFFFFFFFFL : unchecked(part * 100000) / total;
+            var rest = 100000 - share;
+            if (rest < 0) factor = 0;
+            else if (rest <= 100000) factor = rest;
+        }
+        return unchecked(positive * factor) / 100000;
     }
 
     /// <summary>

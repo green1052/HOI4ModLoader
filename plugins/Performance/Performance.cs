@@ -82,7 +82,8 @@ public class Performance : Plugin
         }
         // The motorization reads the same layout for a tag's country.
         new SupplyMath().Install(Log, Config.Bind("Sim", "SupplySeries", true, "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."),
-            Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."));
+            Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."),
+            Config.Bind("Sim", "SupplyScore", true, "Works a supply score out in one go: its nodes' values summed, the falling series, the days and the bonus."));
         // The pathfinders read the same layout for the game state, and watch the game world from the frames and the ticks.
         new Pathfind().Install(Log, frames, Config.Bind("Sim", "NavalAStar", true, "Searches a fleet's way over the sea with what the thread keeps from the last search."),
             Config.Bind("Sim", "StateAStar", true, "Searches a way from state to state with what the thread keeps from the last search."),
