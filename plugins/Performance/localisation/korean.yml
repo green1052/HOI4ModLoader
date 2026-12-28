@@ -91,3 +91,5 @@
     com.green1052.perf.StatePathOpt.desc:0 "출발지가 목적지와 다른 육지에 있을 때 주에서 주로 가는 길을 바로 거절하고, 해군의 통과 확인을 직접 합니다."
     com.green1052.perf.NavalSpotting:0 "해군 임무의 정찰 건너뜀"
     com.green1052.perf.NavalSpotting.desc:0 "해군 임무의 종류가 정찰할 것이 없는 동안 매 시간의 정찰 계산을 건너뜁니다."
+    com.green1052.perf.TaskForceWeather:0 "함대의 0 수정치 건너뜀"
+    com.green1052.perf.TaskForceWeather.desc:0 "함대의 첫 수정치 값이 0이면 두 번째 수정치 조회를 건너뜁니다."

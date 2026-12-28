@@ -91,5 +91,7 @@ public class Performance : Plugin
             Config.Bind("Sim", "StatePathOpt", true, "Refuses a way from state to state at once when the start lies on other land than the goal's, and makes the game's passes check itself."));
         if (Config.Bind("Sim", "NavalSpotting", true, "Skips a naval mission's hourly spotting while its kind has none to spot."))
             new NavalSpotting().Install(Log);
+        if (Config.Bind("Sim", "TaskForceWeather", true, "Skips a task force's second modifier lookup when the first one is zero."))
+            new TaskForceWeather().Install(Log);
     }
 }

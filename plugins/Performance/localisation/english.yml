@@ -91,3 +91,5 @@
     com.green1052.perf.StatePathOpt.desc:0 "Refuses a way from state to state at once when the start lies on other land than the goal's, and makes the game's passes check itself."
     com.green1052.perf.NavalSpotting:0 "Naval spotting skipped"
     com.green1052.perf.NavalSpotting.desc:0 "Skips a naval mission's hourly spotting while its kind has none to spot."
+    com.green1052.perf.TaskForceWeather:0 "Zero task force modifier skipped"
+    com.green1052.perf.TaskForceWeather.desc:0 "Skips a task force's second modifier lookup when the first one is zero."

@@ -201,7 +201,8 @@ public unsafe class PathfindTests
         using var sea = new Sea();
         var map = sea.Map(-1);
         var calls = new Pathfind.NavalCalls(&CanalOk, &HasPort, &NavalReconstruct);
-        // The only sea route from 1 to 4 now leads over 2, whose region is closed to the fleet.
+        // The only sea route from 1 to 4 now leads over 2, whose region is closed to the fleet. Another game world than the
+        // other tests': the graph is taken over on the first search, not kept from them.
         sea.In(2, 1);
         sea.In(4, 2);
         sea.Put(1, 2, 99, 250000, 0);                     // the direct edge 1 → 4 leads nowhere now
@@ -209,10 +210,10 @@ public unsafe class PathfindTests
         _closed = 0;
         _asks = 0;
         _path = [];
-        Assert.False(Pathfind.Naval(map, sea.Ctx(true), 1, 4, 0, 1, 2, calls));
+        Assert.False(Pathfind.Naval(map, sea.Ctx(true), 1, 4, 0, 1, 5, calls));
         Assert.Empty(_path);
         sea.Access(1, 0);
-        Assert.True(Pathfind.Naval(map, sea.Ctx(true), 1, 4, 0, 1, 2, calls)); // the region open: the way is over 2
+        Assert.True(Pathfind.Naval(map, sea.Ctx(true), 1, 4, 0, 1, 5, calls)); // the region open: the way is over 2
         Assert.Equal(new[] { 1, 2, 4 }, _path);
         Assert.Equal(0, _asks); // sea to sea: no port is asked about
     }
@@ -283,7 +284,7 @@ public unsafe class PathfindTests
         cut.Put(1, 2, 99, 250000, 0);                    // the only sea route from 1 to 4 leads over 2, in a closed region
         cut.Link(2, 0, 4, 100000, 0);
         map = cut.Map(-1);
-        Assert.False(Pathfind.Naval(map, cut.Ctx(true), 1, 4, 0, 11, 2, calls, memory: false));
+        Assert.False(Pathfind.Naval(map, cut.Ctx(true), 1, 4, 0, 11, 6, calls, memory: false));
         Assert.Equal(searches + 4, Pathfind.Searches); // found by the search, not before it
     }
 
