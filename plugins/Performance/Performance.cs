@@ -80,6 +80,9 @@ public class Performance : Plugin
             new StatAccumulation().Install(Log);
         if (Config.Bind("Sim", "FastFill", true, "Fills the supply's 0xFFFF words a byte at a time with one rep stosb."))
             new FastFill().Install(Log);
+        // The worker lambdas' shares: none of them is one of the parallel-for plan's sites.
+        new SupplyBatch().Install(Log, Config.Bind("Sim", "SupplyLambdaBatch", true, "The supply update's seven worker lambdas take a larger share of their loop at a time, so they take from its shared cursor less often."),
+            Config.Bind("Sim", "UnitLambdaBatch", true, "The lambdas over an army's members and the strategic air wings take a larger share of their loop at a time."));
         if (Config.Bind("Sim", "SupplySearch", true, "Runs the supply search over a table of hubs and naval routes grouped by sea region, with the game's own results."))
         {
             var witness = Config.Bind("Sim", "SupplyWitness", true, "Writes a country's last supply search out again when everything that search read is still the same.") ? new SupplyWitness() : null;
@@ -120,14 +123,20 @@ public class Performance : Plugin
         new SupplyMath().Install(Log, Config.Bind("Sim", "SupplySeries", true, "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."),
             Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."),
             Config.Bind("Sim", "SupplyScore", true, "Works a supply score out in one go: its nodes' values summed, the falling series, the days and the bonus."));
-        // The supply memo takes the compiled triggers' layout for the game state and the tag table.
+        // The supply memo takes the compiled triggers' layout for the game state and the tag table; its thread-kept part is opened around a country's non-local routes.
         if (Config.Bind("Sim", "SupplyMemo", true, "Reads a province's supply distance from its memo without changing the map, and keeps it on the thread during a country's non-local routes."))
-            new SupplyMemo().Install(Log);
+        {
+            var memo = new SupplyMemo();
+            memo.Install(Log);
+            memo.OpenRoutes(Log);
+        }
         // The supply maps' insertion: what the supply search, its witness and the memo call.
         if (Config.Bind("Sim", "SupplyHelpers", true, "Puts a new entry into a supply map, or onto the end of a supply list, without the game's further work when its place is free."))
             new SupplyMap().Install(Log);
         if (Config.Bind("Sim", "SupplyListResize", true, "Fills the added entries of a supply list made longer all at once."))
             new SupplyArray().Install(Log);
+        if (Config.Bind("Sim", "SupplyMaxValue", true, "Finds a province list's greatest supply node value with the node table read once, not for every province."))
+            new SupplyMaxValue().Install(Log);
         if (Config.Bind("Sim", "AddToModifier", true, "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."))
             new AddToModifier().Install(Log);
         // The technology sharing groups take the compiled triggers' layout for the game state.
