@@ -207,3 +207,5 @@
     com.green1052.perf.GsFindInt32Arr.desc:0 "게임 상태의 정수 배열에서 값의 위치를 물을 때 여덟 개씩 읽습니다."
     com.green1052.perf.Pair64Find:0 "쌍 키 로빈후드 맵 한 번 탐색"
     com.green1052.perf.Pair64Find.desc:0 "24바이트 버킷의 로빈후드 맵에서 두 단어의 쌍을 버킷을 한 번만 걸어 찾습니다."
+    com.green1052.perf.CountrySlotClear:0 "국가 슬롯 호출 없이 비우기"
+    com.green1052.perf.CountrySlotClear.desc:0 "국가 슬롯의 여덟 바이트를 태그 색인을 태그 표에서 바로 읽어 비웁니다."

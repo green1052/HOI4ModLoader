@@ -207,3 +207,5 @@
     com.green1052.perf.GsFindInt32Arr.desc:0 "Reads the game state's int array eight at a time when asked where a value is in it."
     com.green1052.perf.Pair64Find:0 "Pair-keyed Robin-Hood map walked once"
     com.green1052.perf.Pair64Find.desc:0 "Finds a pair of words in a Robin-Hood map of 24-byte buckets by one walk of its buckets."
+    com.green1052.perf.CountrySlotClear:0 "Country slot cleared without a call"
+    com.green1052.perf.CountrySlotClear.desc:0 "Clears a country slot's eight bytes with the tag's index read from the tag table directly."
