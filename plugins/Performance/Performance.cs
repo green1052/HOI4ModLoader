@@ -40,6 +40,10 @@ public class Performance : Plugin
         MapRender.Install(Log, Config.Bind("Map", "FrustumCullSimd", true, "Checks four camera planes at a time when deciding what of the map to draw."), Config.Bind("Map", "ParallelRenderSort", true, "Sorts what the map draws with a faster sort, on several threads for long lists."));
 
         StartupCaches.Install(new(ShaderDiskCache: Config.Bind("Loading", "ShaderDiskCache", true, "Keep what the shader compiler made, so that a shader seen before is not compiled again."), ShaderLookupCache: Config.Bind("Loading", "ShaderLookupCache", true, "While loading, a shader asked for again is found instead of loaded again."), TextureNegativeCache: Config.Bind("Loading", "TextureNegativeCache", true, "While loading, a texture file that is not there is not searched for again.")), Log);
+        // The file table keeps the loading caches' tick listener: it is let go of at the same first tick.
+        VfsCache.Install(new(Cache: Config.Bind("Loading", "StartupVfsCache", true, "While loading, a file's attributes are answered from one listing of its folder instead of the disk."),
+            SeqReadHint: Config.Bind("Loading", "StartupSeqReadHint", true, "While loading, a file opened for reading gets Windows' read-ahead hint, and one known to be missing is not opened."),
+            FindFirstAccel: Config.Bind("Loading", "StartupFindFirstAccel", true, "While loading, a folder listing known to be of a missing folder fails at once, and the others are read with fewer Windows calls.")), Log);
 
         SaveSpool.Install(new SaveSpool.Settings(Config.Bind("Saving", "AsyncSaveSpool", true, "Save games are written in the background, so the game does not wait for the disk.")), Log, frames.TransferRecentlyActive);
 
