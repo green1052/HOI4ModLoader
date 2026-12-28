@@ -69,6 +69,8 @@ public class Performance : Plugin
             new SoundFade().Install(Log);
         if (Config.Bind("Sim", "ArrayInsert", true, "Moves the tail of an array aside at once when an 8-byte pair is inserted, instead of swapping it along pair by pair."))
             new ArrayInsert().Install(Log);
+        if (Config.Bind("Sim", "SparseRemove", true, "Takes a set out of the arrays that hold it in one step through their index, instead of walking each array."))
+            new SparseRemove().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

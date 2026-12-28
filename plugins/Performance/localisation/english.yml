@@ -91,3 +91,5 @@
     com.green1052.perf.ArrayInsert.desc:0 "Moves the tail of an array aside at once when an 8-byte pair is inserted, instead of swapping it along pair by pair."
     com.green1052.perf.WorkerFpuState:0 "Workers' FPU state"
     com.green1052.perf.WorkerFpuState.desc:0 "Every task worker starts with its FPU set to round to nearest with all exceptions masked."
+    com.green1052.perf.SparseRemove:0 "Sparse set removed in one step"
+    com.green1052.perf.SparseRemove.desc:0 "Takes a set out of the arrays that hold it in one step through their index, instead of walking each array."
