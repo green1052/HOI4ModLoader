@@ -173,3 +173,7 @@
     com.green1052.perf.UnitLambdaBatch.desc:0 "The lambdas over an army's members and the strategic air wings take a larger share of their loop at a time."
     com.green1052.perf.SupplyMaxValue:0 "Greatest supply node value with one table read"
     com.green1052.perf.SupplyMaxValue.desc:0 "Finds a province list's greatest supply node value with the node table read once, not for every province."
+    com.green1052.perf.SupplyProvNodes:0 "Supply nodes with the memo first"
+    com.green1052.perf.SupplyProvNodes.desc:0 "Collects a province's supply nodes with each node's distance read from the thread's memo or the map first, and the lookup only for a province without a value."
+    com.green1052.perf.SupplyUnitWeight:0 "Units' supply weight with one country read"
+    com.green1052.perf.SupplyUnitWeight.desc:0 "Weighs a province's units for the supply update with each unit's country read once from the tag table, not asked of the game twice."

@@ -129,7 +129,13 @@ public class Performance : Plugin
             var memo = new SupplyMemo();
             memo.Install(Log);
             memo.OpenRoutes(Log);
+            // The province's nodes call the memo's lookup for a province without a value: they need its hook.
+            if (Config.Bind("Sim", "SupplyProvNodes", true, "Collects a province's supply nodes with each node's distance read from the thread's memo or the map first, and the lookup only for a province without a value."))
+                new SupplyProvCollect().Install(Log, memo);
         }
+        // The units' weight takes the compiled triggers' layout for the game state and the tag table.
+        if (Config.Bind("Sim", "SupplyUnitWeight", true, "Weighs a province's units for the supply update with each unit's country read once from the tag table, not asked of the game twice."))
+            new SupplyUnitWeight().Install(Log);
         // The supply maps' insertion: what the supply search, its witness and the memo call.
         if (Config.Bind("Sim", "SupplyHelpers", true, "Puts a new entry into a supply map, or onto the end of a supply list, without the game's further work when its place is free."))
             new SupplyMap().Install(Log);
