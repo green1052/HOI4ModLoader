@@ -81,7 +81,13 @@ public class Performance : Plugin
         if (Config.Bind("Sim", "TokenStringSeqlock", true, "Reads a lexer token's string from the table without its lock while nobody grows the table."))
             new TokenString().Install(Log);
         if (Config.Bind("Sim", "FixedSqrtMemo", true, "Remembers the fixed-point square root of an input on the thread that asked, so that it is not worked out again."))
-            new SqrtMemo().Install(Log);
+        {
+            var sqrt = new SqrtMemo();
+            sqrt.Install(Log);
+            // The wrapper takes its roots from the memo.
+            if (Config.Bind("Sim", "FixedSqrtWrap", true, "Works a fixed-point square root over the game's whole range out from the memoised root, as the game's wrapper does."))
+                new FixedSqrtWrap().Install(Log, sqrt);
+        }
         if (Config.Bind("Sim", "GuiCleanupShield", true, "Passes over what is not there when the GUI sweeps its widgets marked for deletion, instead of following it."))
             new GuiCleanup().Install(Log);
         if (Config.Bind("Sim", "StatAccumulation", true, "Adds a unit's statistics four shares at a time, passing over the groups that are all zero."))
@@ -149,7 +155,19 @@ public class Performance : Plugin
             var memo = new SupplyMemo();
             memo.Install(Log);
             memo.OpenRoutes(Log);
+            // The province's nodes call the memo's lookup for a province without a value: they need its hook.
+            if (Config.Bind("Sim", "SupplyProvNodes", true, "Collects a province's supply nodes with each node's distance read from the thread's memo or the map first, and the lookup only for a province without a value."))
+                new SupplyProvCollect().Install(Log, memo);
         }
+        // The units' weight takes the compiled triggers' layout for the game state and the tag table.
+        if (Config.Bind("Sim", "SupplyUnitWeight", true, "Weighs a province's units for the supply update with each unit's country read once from the tag table, not asked of the game twice."))
+            new SupplyUnitWeight().Install(Log);
+        if (Config.Bind("Sim", "SupplyDistanceDivision", true, "Divides a supply node's share of its distance without the game's division instruction, and not at all for a province list's last pair, whose share is not used."))
+            new SupplyDistance().Install(Log);
+        if (Config.Bind("Sim", "SupplyNodeSort", true, "Sorts a supply node's records and entries stably with each record's country read once from the tag table, not asked of the game for every comparison."))
+            new SupplyNodeSort().Install(Log);
+        if (Config.Bind("Sim", "NavalSupplyAdj", true, "Decides whether supply may cross an adjacency without the log scope the game opens for every ask."))
+            new NavalSupplyAdj().Install(Log);
         // The supply maps' insertion: what the supply search, its witness and the memo call.
         if (Config.Bind("Sim", "SupplyHelpers", true, "Puts a new entry into a supply map, or onto the end of a supply list, without the game's further work when its place is free."))
             new SupplyMap().Install(Log);

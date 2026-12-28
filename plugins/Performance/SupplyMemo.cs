@@ -61,7 +61,10 @@ internal sealed unsafe partial class SupplyMemo
         return at + offset + 5 + *(int*)(at + offset + 1);
     }
 
-    private long* Lookup(byte* system, long* result, int province, uint* tag, byte* map)
+    /// <summary>Whether the lookup is hooked: the province's supply nodes (<see cref="SupplyProvCollect"/>) call it for a province without a value.</summary>
+    internal bool Ready => _hook != null;
+
+    internal long* Lookup(byte* system, long* result, int province, uint* tag, byte* map)
     {
         if (system == null || tag == null) return _hook!.OriginalFunction(system, result, province, tag, map);
         var thread = Memo.Thread;

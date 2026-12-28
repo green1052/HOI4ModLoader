@@ -27,6 +27,9 @@ internal sealed unsafe class SqrtMemo
     /// <summary>The root of <paramref name="value"/>: nothing for 1 or less, else what the memo holds or works out for it.</summary>
     internal static long Root(long value, Memo memo) => value <= 1 ? 0 : memo.GetOrCompute(value, Approximate);
 
+    /// <summary>The root for the calling thread, which gets a memo of its own when it has none (the fixed-point square root's wrapper asks for it).</summary>
+    internal long Root(long value) => Root(value, _thread ??= new Memo());
+
     // The game's multiplier for divisions by 100000: the high half of its product with x, shifted, made one larger when negative.
     private const long Multiplier = 0x29F16B11C6D1E109;
 
