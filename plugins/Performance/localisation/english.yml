@@ -209,3 +209,5 @@
     com.green1052.perf.Pair64Find.desc:0 "Finds a pair of words in a Robin-Hood map of 24-byte buckets by one walk of its buckets."
     com.green1052.perf.CountrySlotClear:0 "Country slot cleared without a call"
     com.green1052.perf.CountrySlotClear.desc:0 "Clears a country slot's eight bytes with the tag's index read from the tag table directly."
+    com.green1052.perf.CiRobinHood:0 "Case-insensitive string map lookup"
+    com.green1052.perf.CiRobinHood.desc:0 "Finds a string without regard to case in a Robin-Hood map of strings with its own hash and compare."

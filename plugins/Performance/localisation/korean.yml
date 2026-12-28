@@ -209,3 +209,5 @@
     com.green1052.perf.Pair64Find.desc:0 "24바이트 버킷의 로빈후드 맵에서 두 단어의 쌍을 버킷을 한 번만 걸어 찾습니다."
     com.green1052.perf.CountrySlotClear:0 "국가 슬롯 호출 없이 비우기"
     com.green1052.perf.CountrySlotClear.desc:0 "국가 슬롯의 여덟 바이트를 태그 색인을 태그 표에서 바로 읽어 비웁니다."
+    com.green1052.perf.CiRobinHood:0 "대소문자 무시 문자열 맵 조회"
+    com.green1052.perf.CiRobinHood.desc:0 "문자열 로빈후드 맵에서 대소문자를 무시하고 자체 해시와 비교로 문자열을 찾습니다."

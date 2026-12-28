@@ -125,6 +125,8 @@ public class Performance : Plugin
             new Pair64Find().Install(Log);
         if (Config.Bind("Sim", "CountrySlotClear", true, "Clears a country slot's eight bytes with the tag's index read from the tag table directly."))
             new CountrySlotClear().Install(Log);
+        if (Config.Bind("Sim", "CiRobinHood", true, "Finds a string without regard to case in a Robin-Hood map of strings with its own hash and compare."))
+            new CiRobinHood().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
