@@ -93,6 +93,7 @@ internal sealed unsafe class EffectChain
 
     private void Execute(nint effect, nint scope)
     {
+        TradeCoalescer.Effect(effect);
         var state = GameState != 0 ? *(nint*)GameState : 0;
         if (effect == 0 || scope == 0 || state == 0 || TlsIndex == 0 || *(byte*)_game.ProfilingFlag != 0 || *(byte*)_parts.EffectLog != 0 || *(byte*)(state + Forbidden) != 0)
         {
