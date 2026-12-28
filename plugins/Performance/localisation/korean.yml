@@ -89,3 +89,5 @@
     com.green1052.perf.VariableNames.desc:0 "변수 이름을 다섯 개의 문자열로 조립하는 대신 접두어와 첨자까지 한 번에 만듭니다."
     com.green1052.perf.TheatreBundle:0 "한 번에 다시 만드는 전구"
     com.green1052.perf.TheatreBundle.desc:0 "즉시 발생하는 사건, 선택한 사건 옵션, 강화 회의에서 도를 넘기는 일을 게임의 전구 묶음 안에서 실행하여 전구를 한 번에 다시 만듭니다."
+    com.green1052.perf.EffectChain:0 "더 짧은 효과 사슬"
+    com.green1052.perf.EffectChain.desc:0 "효과의 평소 범위 검사를 안에서 바로 하고 효과 목록을 곧장 실행하여 프로필 구간과 범위 검사 호출을 건너뜁니다."
