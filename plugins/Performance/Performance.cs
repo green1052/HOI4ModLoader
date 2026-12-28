@@ -46,6 +46,11 @@ public class Performance : Plugin
             FindFirstAccel: Config.Bind("Loading", "StartupFindFirstAccel", true, "While loading, a folder listing known to be of a missing folder fails at once, and the others are read with fewer Windows calls.")), Log);
 
         SaveSpool.Install(new SaveSpool.Settings(Config.Bind("Saving", "AsyncSaveSpool", true, "Save games are written in the background, so the game does not wait for the disk.")), Log, frames.TransferRecentlyActive);
+        // The read buffer hooks the save spool's buffer size after it, so a save held in memory is still recognised.
+        if (Config.Bind("Loading", "PhysfsAdaptiveBuffer", true, "A file opened for reading gets no larger a buffer than the file itself."))
+            AdaptiveBuffer.Install(Log);
+        if (Config.Bind("Loading", "BufferedFileLogger", true, "The game's log file is written through a 64 KB buffer and flushed at most every 300 milliseconds."))
+            BufferedLogger.Install(Log);
 
         new TransferWindow().Install(new TransferWindow.Settings(
             Enabled: Config.Bind("MpTransfer", "Accelerated", true, "A save sent to a joining player goes with more chunks in flight at once, so the transfer is shorter."),
