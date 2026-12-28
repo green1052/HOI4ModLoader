@@ -201,3 +201,5 @@
     com.green1052.perf.ScopeTreeClear.desc:0 "하드 삭제가 없는 스코프 트리의 자식들을 여기서 비우고, 빈 트리는 바로 돌아갑니다."
     com.green1052.perf.Rh160Emplace:0 "160바이트 로빈후드 맵 빠른 조회"
     com.green1052.perf.Rh160Emplace.desc:0 "160바이트 로빈후드 맵에 이미 있는 키를 삽입 경로의 탐색 없이 바로 찾습니다."
+    com.green1052.perf.ObjectByIdCache:0 "아이디로 객체 찾기 위치 기억"
+    com.green1052.perf.ObjectByIdCache.desc:0 "이전에 아이디로 객체를 찾은 위치를 요청한 스레드에 기억해 두고, 먼저 그곳을 살핍니다."

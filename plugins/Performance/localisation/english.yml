@@ -201,3 +201,5 @@
     com.green1052.perf.ScopeTreeClear.desc:0 "Clears a scope tree's children without a hard delete from here, an empty one at once."
     com.green1052.perf.Rh160Emplace:0 "Robin-Hood map lookup without the insert's walk"
     com.green1052.perf.Rh160Emplace.desc:0 "Finds a key that is already in a 160-byte Robin-Hood map without the game's walk to the insert."
+    com.green1052.perf.ObjectByIdCache:0 "Object-by-id lookups remember where they found it"
+    com.green1052.perf.ObjectByIdCache.desc:0 "Remembers where an object was found by its id the time before, on the thread that asks, and looks there first."

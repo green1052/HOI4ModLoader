@@ -117,6 +117,8 @@ public class Performance : Plugin
             new ScopeTreeClear().Install(Log);
         if (Config.Bind("Sim", "Rh160Emplace", true, "Finds a key that is already in a 160-byte Robin-Hood map without the game's walk to the insert."))
             new Rh160Emplace().Install(Log);
+        if (Config.Bind("Sim", "ObjectByIdCache", true, "Remembers where an object was found by its id the time before, on the thread that asks, and looks there first."))
+            new ObjectById().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
