@@ -73,7 +73,13 @@ public class Performance : Plugin
         if (Config.Bind("Sim", "TokenStringSeqlock", true, "Reads a lexer token's string from the table without its lock while nobody grows the table."))
             new TokenString().Install(Log);
         if (Config.Bind("Sim", "FixedSqrtMemo", true, "Remembers the fixed-point square root of an input on the thread that asked, so that it is not worked out again."))
-            new SqrtMemo().Install(Log);
+        {
+            var sqrt = new SqrtMemo();
+            sqrt.Install(Log);
+            // The wrapper takes its roots from the memo.
+            if (Config.Bind("Sim", "FixedSqrtWrap", true, "Works a fixed-point square root over the game's whole range out from the memoised root, as the game's wrapper does."))
+                new FixedSqrtWrap().Install(Log, sqrt);
+        }
         if (Config.Bind("Sim", "GuiCleanupShield", true, "Passes over what is not there when the GUI sweeps its widgets marked for deletion, instead of following it."))
             new GuiCleanup().Install(Log);
         if (Config.Bind("Sim", "StatAccumulation", true, "Adds a unit's statistics four shares at a time, passing over the groups that are all zero."))
