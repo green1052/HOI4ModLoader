@@ -179,3 +179,5 @@
     com.green1052.perf.SupplyUnitWeight.desc:0 "Weighs a province's units for the supply update with each unit's country read once from the tag table, not asked of the game twice."
     com.green1052.perf.SupplyDistanceDivision:0 "Supply node share without a division instruction"
     com.green1052.perf.SupplyDistanceDivision.desc:0 "Divides a supply node's share of its distance without the game's division instruction, and not at all for a province list's last pair, whose share is not used."
+    com.green1052.perf.SupplyNodeSort:0 "Stable supply node sort with one country read"
+    com.green1052.perf.SupplyNodeSort.desc:0 "Sorts a supply node's records and entries stably with each record's country read once from the tag table, not asked of the game for every comparison."
