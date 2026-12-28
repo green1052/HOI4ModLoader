@@ -227,3 +227,5 @@
     com.green1052.perf.RelationStateScan.desc:0 "어느 국가가 관계 상태 2인지 물을 때 각 국가의 색인을 태그 표에서 바로 읽습니다."
     com.green1052.perf.ProvinceEdgeTarget:0 "지방 경계 대상 검사 없이"
     com.green1052.perf.ProvinceEdgeTarget.desc:0 "지방의 경계가 이어지는 지방을 두 번의 읽기 주변의 게임 검사 없이 구합니다."
+    com.green1052.perf.SortedEntryFind:0 "정렬된 항목 항목별 이진 검색"
+    com.green1052.perf.SortedEntryFind.desc:0 "12바이트 항목의 정렬된 배열에서 바이트 길이를 나누는 대신 항목을 걸어 8바이트 키를 찾습니다."

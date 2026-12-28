@@ -143,6 +143,8 @@ public class Performance : Plugin
             new RelationStateScan().Install(Log);
         if (Config.Bind("Sim", "ProvinceEdgeTarget", true, "Gives the province an edge of a province leads to without the game's checks around the two reads."))
             new ProvinceEdgeTarget().Install(Log);
+        if (Config.Bind("Sim", "SortedEntryFind", true, "Finds an 8-byte key in a sorted array of 12-byte entries by stepping through entries instead of dividing the byte length."))
+            new SortedEntryFind().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
