@@ -89,5 +89,7 @@ public class Performance : Plugin
             Config.Bind("Sim", "NavalPathOpt", true, "Refuses a fleet's way at once when its waters do not touch, its goal cannot be entered or nothing lies before the goal."),
             Config.Bind("Sim", "NavalPathMemo", true, "Takes a fleet's way found this hour again while its ports are there, and refuses a goal in a region the start's cannot reach."),
             Config.Bind("Sim", "StatePathOpt", true, "Refuses a way from state to state at once when the start lies on other land than the goal's, and makes the game's passes check itself."));
+        if (Config.Bind("Sim", "NavalSpotting", true, "Skips a naval mission's hourly spotting while its kind has none to spot."))
+            new NavalSpotting().Install(Log);
     }
 }
