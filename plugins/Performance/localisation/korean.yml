@@ -93,3 +93,5 @@
     com.green1052.perf.WorkerFpuState.desc:0 "모든 작업 스레드가 가장 가까운 값으로 반올림하고 모든 예외를 무시하는 FPU 상태로 시작합니다."
     com.green1052.perf.SparseRemove:0 "한 단계로 희소 집합 제거"
     com.green1052.perf.SparseRemove.desc:0 "각 배열을 돌지 않고 인덱스로 한 단계에 집합을 담는 배열에서 제거합니다."
+    com.green1052.perf.HashAccel:0 "더 빠른 해시"
+    com.green1052.perf.HashAccel.desc:0 "MurmurHash3를 네 블록씩 한 번에 섞고 MD5 블록의 단어를 한 번에 읽어 해시를 더 빠르게 계산합니다."
