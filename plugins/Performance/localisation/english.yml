@@ -151,3 +151,7 @@
     com.green1052.perf.SupplyHelpers.desc:0 "Puts a new entry into a supply map, or onto the end of a supply list, without the game's further work when its place is free."
     com.green1052.perf.SupplyListResize:0 "All-at-once supply list fills"
     com.green1052.perf.SupplyListResize.desc:0 "Fills the added entries of a supply list made longer all at once."
+     com.green1052.perf.SupplyLambdaBatch:0 "Larger shares for the supply update's lambdas"
+     com.green1052.perf.SupplyLambdaBatch.desc:0 "The supply update's seven worker lambdas take a larger share of their loop at a time, so they take from its shared cursor less often."
+     com.green1052.perf.UnitLambdaBatch:0 "Larger shares for the army and air lambdas"
+     com.green1052.perf.UnitLambdaBatch.desc:0 "The lambdas over an army's members and the strategic air wings take a larger share of their loop at a time."

@@ -80,6 +80,9 @@ public class Performance : Plugin
             new StatAccumulation().Install(Log);
         if (Config.Bind("Sim", "FastFill", true, "Fills the supply's 0xFFFF words a byte at a time with one rep stosb."))
             new FastFill().Install(Log);
+        // The worker lambdas' shares: none of them is one of the parallel-for plan's sites.
+        new SupplyBatch().Install(Log, Config.Bind("Sim", "SupplyLambdaBatch", true, "The supply update's seven worker lambdas take a larger share of their loop at a time, so they take from its shared cursor less often."),
+            Config.Bind("Sim", "UnitLambdaBatch", true, "The lambdas over an army's members and the strategic air wings take a larger share of their loop at a time."));
         if (Config.Bind("Sim", "SupplySearch", true, "Runs the supply search over a table of hubs and naval routes grouped by sea region, with the game's own results."))
         {
             var witness = Config.Bind("Sim", "SupplyWitness", true, "Writes a country's last supply search out again when everything that search read is still the same.") ? new SupplyWitness() : null;

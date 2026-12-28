@@ -151,3 +151,7 @@
     com.green1052.perf.SupplyHelpers.desc:0 "자리가 비어 있을 때 보급 표에 새 항목을, 보급 목록 끝에 새 항목을 게임의 덧붙는 일 없이 넣습니다."
     com.green1052.perf.SupplyListResize:0 "한 번에 채우는 보급 목록"
     com.green1052.perf.SupplyListResize.desc:0 "보급 목록을 늘릴 때 새로 생긴 자리를 한 번에 채웁니다."
+     com.green1052.perf.SupplyLambdaBatch:0 "보급 갱신의 람다가 더 큰 몫을 가져감"
+     com.green1052.perf.SupplyLambdaBatch.desc:0 "보급 갱신의 일곱 작업 람다가 한 번에 루프의 더 큰 몫을 가져가, 공유 커서에서 더 드물게 가져갑니다."
+     com.green1052.perf.UnitLambdaBatch:0 "군대와 공군의 람다가 더 큰 몫을 가져감"
+     com.green1052.perf.UnitLambdaBatch.desc:0 "군대의 구성원과 전략 공군 편대를 도는 람다가 한 번에 루프의 더 큰 몫을 가져갑니다."
