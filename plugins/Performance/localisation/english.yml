@@ -169,3 +169,5 @@
     com.green1052.perf.BuildingHealth.desc:0 "Works a building's health out without the game's division instruction."
     com.green1052.perf.ModifierShadow:0 "Modifier value through a shadow"
     com.green1052.perf.ModifierShadow.desc:0 "Finds a modifier's value through a shadow of a country's modifier and what is remembered of its definitions, instead of the game's search."
+    com.green1052.perf.EnemiesAreas:0 "Enemies' areas rebuilt once"
+    com.green1052.perf.EnemiesAreas.desc:0 "A peace conference's handovers of provinces rebuild the enemies' areas once at their end, not after each province."

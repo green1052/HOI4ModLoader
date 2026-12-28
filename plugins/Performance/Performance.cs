@@ -142,6 +142,9 @@ public class Performance : Plugin
         // The bundle takes the compiled triggers' layout for the slot of the game state.
         if (Config.Bind("Sim", "TheatreBundle", true, "Runs an event fired at once, a chosen event option and a peace conference's handovers of provinces in the game's theatre bundle, so its theatres are rebuilt once."))
             new TheatreBatch().Install(Log);
+        // The enemies' areas' rebuild is kept by the bundle's closures too: it comes right after the bundle, and takes the same layout.
+        if (Config.Bind("Sim", "EnemiesAreas", true, "A peace conference's handovers of provinces rebuild the enemies' areas once at their end, not after each province."))
+            new TheatreBatch().InstallAreas(Log);
         // The effects' execution takes the compiled triggers' layout for the guard, the profiler's flag and the thread's storage index.
         if (Config.Bind("Sim", "EffectChain", true, "Runs an effect's usual scope checks inline and a list of effects straight through, skipping the profile region and the scope check's call."))
             new EffectChain().Install(Log);

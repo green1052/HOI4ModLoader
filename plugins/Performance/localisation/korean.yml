@@ -169,3 +169,5 @@
     com.green1052.perf.BuildingHealth.desc:0 "건물의 내구도를 게임의 나눗셈 명령 없이 계산합니다."
     com.green1052.perf.ModifierShadow:0 "그림자를 통한 수정자 값"
     com.green1052.perf.ModifierShadow.desc:0 "게임의 검색 대신 나라 수정자의 그림자와 그 정의에 대해 기억해 둔 것을 통해 수정자의 값을 찾습니다."
+    com.green1052.perf.EnemiesAreas:0 "한 번에 다시 만드는 적군 지역"
+    com.green1052.perf.EnemiesAreas.desc:0 "강화 회의에서 도를 넘기는 일이 적군 지역을 도마다가 아니라 끝에서 한 번 다시 만듭니다."
