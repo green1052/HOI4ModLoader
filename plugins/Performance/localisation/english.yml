@@ -203,3 +203,5 @@
     com.green1052.perf.Rh160Emplace.desc:0 "Finds a key that is already in a 160-byte Robin-Hood map without the game's walk to the insert."
     com.green1052.perf.ObjectByIdCache:0 "Object-by-id lookups remember where they found it"
     com.green1052.perf.ObjectByIdCache.desc:0 "Remembers where an object was found by its id the time before, on the thread that asks, and looks there first."
+    com.green1052.perf.GsFindInt32Arr:0 "Int array read eight at a time"
+    com.green1052.perf.GsFindInt32Arr.desc:0 "Reads the game state's int array eight at a time when asked where a value is in it."

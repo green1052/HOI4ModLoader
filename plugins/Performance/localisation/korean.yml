@@ -203,3 +203,5 @@
     com.green1052.perf.Rh160Emplace.desc:0 "160바이트 로빈후드 맵에 이미 있는 키를 삽입 경로의 탐색 없이 바로 찾습니다."
     com.green1052.perf.ObjectByIdCache:0 "아이디로 객체 찾기 위치 기억"
     com.green1052.perf.ObjectByIdCache.desc:0 "이전에 아이디로 객체를 찾은 위치를 요청한 스레드에 기억해 두고, 먼저 그곳을 살핍니다."
+    com.green1052.perf.GsFindInt32Arr:0 "정수 배열 8개씩 읽기"
+    com.green1052.perf.GsFindInt32Arr.desc:0 "게임 상태의 정수 배열에서 값의 위치를 물을 때 여덟 개씩 읽습니다."
