@@ -100,5 +100,13 @@ public class Performance : Plugin
         // The motorization reads the same layout for a tag's country.
         new SupplyMath().Install(Log, Config.Bind("Sim", "SupplySeries", true, "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."),
             Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."));
+        if (Config.Bind("Sim", "AddToModifier", true, "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."))
+            new AddToModifier().Install(Log);
+        // The technology sharing groups take the compiled triggers' layout for the game state.
+        if (Config.Bind("Sim", "TechSharing", true, "Counts a technology sharing group's researched members by walking the game's tables instead of asking the game for each."))
+            new TechSharing().Install(Log);
+        // The diplomacy's fast answers take the compiled triggers' layout for the game state and the country lookup.
+        if (Config.Bind("Sim", "Diplomacy", true, "Looks for a special relation through the tag table directly, and says no at once to access and war goal questions whose lists are empty."))
+            new Diplomacy().Install(Log);
     }
 }
