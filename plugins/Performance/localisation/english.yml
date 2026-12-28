@@ -79,3 +79,5 @@
     com.green1052.perf.SupplySeries.desc:0 "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."
     com.green1052.perf.SupplyMotorization:0 "Four-at-a-time motorization"
     com.green1052.perf.SupplyMotorization.desc:0 "Looks for a country's motorization four entries at a time instead of twice one by one."
+    com.green1052.perf.SupplySearch:0 "Supply search engine"
+    com.green1052.perf.SupplySearch.desc:0 "Runs the supply search over a table of hubs and naval routes grouped by sea region, with the game's own results."

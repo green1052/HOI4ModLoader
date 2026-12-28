@@ -79,3 +79,5 @@
     com.green1052.perf.SupplySeries.desc:0 "보급 점수의 줄어드는 단계를 100000씩 한 번에 더하는 대신 한 번에 더합니다."
     com.green1052.perf.SupplyMotorization:0 "네 개씩 찾는 기계화"
     com.green1052.perf.SupplyMotorization.desc:0 "나라의 기계화 정도를 두 번씩 하나하나 찾는 대신 네 항목씩 한 번에 찾습니다."
+    com.green1052.perf.SupplySearch:0 "보급 경로 탐색 엔진"
+    com.green1052.perf.SupplySearch.desc:0 "허브 표와 해역별로 묶은 해상 경로를 써서 보급 경로를 찾으며, 결과는 게임과 같습니다."
