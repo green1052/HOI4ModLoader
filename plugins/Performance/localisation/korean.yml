@@ -93,3 +93,5 @@
     com.green1052.perf.StateValues.desc:0 "태그의 수정자 값과 자원의 기본량을 게임의 호출 없이 지역에서 바로 찾습니다."
     com.green1052.perf.ActiveResource:0 "호출 없는 활성 자원"
     com.green1052.perf.ActiveResource.desc:0 "지역에 활성 자원 건물이 있는지 게임의 호출 없이 바로 답합니다."
+    com.green1052.perf.BuildingHealth:0 "나눗셈 없는 건물 내구도"
+    com.green1052.perf.BuildingHealth.desc:0 "건물의 내구도를 게임의 나눗셈 명령 없이 계산합니다."

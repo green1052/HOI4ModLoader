@@ -93,3 +93,5 @@
     com.green1052.perf.StateValues.desc:0 "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."
     com.green1052.perf.ActiveResource:0 "Active resource without calls"
     com.green1052.perf.ActiveResource.desc:0 "Says whether a state has an active resource item without the game's calls."
+    com.green1052.perf.BuildingHealth:0 "Building health without a division"
+    com.green1052.perf.BuildingHealth.desc:0 "Works a building's health out without the game's division instruction."

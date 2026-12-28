@@ -100,5 +100,7 @@ public class Performance : Plugin
             new StateValues().Install(Log);
         if (Config.Bind("Sim", "ActiveResource", true, "Says whether a state has an active resource item without the game's calls."))
             new ActiveResource().Install(Log);
+        if (Config.Bind("Sim", "BuildingHealth", true, "Works a building's health out without the game's division instruction."))
+            new BuildingHealth().Install(Log);
     }
 }
