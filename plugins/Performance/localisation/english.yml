@@ -85,3 +85,5 @@
     com.green1052.perf.TreeClear.desc:0 "Clears a tree of its nodes one by one down its left branches, instead of by recursion."
     com.green1052.perf.TreeEmptyFast:0 "Empty tree cleared at once"
     com.green1052.perf.TreeEmptyFast.desc:0 "Clearing a tree that is already empty returns at once."
+    com.green1052.perf.SoundFade:0 "Sound fade without calls"
+    com.green1052.perf.SoundFade.desc:0 "A fading sound reads and sets its fade flag without a call, and asks for its play time only when it may end."

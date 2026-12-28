@@ -85,3 +85,5 @@
     com.green1052.perf.TreeClear.desc:0 "트리의 노드를 재귀 대신 왼쪽 가지를 따라 하나씩 해제합니다."
     com.green1052.perf.TreeEmptyFast:0 "빈 트리는 바로 비우기"
     com.green1052.perf.TreeEmptyFast.desc:0 "이미 빈 트리는 바로 반환됩니다."
+    com.green1052.perf.SoundFade:0 "호출 없는 사운드 페이드"
+    com.green1052.perf.SoundFade.desc:0 "페이드 중인 사운드가 호출 없이 페이드 플래그를 읽고 설정하며, 끝날 수 있을 때만 재생 시간을 묻습니다."
