@@ -95,5 +95,7 @@ public class Performance : Plugin
             new TaskForceWeather().Install(Log);
         if (Config.Bind("Sim", "AttritionDraws", true, "Works an army's attrition out with a random draw only where it can change what is lost."))
             new AttritionLoss().Install(Log);
+        if (Config.Bind("Sim", "AreaRebuild", true, "Looks a province up in an area two at a time, matches new areas' entries to the existing ones through an index, and finds a shared pair through one."))
+            new AreaRebuild().Install(Log);
     }
 }

@@ -95,3 +95,5 @@
     com.green1052.perf.TaskForceWeather.desc:0 "Skips a task force's second modifier lookup when the first one is zero."
     com.green1052.perf.AttritionDraws:0 "Attrition draws only where they matter"
     com.green1052.perf.AttritionDraws.desc:0 "Works an army's attrition out with a random draw only where it can change what is lost."
+    com.green1052.perf.AreaRebuild:0 "Areas rebuilt through an index"
+    com.green1052.perf.AreaRebuild.desc:0 "Looks a province up in an area two at a time, matches new areas' entries to the existing ones through an index, and finds a shared pair through one."
