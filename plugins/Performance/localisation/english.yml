@@ -225,3 +225,5 @@
     com.green1052.perf.LockedPtrRemove.desc:0 "Swaps every copy of a pointer out of a locked pointer array from the first place holding it, found two at a time."
     com.green1052.perf.RelationStateScan:0 "Relation-state scan without the index call"
     com.green1052.perf.RelationStateScan.desc:0 "Tells whether any country has the relation state 2 with one, reading each country's index from the tag table directly."
+    com.green1052.perf.ProvinceEdgeTarget:0 "Province edge target without the checks"
+    com.green1052.perf.ProvinceEdgeTarget.desc:0 "Gives the province an edge of a province leads to without the game's checks around the two reads."

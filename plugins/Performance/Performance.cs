@@ -141,6 +141,8 @@ public class Performance : Plugin
             new LockedPtrRemove().Install(Log);
         if (Config.Bind("Sim", "RelationStateScan", true, "Tells whether any country has the relation state 2 with one, reading each country's index from the tag table directly."))
             new RelationStateScan().Install(Log);
+        if (Config.Bind("Sim", "ProvinceEdgeTarget", true, "Gives the province an edge of a province leads to without the game's checks around the two reads."))
+            new ProvinceEdgeTarget().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
