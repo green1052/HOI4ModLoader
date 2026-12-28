@@ -197,3 +197,7 @@
     com.green1052.perf.AutoExitHours.desc:0 "이만큼의 시뮬레이션 시간이 지나면 게임이 스스로 종료됩니다. 0: 종료하지 않음."
     com.green1052.perf.BodyContractMode:0 "훅 본문 확인"
     com.green1052.perf.BodyContractMode.desc:0 "훅이 속한 함수의 코드가 1.20.2.1과 다를 때 그 훅은 꺼집니다. 0: 끔, 1: 필드 오프셋만, 2: 코드까지."
+    com.green1052.perf.ModifierShadow:0 "그림자를 통한 수정자 값"
+    com.green1052.perf.ModifierShadow.desc:0 "게임의 검색 대신 나라 수정자의 그림자와 그 정의에 대해 기억해 둔 것을 통해 수정자의 값을 찾습니다."
+    com.green1052.perf.EnemiesAreas:0 "한 번에 다시 만드는 적군 지역"
+    com.green1052.perf.EnemiesAreas.desc:0 "강화 회의에서 도를 넘기는 일이 적군 지역을 도마다가 아니라 끝에서 한 번 다시 만듭니다."

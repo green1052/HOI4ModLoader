@@ -197,3 +197,7 @@
     com.green1052.perf.AutoExitHours.desc:0 "Simulated hours before the game leaves by itself. 0: never."
     com.green1052.perf.BodyContractMode:0 "Hook body check"
     com.green1052.perf.BodyContractMode.desc:0 "A hook stays off when the code of its function is not as it was in 1.20.2.1. 0: off, 1: field offsets only, 2: the code too."
+    com.green1052.perf.ModifierShadow:0 "Modifier value through a shadow"
+    com.green1052.perf.ModifierShadow.desc:0 "Finds a modifier's value through a shadow of a country's modifier and what is remembered of its definitions, instead of the game's search."
+    com.green1052.perf.EnemiesAreas:0 "Enemies' areas rebuilt once"
+    com.green1052.perf.EnemiesAreas.desc:0 "A peace conference's handovers of provinces rebuild the enemies' areas once at their end, not after each province."
