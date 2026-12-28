@@ -81,3 +81,7 @@
     com.green1052.perf.SupplyMotorization.desc:0 "나라의 기계화 정도를 두 번씩 하나하나 찾는 대신 네 항목씩 한 번에 찾습니다."
     com.green1052.perf.TargetedDecisions:0 "타겟 결정"
     com.green1052.perf.TargetedDecisions.desc:0 "대기 중인 것이 없을 때 타겟 결정을 다시 살펴보지 않습니다."
+    com.green1052.perf.TreeClear:0 "재귀 없는 트리 비우기"
+    com.green1052.perf.TreeClear.desc:0 "트리의 노드를 재귀 대신 왼쪽 가지를 따라 하나씩 해제합니다."
+    com.green1052.perf.TreeEmptyFast:0 "빈 트리는 바로 비우기"
+    com.green1052.perf.TreeEmptyFast.desc:0 "이미 빈 트리는 바로 반환됩니다."

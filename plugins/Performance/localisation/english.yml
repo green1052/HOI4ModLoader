@@ -81,3 +81,7 @@
     com.green1052.perf.SupplyMotorization.desc:0 "Looks for a country's motorization four entries at a time instead of twice one by one."
     com.green1052.perf.TargetedDecisions:0 "Targeted decisions"
     com.green1052.perf.TargetedDecisions.desc:0 "The targeted decisions are not gone through again when nothing is queued for them."
+    com.green1052.perf.TreeClear:0 "Tree clear without recursion"
+    com.green1052.perf.TreeClear.desc:0 "Clears a tree of its nodes one by one down its left branches, instead of by recursion."
+    com.green1052.perf.TreeEmptyFast:0 "Empty tree cleared at once"
+    com.green1052.perf.TreeEmptyFast.desc:0 "Clearing a tree that is already empty returns at once."
