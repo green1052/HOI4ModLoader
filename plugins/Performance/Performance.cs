@@ -40,8 +40,17 @@ public class Performance : Plugin
         MapRender.Install(Log, Config.Bind("Map", "FrustumCullSimd", true, "Checks four camera planes at a time when deciding what of the map to draw."), Config.Bind("Map", "ParallelRenderSort", true, "Sorts what the map draws with a faster sort, on several threads for long lists."));
 
         StartupCaches.Install(new(ShaderDiskCache: Config.Bind("Loading", "ShaderDiskCache", true, "Keep what the shader compiler made, so that a shader seen before is not compiled again."), ShaderLookupCache: Config.Bind("Loading", "ShaderLookupCache", true, "While loading, a shader asked for again is found instead of loaded again."), TextureNegativeCache: Config.Bind("Loading", "TextureNegativeCache", true, "While loading, a texture file that is not there is not searched for again.")), Log);
+        // The file table keeps the loading caches' tick listener: it is let go of at the same first tick.
+        VfsCache.Install(new(Cache: Config.Bind("Loading", "StartupVfsCache", true, "While loading, a file's attributes are answered from one listing of its folder instead of the disk."),
+            SeqReadHint: Config.Bind("Loading", "StartupSeqReadHint", true, "While loading, a file opened for reading gets Windows' read-ahead hint, and one known to be missing is not opened."),
+            FindFirstAccel: Config.Bind("Loading", "StartupFindFirstAccel", true, "While loading, a folder listing known to be of a missing folder fails at once, and the others are read with fewer Windows calls.")), Log);
 
         SaveSpool.Install(new SaveSpool.Settings(Config.Bind("Saving", "AsyncSaveSpool", true, "Save games are written in the background, so the game does not wait for the disk.")), Log, frames.TransferRecentlyActive);
+        // The read buffer hooks the save spool's buffer size after it, so a save held in memory is still recognised.
+        if (Config.Bind("Loading", "PhysfsAdaptiveBuffer", true, "A file opened for reading gets no larger a buffer than the file itself."))
+            AdaptiveBuffer.Install(Log);
+        if (Config.Bind("Loading", "BufferedFileLogger", true, "The game's log file is written through a 64 KB buffer and flushed at most every 300 milliseconds."))
+            BufferedLogger.Install(Log);
 
         new TransferWindow().Install(new TransferWindow.Settings(
             Enabled: Config.Bind("MpTransfer", "Accelerated", true, "A save sent to a joining player goes with more chunks in flight at once, so the transfer is shorter."),
@@ -79,6 +88,8 @@ public class Performance : Plugin
         }
         if (Config.Bind("Sim", "TradeCoalescer", true, "A loop of offsite building effects updates each state's trade once at its end, not after every level."))
             new TradeCoalescer().Install(Log);
+        if (Config.Bind("Sim", "VariableMapLookup", true, "Finds a variable in a variable map, asks whether it is there and reads it with one probe of the map's buckets instead of the game's walk."))
+            VarMap.Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

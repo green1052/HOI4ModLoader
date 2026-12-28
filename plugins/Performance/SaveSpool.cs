@@ -230,6 +230,9 @@ internal static unsafe partial class SaveSpool
 
     private static Spool? Find(nint file) => Volatile.Read(ref _open) == 0 || file == 0 ? null : Handles.GetValueOrDefault(file);
 
+    /// <summary>Whether a file handle the game hands PhysFS is a save held in memory: it must never reach PhysFS's own code.</summary>
+    internal static bool IsSpool(nint file) => Find(file) != null;
+
     /// <summary>
     /// The handle a save is written through instead of a file: null unless the game opens a save of its own for
     /// writing, outside a multiplayer transfer.
