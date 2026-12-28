@@ -109,6 +109,14 @@ public class Performance : Plugin
         new SupplyMath().Install(Log, Config.Bind("Sim", "SupplySeries", true, "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."),
             Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."),
             Config.Bind("Sim", "SupplyScore", true, "Works a supply score out in one go: its nodes' values summed, the falling series, the days and the bonus."));
+        // The supply memo takes the compiled triggers' layout for the game state and the tag table.
+        if (Config.Bind("Sim", "SupplyMemo", true, "Reads a province's supply distance from its memo without changing the map, and keeps it on the thread during a country's non-local routes."))
+            new SupplyMemo().Install(Log);
+        // The supply maps' insertion: what the supply search, its witness and the memo call.
+        if (Config.Bind("Sim", "SupplyHelpers", true, "Puts a new entry into a supply map, or onto the end of a supply list, without the game's further work when its place is free."))
+            new SupplyMap().Install(Log);
+        if (Config.Bind("Sim", "SupplyListResize", true, "Fills the added entries of a supply list made longer all at once."))
+            new SupplyArray().Install(Log);
         if (Config.Bind("Sim", "AddToModifier", true, "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."))
             new AddToModifier().Install(Log);
         // The technology sharing groups take the compiled triggers' layout for the game state.
