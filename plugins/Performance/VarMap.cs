@@ -44,6 +44,25 @@ internal static unsafe class VarMap
         Part.Try(log, "the variable map's insert-or-get", () => _insertOrGet = Patches.Hook<InsertOrGetFn>(Sig.Find(Signatures.VarMapInsertOrGet), InsertOrGet));
     }
 
+    /// <summary>
+    /// Installs the clear. The names' heap buffers go to the game's sized delete, which the clear's own code reaches
+    /// through a name's destructor: that call is read from it.
+    /// </summary>
+    internal static void InstallClear(Logger log) => Part.Try(log, "the variable map's clear", () =>
+    {
+        var at = Sig.Find(Signatures.VarMapClear);
+        byte* call = (byte*)at + 0x21;
+        var destroy = (nint)(call + 5 + *(int*)(call + 1));
+        call = (byte*)destroy + 0x3B;
+        Delete = (delegate* unmanaged<nint, nuint, void>)(call + 5 + *(int*)(call + 1));
+        _clear = Patches.Hook<ClearFn>(at, vmap => Clear(vmap, Delete));
+    });
+
+    [Function(CallingConventions.Microsoft)] internal delegate void ClearFn(nint vmap);
+    internal static IHook<ClearFn>? _clear;
+    /// <summary>The game's sized delete (a block, its bytes): where a name's heap buffer goes.</summary>
+    internal static delegate* unmanaged<nint, nuint, void> Delete;
+
     // ---- the thread's temporary variable map ----
 
     /// <summary>How many places inserted into the thread's temporary map are remembered; beyond that the list is overflowed.</summary>
@@ -54,13 +73,23 @@ internal static unsafe class VarMap
     /// into it since, at most 64. Only the temporary map's own writes are noted; anything else that may have changed it
     /// (a rehash, a write through a path that does not note, more than 64 inserts) marks it overflowed.
     /// </summary>
-    internal sealed unsafe class TempVars
+    internal sealed class TempVars
     {
         internal nint Map, Buckets;
         internal int Mask, Count;
         internal byte MaxPsl;
         internal bool Overflowed;
         internal readonly uint[] Slots = new uint[MostTempSlots];
+
+        /// <summary>The list as taken again: no places yet, not overflowed, this layout.</summary>
+        internal void Reset(nint buckets, int mask, byte longest)
+        {
+            Count = 0;
+            Overflowed = false;
+            Buckets = buckets;
+            Mask = mask;
+            MaxPsl = longest;
+        }
     }
 
     [ThreadStatic] private static TempVars? _temp;
@@ -208,5 +237,82 @@ internal static unsafe class VarMap
         // Without the emplace's hook the game's own path inserts without a note: the temporary map cannot trust its list.
         if (_temp != null && _temp.Map == vmap) _temp.Overflowed = true;
         return _insertOrGet!.OriginalFunction(vmap, key, fallback);
+    }
+
+    // ---- the clear: the names are emptied where they are, their heap buffers freed through the game's delete ----
+
+    /// <summary>
+    /// CVariableMap::Clear(variable map): the count 0 first, then every bucket that holds a name (its probe length not 0
+    /// or 0xFF) has its heap buffer freed and is emptied. While the map is the thread's temporary one, the places written
+    /// into it since it was taken (and the run of names after each) go first, the game's own walk from the start does the rest.
+    /// </summary>
+    internal static void Clear(nint vmap, delegate* unmanaged<nint, nuint, void> delete)
+    {
+        var map = vmap + MapAt;
+        var remaining = *(int*)(map + 0x10);
+        var buckets = *(nint*)(map + 8);
+        var mask = *(int*)(map + 0x14);
+        var longest = *(byte*)(map + 0x18);
+        var temp = _temp;
+        if (remaining <= 0)
+        {
+            if (temp != null && temp.Map == vmap) temp.Reset(buckets, mask, longest);
+            return;
+        }
+        *(int*)(map + 0x10) = 0;
+        if (buckets == 0) return;
+        if (temp != null && temp.Map == vmap)
+        {
+            var noted = temp.Count;
+            var places = temp.Slots;
+            // Only the places of a list that saw the layout it was taken in can be trusted to lead to names.
+            var trusted = !temp.Overflowed && temp.Buckets == buckets && temp.Mask == mask && temp.MaxPsl == longest && mask >= 0;
+            var slots = mask >= 0 ? (long)mask + 1 + longest : 0L;
+            temp.Reset(buckets, mask, longest);
+            if (trusted && noted > 0)
+            {
+                for (var i = 0; i < noted && remaining > 0; i++)
+                {
+                    if (places[i] >= slots) continue;
+                    var s = (byte*)(buckets + places[i] * Bucket);
+                    while (s[4] != 0 && s[4] != 0xFF)
+                    {
+                        Free(s, delete);
+                        if (--remaining == 0) return;
+                        s += Bucket;
+                    }
+                }
+            }
+        }
+        for (var s = (byte*)buckets; ; s += Bucket)
+        {
+            if (s[4] == 0 || s[4] == 0xFF) continue;
+            Free(s, delete);
+            if (--remaining == 0) return;
+        }
+    }
+
+    /// <summary>
+    /// A bucket's name emptied: its heap buffer (a capacity above 15) freed through the delete with its bytes (the
+    /// block before the name's when the buffer is 4096 bytes or more), then no name, room for 15, no probe length.
+    /// </summary>
+    private static void Free(byte* bucket, delegate* unmanaged<nint, nuint, void> delete)
+    {
+        var capacity = *(ulong*)(bucket + NameCapacity);
+        if (capacity > 15)
+        {
+            var block = *(nint*)(bucket + 8);
+            var bytes = capacity + 1;
+            if (bytes >= 0x1000)
+            {
+                block = *(nint*)(block - 8);
+                bytes += 0x27;
+            }
+            delete(block, (nuint)bytes);
+        }
+        *(ulong*)(bucket + NameLength) = 0;
+        *(ulong*)(bucket + NameCapacity) = 15;
+        *(byte*)(bucket + 8) = 0;
+        bucket[4] = 0;
     }
 }

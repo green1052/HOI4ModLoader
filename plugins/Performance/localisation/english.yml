@@ -215,3 +215,5 @@
     com.green1052.perf.FixedSqrtWrap.desc:0 "Works a fixed-point square root over the game's whole range out from the memoised root, as the game's wrapper does."
     com.green1052.perf.VariableMapWrite:0 "Variable map written through one probe"
     com.green1052.perf.VariableMapWrite.desc:0 "Finds the place a variable goes into in a variable map with one probe of the map's buckets when it is there, and lets the game insert only what is missing."
+    com.green1052.perf.VariableMapClear:0 "Variable map cleared in place"
+    com.green1052.perf.VariableMapClear.desc:0 "Clears a variable map's names where they are and frees their buffers through the game's allocator, without the game's call for each."

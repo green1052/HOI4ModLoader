@@ -109,6 +109,8 @@ public class Performance : Plugin
             VarMap.Install(Log);
         if (Config.Bind("Sim", "VariableMapWrite", true, "Finds the place a variable goes into in a variable map with one probe of the map's buckets when it is there, and lets the game insert only what is missing."))
             VarMap.InstallWrites(Log);
+        if (Config.Bind("Sim", "VariableMapClear", true, "Clears a variable map's names where they are and frees their buffers through the game's allocator, without the game's call for each."))
+            VarMap.InstallClear(Log);
         if (Config.Bind("Sim", "TargetedDecisions", true, "The targeted decisions are not gone through again when nothing is queued for them."))
             new TargetedDecisions().Install(Log);
         new TreeClear().Install(Log, Config.Bind("Sim", "TreeClear", true, "Clears a tree of its nodes one by one down its left branches, instead of by recursion."),

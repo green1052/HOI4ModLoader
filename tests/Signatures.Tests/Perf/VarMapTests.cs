@@ -69,6 +69,7 @@ public unsafe class VarMapTests
             // The end's bucket, after the longest drift: its probe length is 0xFF.
             var end = (int)(*(byte*)(Object + VarMap.MapAt + 0x18) + 1 + 7);
             *(byte*)(_buckets + end * VarMap.Bucket + 4) = 0xFF;
+            *(int*)(Object + VarMap.MapAt + 0x10) = 5;
         }
 
         internal static uint Hash(string name)
@@ -292,6 +293,143 @@ public unsafe class VarMapTests
             insert.Disable();
             NativeMemory.Free((void*)*(nint*)key);
             NativeMemory.Free((void*)key);
+        }
+    }
+
+    // ---- the clear ----
+
+    [UnmanagedCallersOnly] private static void CountDelete(nint block, nuint bytes) => Freed.Add((block, bytes));
+    private static readonly List<(nint Block, nuint Bytes)> Freed = [];
+
+    /// <summary>The buckets that hold a name: their probe length is neither 0 nor the end's 0xFF.</summary>
+    private static nint[] Named(Map map)
+    {
+        var at = map.Object + VarMap.MapAt;
+        var buckets = *(nint*)(at + 8);
+        List<nint> named = [];
+        for (var i = 0; i <= (int)*(byte*)(at + 0x18) + 1 + 7; i++)
+        {
+            var bucket = buckets + i * VarMap.Bucket;
+            var psl = *(byte*)(bucket + 4);
+            if (psl != 0 && psl != 0xFF) named.Add(bucket);
+        }
+        return [.. named];
+    }
+
+    /// <summary>The count is 0, no bucket holds a name, and those that did have no name, room for 15 and an empty text.</summary>
+    private static void AssertEmpty(Map map, nint[] named)
+    {
+        var at = map.Object + VarMap.MapAt;
+        Assert.Equal(0, *(int*)(at + 0x10));
+        Assert.Empty(Named(map));
+        foreach (var bucket in named)
+        {
+            Assert.Equal((0L, 15L), (*(long*)(bucket + VarMap.NameLength), *(long*)(bucket + VarMap.NameCapacity)));
+            Assert.Equal((byte)0, *(byte*)(bucket + 8));
+        }
+    }
+
+    [Fact]
+    public void TheClearEmptiesEveryNamedBucketAndFreesTheHeapBuffersThroughTheDelete()
+    {
+        using var map = new Map();
+        VarMap.Temp = null;
+        Freed.Clear();
+        var named = Named(map);
+        Assert.Equal(5, named.Length);
+        var longBucket = BucketOf(map, "averylongvariablename");
+        var heap = *(nint*)(longBucket + 8);
+        var capacity = *(ulong*)(longBucket + VarMap.NameCapacity);
+        VarMap.Clear(map.Object, &CountDelete);
+        Assert.Equal([(heap, (nuint)(capacity + 1))], Freed);
+        AssertEmpty(map, named);
+    }
+
+    [Fact]
+    public void ABigNamesBufferIsFreedFromTheBlockBeforeItWithTheHeadersBytes()
+    {
+        var mapObject = (nint)NativeMemory.AllocZeroed((nuint)0x30);
+        var buckets = (nint)NativeMemory.AllocZeroed((nuint)(8 * VarMap.Bucket));
+        var block = (nint)NativeMemory.AllocZeroed((nuint)0x2000);
+        VarMap.Temp = null;
+        try
+        {
+            var map = mapObject + VarMap.MapAt;
+            *(nint*)(map + 8) = buckets;
+            *(int*)(map + 0x14) = 3;
+            *(byte*)(map + 0x18) = 1;
+            *(int*)(map + 0x10) = 2;
+            *(byte*)(buckets + 5 * VarMap.Bucket + 4) = 0xFF;
+            // A short name in the first bucket, a big one (0x1100 bytes of room) in the third, its buffer 8 bytes into its block.
+            *(byte*)(buckets + 4) = 1;
+            *(ulong*)(buckets + VarMap.NameLength) = 3;
+            *(ulong*)(buckets + VarMap.NameCapacity) = 15;
+            *(byte*)(buckets + 8) = (byte)'a';
+            var bucket = buckets + 2 * VarMap.Bucket;
+            *(byte*)(bucket + 4) = 1;
+            *(nint*)(bucket + 8) = block + 8;
+            *(nint*)block = block; // the block's start, 8 bytes before the buffer, as the game's allocator lays it out
+            *(ulong*)(bucket + VarMap.NameLength) = 0x1100;
+            *(ulong*)(bucket + VarMap.NameCapacity) = 0x1100;
+
+            Freed.Clear();
+            VarMap.Clear(mapObject, &CountDelete);
+            Assert.Equal([(block, (nuint)(0x1100 + 1 + 0x27))], Freed);
+            Assert.Equal(0, *(int*)(map + 0x10));
+            for (var i = 0; i < 5; i++) Assert.Equal((byte)0, *(byte*)(buckets + i * VarMap.Bucket + 4));
+            Assert.Equal(0xFF, *(byte*)(buckets + 5 * VarMap.Bucket + 4));
+
+            // An empty map: nothing freed, and a temporary map's list is still taken again.
+            Freed.Clear();
+            using var other = new Map();
+            var temp = Temporary(other);
+            temp.Map = mapObject;
+            temp.Count = 3;
+            temp.Overflowed = true;
+            VarMap.Temp = temp;
+            VarMap.Clear(mapObject, &CountDelete);
+            Assert.Empty(Freed);
+            Assert.Equal(0, temp.Count);
+            Assert.False(temp.Overflowed);
+            Assert.Equal(buckets, temp.Buckets);
+            Assert.Equal(3, temp.Mask);
+            Assert.Equal((byte)1, temp.MaxPsl);
+        }
+        finally
+        {
+            VarMap.Temp = null;
+            NativeMemory.Free((void*)mapObject);
+            NativeMemory.Free((void*)buckets);
+            NativeMemory.Free((void*)block);
+        }
+    }
+
+    [Fact]
+    public void TheClearOfTheThreadsTemporaryMapStartsFromTheNotedPlacesAndTakesTheListAgain()
+    {
+        VarMap.Temp = null;
+        foreach (var (noted, overflowed, sameLayout) in new[] { (1, false, true), (2, false, true), (0, false, true), (1, true, true), (1, false, false) })
+        {
+            using var map = new Map();
+            var named = Named(map);
+            var longBucket = BucketOf(map, "averylongvariablename");
+            var heap = *(nint*)(longBucket + 8);
+            var capacity = *(ulong*)(longBucket + VarMap.NameCapacity);
+            var buckets = *(nint*)(map.Object + VarMap.MapAt + 8);
+            var temp = Temporary(map);
+            temp.Count = noted;
+            temp.Slots[0] = (uint)((longBucket - buckets) / VarMap.Bucket);                     // the long one's place
+            temp.Slots[1] = (uint)((BucketOf(map, "hello") - buckets) / VarMap.Bucket);
+            temp.Overflowed = overflowed;
+            if (!sameLayout) temp.Buckets += VarMap.Bucket;
+            VarMap.Temp = temp;
+            Freed.Clear();
+            VarMap.Clear(map.Object, &CountDelete);
+            Assert.Equal([(heap, (nuint)(capacity + 1))], Freed);
+            AssertEmpty(map, named);
+            Assert.Equal(0, temp.Count);
+            Assert.False(temp.Overflowed);
+            Assert.Equal((buckets, 7, (byte)*(byte*)(map.Object + VarMap.MapAt + 0x18)), (temp.Buckets, temp.Mask, temp.MaxPsl));
         }
     }
 }
