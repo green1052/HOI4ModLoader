@@ -88,5 +88,8 @@ public class Performance : Plugin
         // The technology sharing groups take the compiled triggers' layout for the game state.
         if (Config.Bind("Sim", "TechSharing", true, "Counts a technology sharing group's researched members by walking the game's tables instead of asking the game for each."))
             new TechSharing().Install(Log);
+        // The diplomacy's fast answers take the compiled triggers' layout for the game state and the country lookup.
+        if (Config.Bind("Sim", "Diplomacy", true, "Looks for a special relation through the tag table directly, and says no at once to access and war goal questions whose lists are empty."))
+            new Diplomacy().Install(Log);
     }
 }
