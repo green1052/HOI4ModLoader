@@ -107,3 +107,7 @@
     com.green1052.perf.TheatreBundle.desc:0 "즉시 발생하는 사건, 선택한 사건 옵션, 강화 회의에서 도를 넘기는 일을 게임의 전구 묶음 안에서 실행하여 전구를 한 번에 다시 만듭니다."
     com.green1052.perf.EffectChain:0 "더 짧은 효과 사슬"
     com.green1052.perf.EffectChain.desc:0 "효과의 평소 범위 검사를 안에서 바로 하고 효과 목록을 곧장 실행하여 프로필 구간과 범위 검사 호출을 건너뜁니다."
+    com.green1052.perf.SupplySearch:0 "보급 경로 탐색 엔진"
+    com.green1052.perf.SupplySearch.desc:0 "허브 표와 해역별로 묶은 해상 경로를 써서 보급 경로를 찾으며, 결과는 게임과 같습니다."
+    com.green1052.perf.SupplyWitness:0 "보급 경로 탐색 재사용"
+    com.green1052.perf.SupplyWitness.desc:0 "나라의 지난 보급 경로 탐색이 읽었던 모든 것이 그대로일 때, 그 결과를 다시 써 넣습니다."

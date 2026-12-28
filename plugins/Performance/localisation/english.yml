@@ -107,3 +107,7 @@
     com.green1052.perf.TheatreBundle.desc:0 "Runs an event fired at once, a chosen event option and a peace conference's handovers of provinces in the game's theatre bundle, so its theatres are rebuilt once."
     com.green1052.perf.EffectChain:0 "Shorter effect chains"
     com.green1052.perf.EffectChain.desc:0 "Runs an effect's usual scope checks inline and a list of effects straight through, skipping the profile region and the scope check's call."
+    com.green1052.perf.SupplySearch:0 "Supply search engine"
+    com.green1052.perf.SupplySearch.desc:0 "Runs the supply search over a table of hubs and naval routes grouped by sea region, with the game's own results."
+    com.green1052.perf.SupplyWitness:0 "Supply search replay"
+    com.green1052.perf.SupplyWitness.desc:0 "Writes a country's last supply search out again when everything that search read is still the same."
