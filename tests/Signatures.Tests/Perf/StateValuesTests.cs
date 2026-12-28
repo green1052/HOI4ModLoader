@@ -1,10 +1,12 @@
+using HOI4ModLoader;
 using Performance;
 
 namespace Signatures.Tests.Perf;
 
-/// <summary>The state's values on paper: the bucket a tag's modifier is in, and the base amount of a resource.</summary>
+/// <summary>The state's values on paper: the bucket a tag's modifier is in, the base amount of a resource, and where the game asks the modifier's value.</summary>
 public unsafe class StateValuesTests
 {
+    private static readonly Lazy<Image> Exe = new(() => Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe")));
     private const int TagToIndex = 0x340, Table = 0x348;
 
     /// <summary>A game state whose tag table maps the raw tags 1 and 2 to the country 0 and 3 to the country 1.</summary>
@@ -87,5 +89,25 @@ public unsafe class StateValuesTests
         Assert.Equal(0, StateValues.Base((nint)state, (nint)resource));
         *(int*)(definition + 0x104) = 0;
         Assert.Equal(0, StateValues.Base((nint)state, (nint)resource));
+    }
+
+    /// <summary>
+    /// The hook calls what the game calls: CState::GetModifierValue asks CModifier::GetValue through the one call to
+    /// it in its body, which lands at +0xEE in the installed exe (not +0x1EE, where nothing is called), and the
+    /// target is the function the modifier shadow hooks too.
+    /// </summary>
+    [Fact]
+    public void TheModifiersValueIsAskedThroughTheFunctionsOneCallToTheGamesGetValue()
+    {
+        var image = Exe.Value;
+        var at = image.FindAll(Performance.Signatures.StateModifierValue)[0];
+        var value = image.FindAll(Performance.Signatures.ModifierGetValue)[0];
+        Assert.Equal(0x5A68B0, value - image.Base);
+        var whole = (int)(image.Function(at).End - at);
+        var call = StateValues.Called((byte*)at, whole, value);
+        Assert.Equal(0xEE, call - (byte*)at);
+        Assert.Equal(value, (nint)call + 5 + *(int*)(call + 1));
+        Assert.Throws<InvalidOperationException>(() => StateValues.Called((byte*)at, whole, at));           // no call goes to the function itself
+        Assert.Throws<InvalidOperationException>(() => StateValues.Called((byte*)at, 0xEE, value));         // the call is not before where it is
     }
 }

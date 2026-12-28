@@ -27,13 +27,29 @@ internal sealed unsafe class StateValues
         Part.Try(log, "the state's modifier value", () =>
         {
             var at = Sig.Find(Signatures.StateModifierValue);
-            // CModifier::GetValue(modifier, out, id) is the call at +0x1EE, made once the bucket is found.
-            var call = (byte*)at + 0x1EE;
-            if (*call != 0xE8) throw new InvalidOperationException("the modifier's value is not asked at +0x1EE");
-            _getValue = (delegate* unmanaged<nint, nint, uint, nint>)(at + 0x1EE + 5 + *(int*)(call + 1));
+            // CModifier::GetValue(modifier, out, id) is the function's one call to it, made once the bucket is found (+0xEE in 1.20.2.1; the tooltip's work follows).
+            var call = Called((byte*)at, (int)(Sig.Function(at).End - at), Sig.Find(Signatures.ModifierGetValue));
+            _getValue = (delegate* unmanaged<nint, nint, uint, nint>)(call + 5 + *(int*)(call + 1));
             _mod = Patches.Hook<ModFn>(at, Modifier);
         });
         Part.Try(log, "the state's resource base", () => _base = Patches.Hook<BaseFn>(Sig.Find(Signatures.StateResourceBase), Resource));
+    }
+
+    /// <summary>
+    /// The one call (E8 rel32) among the function's first <paramref name="within"/> bytes that goes to
+    /// <paramref name="target"/>; throws when there is none, or more than one.
+    /// </summary>
+    internal static byte* Called(byte* at, int within, nint target)
+    {
+        byte* found = null;
+        for (var i = 0; i + 5 <= within; i++)
+            if (at[i] == 0xE8 && (nint)(at + i + 5) + *(int*)(at + i + 1) == target)
+            {
+                if (found != null) throw new InvalidOperationException("two calls go to the same function");
+                found = at + i;
+            }
+        if (found == null) throw new InvalidOperationException("no call goes to the function");
+        return found;
     }
 
     private nint Modifier(nint state, nint result, nint tag, uint modifier, nint tooltip, nint a6, nint a7)
