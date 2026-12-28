@@ -121,6 +121,8 @@ public class Performance : Plugin
             new ObjectById().Install(Log);
         if (Config.Bind("Sim", "GsFindInt32Arr", true, "Reads the game state's int array eight at a time when asked where a value is in it."))
             new Int32ArrayFind().Install(Log);
+        if (Config.Bind("Sim", "Pair64Find", true, "Finds a pair of words in a Robin-Hood map of 24-byte buckets by one walk of its buckets."))
+            new Pair64Find().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

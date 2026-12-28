@@ -205,3 +205,5 @@
     com.green1052.perf.ObjectByIdCache.desc:0 "Remembers where an object was found by its id the time before, on the thread that asks, and looks there first."
     com.green1052.perf.GsFindInt32Arr:0 "Int array read eight at a time"
     com.green1052.perf.GsFindInt32Arr.desc:0 "Reads the game state's int array eight at a time when asked where a value is in it."
+    com.green1052.perf.Pair64Find:0 "Pair-keyed Robin-Hood map walked once"
+    com.green1052.perf.Pair64Find.desc:0 "Finds a pair of words in a Robin-Hood map of 24-byte buckets by one walk of its buckets."
