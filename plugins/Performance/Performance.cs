@@ -108,5 +108,14 @@ public class Performance : Plugin
         // The diplomacy's fast answers take the compiled triggers' layout for the game state and the country lookup.
         if (Config.Bind("Sim", "Diplomacy", true, "Looks for a special relation through the tag table directly, and says no at once to access and war goal questions whose lists are empty."))
             new Diplomacy().Install(Log);
+        // The variables' names take the compiled triggers' layout for the game state and the tag manager.
+        if (Config.Bind("Sim", "VariableNames", true, "Builds a variable's name, its prefix and its index included, in one string on the stack instead of five."))
+            new VariableName().Install(Log);
+        // The bundle takes the compiled triggers' layout for the slot of the game state.
+        if (Config.Bind("Sim", "TheatreBundle", true, "Runs an event fired at once, a chosen event option and a peace conference's handovers of provinces in the game's theatre bundle, so its theatres are rebuilt once."))
+            new TheatreBatch().Install(Log);
+        // The effects' execution takes the compiled triggers' layout for the guard, the profiler's flag and the thread's storage index.
+        if (Config.Bind("Sim", "EffectChain", true, "Runs an effect's usual scope checks inline and a list of effects straight through, skipping the profile region and the scope check's call."))
+            new EffectChain().Install(Log);
     }
 }
