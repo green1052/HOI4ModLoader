@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using HOI4ModLoader;
 using Performance;
 
 namespace Signatures.Tests.Perf;
@@ -112,5 +113,79 @@ public unsafe class SupplyMathTests
         Assert.Equal((byte)2, SupplyMath.Mode(pairs, 5, 0x80000000, 1));
         Assert.Equal((byte)1, SupplyMath.Mode(pairs, 5, 0x7FFFFFFF, 1));
         Assert.Equal((byte)1, SupplyMath.Mode(pairs, 0, 0x80000000, 1));
+    }
+
+    /// <summary>
+    /// A score with three entries: node 1 (type 1, its 200000 halved), node 2 (type 2, its 50000 whole) and node 7
+    /// (type 3, nothing); the score's day 10, its part 25000 of 10000 and 65000.
+    /// </summary>
+    private sealed class SupplyScore : IDisposable
+    {
+        private readonly byte* _block = (byte*)NativeMemory.AllocZeroed(0x800);
+        internal readonly nint Score, Context;
+        internal long this[int offset] { set => *(long*)(Score + offset) = value; }
+
+        internal SupplyScore()
+        {
+            Score = (nint)_block;
+            Context = (nint)(_block + 0x100);
+            var entries = _block + 0x80;
+            *(byte**)(Score + 0x60) = entries;
+            *(int*)(Score + 0x6C) = 3;
+            (entries[0], entries[4]) = (1, 1);
+            (entries[8], entries[12]) = (2, 2);
+            (entries[16], entries[20]) = (7, 3);
+            var nodes = (nint*)(_block + 0x400);
+            *(nint*)(Context + 0x108) = (nint)(_block + 0x180); // a slot holding the array's address
+            *(nint*)(_block + 0x180) = (nint)nodes;
+            nodes[1] = (nint)(_block + 0x500);
+            nodes[2] = (nint)(_block + 0x520);
+            *(nint*)(_block + 0x500 + 0x80) = (nint)(_block + 0x540);
+            *(nint*)(_block + 0x520 + 0x80) = (nint)(_block + 0x580);
+            *(long*)(_block + 0x540 + 0x138) = 200000;
+            *(long*)(_block + 0x580 + 0x138) = 50000;
+            *(int*)(Score + 0x94) = 10;
+            this[0x48] = 25000;
+            this[0x38] = 10000;
+            this[0x20] = 65000;
+        }
+
+        public void Dispose() => NativeMemory.Free(_block);
+    }
+
+    [Fact]
+    public void ASupplyScoreIsEvaluatedFromItsNodesTheDaysAndItsPart()
+    {
+        using var score = new SupplyScore();
+        // The sum 150000 through a series that passes it whole, less two days of 5000 and the series' floor for a fixed
+        // point 1, plus the bonus: 111000; three quarters of it for the score's part of the total.
+        Assert.Equal(83250, SupplyMath.Evaluate(score.Score, score.Context, 1000, 12, 5000, 30000, 0, 100000));
+        // A smaller total: 25000 of 35000 leaves 28572 of 100000.
+        score[0x20] = 0;
+        Assert.Equal(31714, SupplyMath.Evaluate(score.Score, score.Context, 1000, 12, 5000, 30000, 0, 100000));
+        // Nothing below 0.
+        Assert.Equal(0, SupplyMath.Evaluate(score.Score, score.Context, -1000000, 12, 5000, 30000, 0, 100000));
+        // A part too large for the game's checked share (the whole of a total that is only it): nothing.
+        score[0x38] = 0;
+        score[0x48] = long.MaxValue;
+        Assert.Equal(0, SupplyMath.Evaluate(score.Score, score.Context, 1000, 12, 5000, 30000, 0, 100000));
+    }
+
+    [Fact]
+    public void TheEvaluationsDayAndScaleAreDataOfTheInstalledGameAndItsSeriesTheSeriesHook()
+    {
+        var image = Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe"));
+        var at = image.FindAll(Performance.Signatures.SupplyScore)[0];
+        var (day, scale) = SupplyMath.ReadScore(at);
+        Assert.True(image.InData(day, 4));
+        Assert.True(image.InData(scale, 8));
+        // The two calls to the series (lea rcx,[rsp+58h]; call and lea rcx,[rsp+60h]; call) reach the hooked function.
+        var series = image.FindAll(Performance.Signatures.SupplySeries)[0];
+        foreach (var offset in new[] { 0x9C, 0xAD })
+        {
+            var call = at + offset;
+            Assert.Equal((byte)0xE8, *(byte*)call);
+            Assert.Equal(series, call + 5 + *(int*)(call + 1));
+        }
     }
 }

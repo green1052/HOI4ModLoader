@@ -105,7 +105,8 @@ public class Performance : Plugin
         }
         // The motorization reads the same layout for a tag's country.
         new SupplyMath().Install(Log, Config.Bind("Sim", "SupplySeries", true, "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."),
-            Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."));
+            Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."),
+            Config.Bind("Sim", "SupplyScore", true, "Works a supply score out in one go: its nodes' values summed, the falling series, the days and the bonus."));
         if (Config.Bind("Sim", "AddToModifier", true, "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."))
             new AddToModifier().Install(Log);
         // The technology sharing groups take the compiled triggers' layout for the game state.
@@ -123,5 +124,19 @@ public class Performance : Plugin
         // The effects' execution takes the compiled triggers' layout for the guard, the profiler's flag and the thread's storage index.
         if (Config.Bind("Sim", "EffectChain", true, "Runs an effect's usual scope checks inline and a list of effects straight through, skipping the profile region and the scope check's call."))
             new EffectChain().Install(Log);
+        // The pathfinders read the same layout for the game state, and watch the game world from the frames and the ticks.
+        new Pathfind().Install(Log, frames, Config.Bind("Sim", "NavalAStar", true, "Searches a fleet's way over the sea with what the thread keeps from the last search."),
+            Config.Bind("Sim", "StateAStar", true, "Searches a way from state to state with what the thread keeps from the last search."),
+            Config.Bind("Sim", "NavalPathOpt", true, "Refuses a fleet's way at once when its waters do not touch, its goal cannot be entered or nothing lies before the goal."),
+            Config.Bind("Sim", "NavalPathMemo", true, "Takes a fleet's way found this hour again while its ports are there, and refuses a goal in a region the start's cannot reach."),
+            Config.Bind("Sim", "StatePathOpt", true, "Refuses a way from state to state at once when the start lies on other land than the goal's, and makes the game's passes check itself."));
+        if (Config.Bind("Sim", "NavalSpotting", true, "Skips a naval mission's hourly spotting while its kind has none to spot."))
+            new NavalSpotting().Install(Log);
+        if (Config.Bind("Sim", "TaskForceWeather", true, "Skips a task force's second modifier lookup when the first one is zero."))
+            new TaskForceWeather().Install(Log);
+        if (Config.Bind("Sim", "AttritionDraws", true, "Works an army's attrition out with a random draw only where it can change what is lost."))
+            new AttritionLoss().Install(Log);
+        if (Config.Bind("Sim", "AreaRebuild", true, "Looks a province up in an area two at a time, matches new areas' entries to the existing ones through an index, and finds a shared pair through one."))
+            new AreaRebuild().Install(Log);
     }
 }
