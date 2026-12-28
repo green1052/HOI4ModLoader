@@ -115,3 +115,5 @@
     com.green1052.perf.SupplyMemo.desc:0 "지방의 보급 거리를 지도를 바꾸지 않고 메모에서 읽고, 한 나라의 원거리 경로를 계산하는 동안에는 스레드에 보관합니다."
     com.green1052.perf.SupplyHelpers:0 "짧은 보급 표와 목록 넣기"
     com.green1052.perf.SupplyHelpers.desc:0 "자리가 비어 있을 때 보급 표에 새 항목을, 보급 목록 끝에 새 항목을 게임의 덧붙는 일 없이 넣습니다."
+    com.green1052.perf.SupplyListResize:0 "한 번에 채우는 보급 목록"
+    com.green1052.perf.SupplyListResize.desc:0 "보급 목록을 늘릴 때 새로 생긴 자리를 한 번에 채웁니다."

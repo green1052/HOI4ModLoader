@@ -115,3 +115,5 @@
     com.green1052.perf.SupplyMemo.desc:0 "Reads a province's supply distance from its memo without changing the map, and keeps it on the thread during a country's non-local routes."
     com.green1052.perf.SupplyHelpers:0 "Short supply map and list inserts"
     com.green1052.perf.SupplyHelpers.desc:0 "Puts a new entry into a supply map, or onto the end of a supply list, without the game's further work when its place is free."
+    com.green1052.perf.SupplyListResize:0 "All-at-once supply list fills"
+    com.green1052.perf.SupplyListResize.desc:0 "Fills the added entries of a supply list made longer all at once."
