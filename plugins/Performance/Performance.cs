@@ -133,6 +133,8 @@ public class Performance : Plugin
             PairPreFilter.Install(Log);
         if (Config.Bind("Sim", "WorkerFrustum", true, "Tests a province's four corners against a camera plane with one vector sum per corner instead of three scalar ones."))
             WorkerFrustum.Install(Log);
+        if (Config.Bind("Sim", "PtrArrayRemove", true, "Finds the first copy of a pointer in a pointer array two at a time when it is removed from the array."))
+            new PtrArrayRemove().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

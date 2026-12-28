@@ -217,3 +217,5 @@
     com.green1052.perf.PairPreFilter.desc:0 "시작 단계의 알려진 쌍 조회 전에 국경 쌍의 거리를 확인하고, 너무 먼 쌍은 조회를 건너뜁니다."
     com.green1052.perf.WorkerFrustum:0 "벡터 합 한 번으로 네 모서리 평면 검사"
     com.green1052.perf.WorkerFrustum.desc:0 "지방의 네 모서리를 카메라 평면에 검사할 때 스칼라 세 번 대신 모서리마다 벡터 합 한 번으로 계산합니다."
+    com.green1052.perf.PtrArrayRemove:0 "포인터 배열 두 개씩 찾아 제거"
+    com.green1052.perf.PtrArrayRemove.desc:0 "포인터 배열에서 포인터를 제거할 때 첫 복사본을 두 개씩 찾습니다."

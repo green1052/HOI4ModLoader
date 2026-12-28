@@ -217,3 +217,5 @@
     com.green1052.perf.PairPreFilter.desc:0 "Checks a border pair's distance before the start-up's known-pair lookup, and skips the lookup for a pair too far."
     com.green1052.perf.WorkerFrustum:0 "Four corners against a plane with one vector sum"
     com.green1052.perf.WorkerFrustum.desc:0 "Tests a province's four corners against a camera plane with one vector sum per corner instead of three scalar ones."
+    com.green1052.perf.PtrArrayRemove:0 "Pointer array remove with a two-at-a-time search"
+    com.green1052.perf.PtrArrayRemove.desc:0 "Finds the first copy of a pointer in a pointer array two at a time when it is removed from the array."
