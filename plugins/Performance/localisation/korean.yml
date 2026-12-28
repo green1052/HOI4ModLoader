@@ -199,3 +199,5 @@
     com.green1052.perf.BodyContractMode.desc:0 "훅이 속한 함수의 코드가 1.20.2.1과 다를 때 그 훅은 꺼집니다. 0: 끔, 1: 필드 오프셋만, 2: 코드까지."
     com.green1052.perf.ScopeTreeClear:0 "스코프 트리 빠른 비우기"
     com.green1052.perf.ScopeTreeClear.desc:0 "하드 삭제가 없는 스코프 트리의 자식들을 여기서 비우고, 빈 트리는 바로 돌아갑니다."
+    com.green1052.perf.Rh160Emplace:0 "160바이트 로빈후드 맵 빠른 조회"
+    com.green1052.perf.Rh160Emplace.desc:0 "160바이트 로빈후드 맵에 이미 있는 키를 삽입 경로의 탐색 없이 바로 찾습니다."

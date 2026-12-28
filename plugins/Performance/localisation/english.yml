@@ -199,3 +199,5 @@
     com.green1052.perf.BodyContractMode.desc:0 "A hook stays off when the code of its function is not as it was in 1.20.2.1. 0: off, 1: field offsets only, 2: the code too."
     com.green1052.perf.ScopeTreeClear:0 "Scope tree cleared without a hard delete"
     com.green1052.perf.ScopeTreeClear.desc:0 "Clears a scope tree's children without a hard delete from here, an empty one at once."
+    com.green1052.perf.Rh160Emplace:0 "Robin-Hood map lookup without the insert's walk"
+    com.green1052.perf.Rh160Emplace.desc:0 "Finds a key that is already in a 160-byte Robin-Hood map without the game's walk to the insert."
