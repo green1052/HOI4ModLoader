@@ -45,10 +45,12 @@ internal sealed unsafe partial class SupplySearch
 
     private IHook<SearchFn>? _byFlag, _byDistance;
     private Calls _flag, _distance;
+    private SupplyWitness? _witness;
 
-    /// <summary>Installs the engine on both searches. When the game's code is not as expected, both stay off.</summary>
-    internal void Install(Logger log)
+    /// <summary>Installs the engine on both searches, keeping a witness of each with <paramref name="witness"/> when there is one. When the game's code is not as expected, both stay off.</summary>
+    internal void Install(Logger log, SupplyWitness? witness)
     {
+        _witness = witness;
         Part.Try(log, "the supply search's engine", () =>
         {
             var siftByFlag = Sig.Function(Sig.Find(Signatures.SupplySiftByFlag)).Begin;
@@ -74,29 +76,44 @@ internal sealed unsafe partial class SupplySearch
 
     private void ByFlag(byte* work, byte* graph, byte* system, byte* start, int provinces)
     {
-        if (Search(_flag, work, graph, system, start, provinces)) return;
+        if (Search(_flag, work, graph, system, start, provinces, _witness)) return;
         _byFlag!.OriginalFunction(work, graph, system, start, provinces);
     }
 
     private void ByDistance(byte* work, byte* graph, byte* system, byte* start, int provinces)
     {
-        if (Search(_distance, work, graph, system, start, provinces)) return;
+        if (Search(_distance, work, graph, system, start, provinces, _witness)) return;
         _byDistance!.OriginalFunction(work, graph, system, start, provinces);
     }
 
     /// <summary>
     /// One search in place of the game's: false when the game's own function has to run (nothing given, a start node
-    /// beyond the provinces, no room for the scratch), before anything of the search's has been written.
+    /// beyond the provinces, no room for the scratch), before anything of the search's has been written. With a
+    /// witness, the country's last result is written again when everything it read is as it was; otherwise the
+    /// search runs and keeps what it read and wrote.
     /// </summary>
-    internal static bool Search(Calls calls, byte* work, byte* graph, byte* system, byte* start, int provinces)
+    internal static bool Search(Calls calls, byte* work, byte* graph, byte* system, byte* start, int provinces, SupplyWitness? witness = null)
     {
         if (provinces is <= 0 or > 65530 || work == null || graph == null || system == null || start == null) return false;
         if (*(ushort*)(start + 0x18) >= provinces) return false;
         var scratch = _thread ??= new Scratch();
         try { scratch.Fit(provinces, Math.Max(0, *(int*)(work + 0x2FC)) + Math.Max(0, *(int*)(work + 0x284))); }
         catch (OutOfMemoryException) { return false; }
-        scratch.Run(calls, work, graph, system, start, provinces);
-        return true;
+        // The country's witness is held for the whole search; the replay comes before anything is written.
+        var slot = witness?.Acquire(system);
+        try
+        {
+            if (slot != null && slot.Replay(calls, work, graph, system, start, provinces)) return true;
+            var capture = slot;
+            if (capture != null)
+            {
+                try { if (!capture.Begin(calls, work, system, start, provinces)) capture = null; }
+                catch (OutOfMemoryException) { capture = null; }
+            }
+            scratch.Run(calls, capture, work, graph, system, start, provinces);
+            return true;
+        }
+        finally { if (slot != null) Interlocked.Exchange(ref slot.Busy, 0); }
     }
 
     /// <summary>
@@ -392,10 +409,11 @@ internal sealed unsafe partial class SupplySearch
         }
 
         /// <summary>
-        /// The game's search, step for step. The hub records are written as they are reached, as the game writes them;
-        /// the two maps and the list are given to the game's functions at the end, in the order the game gave them.
+        /// The game's search, step for step, telling <paramref name="capture"/> what it reads. The hub records are
+        /// written as they are reached, as the game writes them; the two maps and the list are given to the game's
+        /// functions at the end, in the order the game gave them.
         /// </summary>
-        internal void Run(Calls calls, byte* work, byte* graph, byte* system, byte* start, int provinces)
+        internal void Run(Calls calls, SupplyWitness.Slot? capture, byte* work, byte* graph, byte* system, byte* start, int provinces)
         {
             _calls = calls;
             var flagFirst = calls.FlagFirst;
@@ -484,12 +502,15 @@ internal sealed unsafe partial class SupplySearch
                 if (hub != null && *(int*)(hub + 0x80) <= 0)
                 {
                     // A local hub takes this node's values; when the system's list names it, the game's list takes it too.
+                    var pushed = false;
                     for (var i = 0; i < systemCount; i++)
                         if (systemProvinces[i] == u)
                         {
                             _local[_localCount++] = u;
+                            pushed = true;
                             break;
                         }
+                    capture?.LocalHub(slot->Index, pushed, u);
                     *(long*)(hub + 0x78) = val0;
                     *(long*)(hub + 0x18) = val0;
                     *(long*)(hub + 0x38) = *(long*)(hub + 0x40) = *(long*)(hub + 0x10) - *(long*)(hub + 0x48) + *(long*)(hub + 0x18);
@@ -514,10 +535,10 @@ internal sealed unsafe partial class SupplySearch
                 _offeredCount = 0;
 
                 // The hub's rail routes from this province, if the graph has it.
+                byte* found = null;
                 if (outer != null && outerMask >= 0)
                 {
                     var bucket = outer + (outerMask & (int)hash) * Outer;
-                    byte* found = null;
                     if (bucket[4] >= 1)
                         for (var psl = 1; ; psl++)
                         {
@@ -529,36 +550,39 @@ internal sealed unsafe partial class SupplySearch
                             bucket += Outer;
                             if (psl >= bucket[4]) break;
                         }
-                    if (found != null)
+                }
+                capture?.Rail(u, found);
+                if (found != null)
+                {
+                    var edges = *(byte**)(found + 0x18);
+                    var end = edges + (*(int*)(found + 0x24) + 1 + found[0x28]) * Edge;
+                    for (var edge = edges; edge != end; edge += Edge)
                     {
-                        var edges = *(byte**)(found + 0x18);
-                        var end = edges + (*(int*)(found + 0x24) + 1 + found[0x28]) * Edge;
-                        for (var edge = edges; edge != end; edge += Edge)
+                        if (edge[4] == 0) continue;
+                        var v = *(ushort*)(edge + 0x92);
+                        if (_stamp[v] == _settledTag) continue;
+                        var required = *(int*)(edge + 0x54);
+                        if (required > 0)
                         {
-                            if (edge[4] == 0) continue;
-                            var v = *(ushort*)(edge + 0x92);
-                            if (_stamp[v] == _settledTag) continue;
-                            var required = *(int*)(edge + 0x54);
-                            if (required > 0)
-                            {
-                                var requirements = *(int**)(edge + 0x48);
-                                if (requirements == null) continue;
-                                var blocked = false;
-                                for (var k = 0; k < required; k++)
-                                    if (allow[requirements[k]] == 0)
-                                    {
-                                        blocked = true;
-                                        break;
-                                    }
-                                if (blocked) continue;
-                            }
-                            var capacity = *(long*)(edge + 0x80);
-                            var value = (val0 < capacity ? val0 : capacity) - cost48;
-                            var routeHops = unchecked((byte)(hops + edge[0x1C]));
-                            var routeFlags = (byte)((flags & 0x80) | (edge[0x96] & 0x1F) | (edge[0x98] != 0 || (flags & 0x20) != 0 ? 0x20 : 0) | (edge[0x99] != 0 || (flags & 0x40) != 0 ? 0x40 : 0));
-                            Order(flagFirst, value, val8, routeHops, routeFlags, flag, v, out var a, out var b, out var c);
-                            if (!Kept(v, a, b, c)) Offer(v, a, b, c, u, length + cost48, routeFlags);
+                            var requirements = *(int**)(edge + 0x48);
+                            if (requirements == null) continue;
+                            var blocked = false;
+                            for (var k = 0; k < required; k++)
+                                if (allow[requirements[k]] == 0)
+                                {
+                                    capture?.Allow(requirements[k], false);
+                                    blocked = true;
+                                    break;
+                                }
+                            if (blocked) continue;
+                            for (var k = 0; k < required; k++) capture?.Allow(requirements[k], true);
                         }
+                        var capacity = *(long*)(edge + 0x80);
+                        var value = (val0 < capacity ? val0 : capacity) - cost48;
+                        var routeHops = unchecked((byte)(hops + edge[0x1C]));
+                        var routeFlags = (byte)((flags & 0x80) | (edge[0x96] & 0x1F) | (edge[0x98] != 0 || (flags & 0x20) != 0 ? 0x20 : 0) | (edge[0x99] != 0 || (flags & 0x40) != 0 ? 0x40 : 0));
+                        Order(flagFirst, value, val8, routeHops, routeFlags, flag, v, out var a, out var b, out var c);
+                        if (!Kept(v, a, b, c)) Offer(v, a, b, c, u, length + cost48, routeFlags);
                     }
                 }
 
@@ -569,6 +593,7 @@ internal sealed unsafe partial class SupplySearch
                     var sourceZone = zoneRaw >= 0 ? (ushort)zoneRaw : (ushort)zoneOf[u];
                     if ((short)sourceZone >= 0)
                     {
+                        capture?.Naval(u, (byte*)zone, (byte*)zoneOf, (byte*)regionOf);
                         var sourceCapacity = unchecked(*(long*)(hub + 0x50) * navalMul) / 100000 + navalAdd;
                         var sourceFlag = flag != 0 || zoneRaw < 0;
                         if (!grouped)
@@ -648,6 +673,7 @@ internal sealed unsafe partial class SupplySearch
                 calls.Emplace12(work + 0x20, (byte*)&emplaced, predecessor.Hash, &province, &value);
             }
             *(int*)(work + 0x144) = settled;
+            capture?.Commit(work);
         }
 
         /// <summary>

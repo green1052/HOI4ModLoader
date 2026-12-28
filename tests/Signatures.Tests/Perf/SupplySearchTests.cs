@@ -479,7 +479,7 @@ public unsafe class SupplySearchTests
             SeaDistances = SeaSlot, HubCostA = Globals, HubCostB = Globals + 1, NavalMul = Globals + 2, NavalAdd = Globals + 3, NavalMin = Globals + 4,
         };
 
-        public bool Search(bool flagFirst) => SupplySearch.Search(Calls(flagFirst), Work, Graph, System, Start, Provinces);
+        public bool Search(bool flagFirst, SupplyWitness? witness = null) => SupplySearch.Search(Calls(flagFirst), Work, Graph, System, Start, Provinces, witness);
 
         /// <summary>The hubs of the two naval lists, in their order.</summary>
         public int NavalHubCount => List1Count + List2Count;
@@ -511,16 +511,23 @@ public unsafe class SupplySearchTests
 
         public void Dispose()
         {
+            // The maps and the list grew on their own: their buffers are read before the work goes back, as another may take its place at once.
+            var distances = *(byte**)(Work + 8);
+            var predecessors = *(byte**)(Work + 0x28);
+            var list = *(byte**)(Work + 0x148);
             foreach (var block in _blocks) NativeMemory.Free((void*)block);
-            // the maps and the list grew on their own
-            NativeMemory.Free(*(byte**)(Work + 8));
-            NativeMemory.Free(*(byte**)(Work + 0x28));
-            NativeMemory.Free(*(byte**)(Work + 0x148));
+            NativeMemory.Free(distances);
+            NativeMemory.Free(predecessors);
+            NativeMemory.Free(list);
         }
     }
 
-    /// <summary>A world from a seed, in the game's layout: values from small sets, so that ties are everywhere. A dense one has hundreds of provinces, each with up to 32 rail routes, so that a search offers more than 4096 nodes and the scratch grows while it runs.</summary>
-    private static World Make(int seed, bool dense = false)
+    /// <summary>
+    /// A world from a seed, in the game's layout: values from small sets, so that ties are everywhere. A dense one has
+    /// hundreds of provinces, each with up to 32 rail routes, so that a search offers more than 4096 nodes and the
+    /// scratch grows while it runs; a roomy one starts with wide hash maps, so that a search does not grow them.
+    /// </summary>
+    private static World Make(int seed, bool dense = false, bool roomy = false)
     {
         var random = new Random(seed);
         var w = new World { Provinces = dense ? random.Next(300, 900) : random.Next(6, 240) };
@@ -646,8 +653,10 @@ public unsafe class SupplySearchTests
             inner[total * Edge + 4] = 0xFF;
             var places = Enumerable.Range(0, total).ToArray();
             random.Shuffle(places);
+            var filled = 0;
             foreach (var place in places.Take(Math.Min(total, random.Next(0, dense ? 33 : 5))))
             {
+                filled++;
                 var edge = inner + place * Edge;
                 edge[4] = (byte)random.Next(1, 256);
                 // The fields the search reads are set here; the rest of the record stays random bytes.
@@ -675,6 +684,7 @@ public unsafe class SupplySearchTests
             *(byte**)(at + 0x18) = inner;
             *(int*)(at + 0x24) = innerMask;
             at[0x28] = (byte)innerMax;
+            *(int*)(at + 0x20) = filled;
             mapped++;
         }
         *(byte**)(w.Graph + 0xF0) = outer;
@@ -707,7 +717,7 @@ public unsafe class SupplySearchTests
         for (var map12 = 0; map12 < 2; map12++)
         {
             var header = w.Work + (map12 == 0 ? 0 : 0x20);
-            var mask = Pick(3, 7, 15);
+            var mask = roomy ? 1023 : Pick(3, 7, 15);
             var entry = map12 == 0 ? 24 : 12;
             *(byte**)(header + 8) = (byte*)NativeMemory.AllocZeroed((nuint)((mask + 1 + 8) * entry));
             *(int*)(header + 0x10) = 0;
@@ -865,6 +875,7 @@ public unsafe class SupplySearchTests
             *(byte**)(at + 0x18) = inner;
             *(int*)(at + 0x24) = own.Length - 1;
             at[0x28] = 0;
+            *(int*)(at + 0x20) = own.Length;
         }
         *(byte**)(w.Graph + 0xF0) = outer;
         *(int*)(w.Graph + 0xFC) = mask;
@@ -1066,6 +1077,164 @@ public unsafe class SupplySearchTests
         });
     }
 
+    // ---- the witness ----
+
+    /// <summary>What the game's rebuild hook keeps for a world: every province's rail map as it is.</summary>
+    private static void Tracks(World w)
+    {
+        var buckets = *(byte**)(w.Graph + 0xF0);
+        var mask = *(int*)(w.Graph + 0xFC);
+        for (var i = 0; i < mask + 1 + w.Graph[0x100]; i++)
+        {
+            var bucket = buckets + i * Outer;
+            if (bucket[4] is not 0 and not 0xFF) SupplyWitness.Recorded(*(int*)(bucket + 8), bucket + 0x10);
+        }
+    }
+
+    /// <summary>The first occupied route of the world's rail graph, or null when there is none.</summary>
+    private static byte* FirstRoute(World w)
+    {
+        var buckets = *(byte**)(w.Graph + 0xF0);
+        var mask = *(int*)(w.Graph + 0xFC);
+        for (var i = 0; i < mask + 1 + w.Graph[0x100]; i++)
+        {
+            var bucket = buckets + i * Outer;
+            if (bucket[4] is 0 or 0xFF) continue;
+            var edges = *(byte**)(bucket + 0x18);
+            for (var e = 0; e < *(int*)(bucket + 0x24) + 1; e++)
+                if (edges[e * Edge + 4] != 0) return edges + e * Edge;
+        }
+        return null;
+    }
+
+    private static readonly string[] Changes = ["allowance", "start", "hub", "capacity", "hops", "naval list", "zone", "system list", "rail map", "sea", "global"];
+
+    /// <summary>What a tick changes in a world, by name: each one is applied to the engine's world and to the oracle's alike.</summary>
+    private static void Change(World w, string what)
+    {
+        var route = FirstRoute(w);
+        switch (what)
+        {
+            case "allowance": w.Allow[0] ^= 1; break;
+            case "start": (*(long*)w.Start)--; break;
+            case "hub": if (w.HubCount > 0) (*(long*)(w.Hubs + 0x10))++; break;
+            case "capacity": if (route != null) (*(long*)(route + 0x80))--; break;
+            case "hops": if (route != null) route[0x1C]++; break;
+            case "naval list": if (w.List1Count > 0 && w.HubCount > 1) *(int*)(w.List1 + 4) = (*(int*)(w.List1 + 4) + 1) % w.HubCount; break;
+            case "zone": w.Zone[0] = (short)(w.Zone[0] >= 0 ? -1 : 0); break;
+            case "system list": if (*(int*)(w.System + 0x16C) > 0) (**(int**)(w.System + 0x160))++; break;
+            case "rail map": if (route != null) route[4] = 0; break;
+            case "sea": { var on = *(short**)(*w.SeaSlot + 0x2C0); on[0] = (short)(on[0] == 0 ? 1 : 0); break; }
+            case "global": w.Globals[0] ^= 1; break;
+            default: throw new ArgumentOutOfRangeException(nameof(what));
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WhatTheReplayWritesIsWhatTheGamesSearchWrites(bool flagFirst)
+    {
+        for (var seed = 0; seed < 300; seed++)
+        {
+            SupplyWitness.Hits = SupplyWitness.Misses = 0;
+            var witness = new SupplyWitness();
+            // The first search of the country runs and keeps what it read; the second, over the same world, is written again.
+            var first = Make(seed, roomy: true);
+            using var cleanFirst = first;
+            Tracks(first);
+            Assert.True(first.Search(flagFirst, witness), $"seed {seed}");
+            Assert.Equal(1, SupplyWitness.Misses);
+            var second = Make(seed, roomy: true);
+            using var cleanSecond = second;
+            second.System = first.System;
+            // The game has one sea distances object: both worlds read the first one's.
+            second.SeaSlot = first.SeaSlot;
+            Tracks(second);
+            Assert.True(second.Search(flagFirst, witness), $"seed {seed}");
+            Assert.True(SupplyWitness.Hits == 1, $"seed {seed}: the replay of an unchanged world missed");
+            var game = Make(seed, roomy: true);
+            using var cleanGame = game;
+            Game(game, flagFirst);
+            Same(game.Snapshot(), second.Snapshot(), $"seed {seed}, {(flagFirst ? "flag first" : "distance first")}");
+            // A third search finds the maps as the replay left them, not empty: the search runs, over what is there, as the game's does.
+            Assert.True(second.Search(flagFirst, witness));
+            Assert.Equal(2, SupplyWitness.Misses);
+            Game(game, flagFirst);
+            Same(game.Snapshot(), second.Snapshot(), $"seed {seed}, the third search");
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AChangedInputIsTheGamesSearchAgain(bool flagFirst)
+    {
+        foreach (var what in Changes)
+            for (var seed = 0; seed < 150; seed++)
+            {
+                SupplyWitness.Hits = SupplyWitness.Misses = 0;
+                var witness = new SupplyWitness();
+                var first = Make(seed, roomy: true);
+                using var cleanFirst = first;
+                Tracks(first);
+                Assert.True(first.Search(flagFirst, witness));
+                var second = Make(seed, roomy: true);
+                using var cleanSecond = second;
+                second.System = first.System;
+                second.SeaSlot = first.SeaSlot;
+                Tracks(second);
+                Change(second, what);
+                var game = Make(seed, roomy: true);
+                using var cleanGame = game;
+                Change(game, what);
+                Assert.True(second.Search(flagFirst, witness), $"{what}, seed {seed}");
+                // The first search missed; the second is a replay only where the change was nothing (a world without the thing changed).
+                Assert.Equal(2, SupplyWitness.Hits + SupplyWitness.Misses);
+                Game(game, flagFirst);
+                Same(game.Snapshot(), second.Snapshot(), $"{what}, seed {seed}");
+            }
+    }
+
+    [Fact]
+    public void SeveralCountriesKeepTheirOwnWitnessOnSeveralThreads()
+    {
+        SupplyWitness.Hits = SupplyWitness.Misses = 0;
+        var witness = new SupplyWitness();
+        // The game has one rail graph: every thread's world is built from the same seed, as copies of one map are, and
+        // differs in its addresses. All are made before any search, so no address is used twice.
+        var worlds = Enumerable.Range(0, 48).Select(_ => (First: Make(7, roomy: true), Second: Make(7, roomy: true), Game: Make(7, roomy: true))).ToArray();
+        try
+        {
+            Parallel.For(0, worlds.Length, i =>
+            {
+                var (first, second, game) = worlds[i];
+                var flagFirst = i % 2 == 0;
+                second.System = first.System;
+                second.SeaSlot = first.SeaSlot;
+                Tracks(first);
+                Tracks(second);
+                Assert.True(first.Search(flagFirst, witness));
+                Assert.True(second.Search(flagFirst, witness));
+                Game(game, flagFirst);
+                Same(game.Snapshot(), second.Snapshot(), $"country {i}");
+            });
+        }
+        finally { foreach (var (first, second, game) in worlds) { first.Dispose(); second.Dispose(); game.Dispose(); } }
+        Assert.Equal(48, SupplyWitness.Hits);
+    }
+
+    [Fact]
+    public void TheWitnessHooksAreInTheInstalledExe()
+    {
+        var image = Exe.Value;
+        foreach (var pattern in new[] { Performance.Signatures.SupplyRebuildHubRail, Performance.Signatures.SupplyUpdate })
+        {
+            var at = image.FindAll(pattern)[0];
+            Assert.True(image.InCode(at, 16));
+            Assert.Equal(at, image.Function(at).Begin);
+        }
+    }
     [Fact]
     public void TheEngineFindsTheGameFunctionsInTheInstalledExe()
     {

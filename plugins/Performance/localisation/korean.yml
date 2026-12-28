@@ -81,3 +81,5 @@
     com.green1052.perf.SupplyMotorization.desc:0 "나라의 기계화 정도를 두 번씩 하나하나 찾는 대신 네 항목씩 한 번에 찾습니다."
     com.green1052.perf.SupplySearch:0 "보급 경로 탐색 엔진"
     com.green1052.perf.SupplySearch.desc:0 "허브 표와 해역별로 묶은 해상 경로를 써서 보급 경로를 찾으며, 결과는 게임과 같습니다."
+    com.green1052.perf.SupplyWitness:0 "보급 경로 탐색 재사용"
+    com.green1052.perf.SupplyWitness.desc:0 "나라의 지난 보급 경로 탐색이 읽었던 모든 것이 그대로일 때, 그 결과를 다시 써 넣습니다."

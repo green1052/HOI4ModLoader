@@ -60,7 +60,11 @@ public class Performance : Plugin
         if (Config.Bind("Sim", "HeapSift", true, "Moves a heap's entries up over the one sifting down once, instead of swapping it down level by level."))
             new HeapSift().Install(Log);
         if (Config.Bind("Sim", "SupplySearch", true, "Runs the supply search over a table of hubs and naval routes grouped by sea region, with the game's own results."))
-            new SupplySearch().Install(Log);
+        {
+            var witness = Config.Bind("Sim", "SupplyWitness", true, "Writes a country's last supply search out again when everything that search read is still the same.") ? new SupplyWitness() : null;
+            witness?.Install(Log);
+            new SupplySearch().Install(Log, witness);
+        }
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
