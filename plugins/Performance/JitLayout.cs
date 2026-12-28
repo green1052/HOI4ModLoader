@@ -34,24 +34,31 @@ internal sealed unsafe class JitLayout
     internal nint FormulaEvaluation, ScopeGuardConstructor, ScopeGuardDestructor, ScriptedValue;
 
     /// <summary>Reads everything; throws when the game's code is not shaped as expected.</summary>
-    internal static JitLayout Resolve()
+    internal static JitLayout Resolve() => Resolve(Image.Game);
+
+    /// <summary>Reads everything from <paramref name="image"/> (the running game, or hoi4.exe mapped as data by the tests); throws when its code is not shaped as expected.</summary>
+    internal static JitLayout Resolve(Image image)
     {
+        nint Find(string pattern) => image.FindAll(pattern)[0];
+        nint Slot(nint vtable, int index) => image.Pointer(vtable + index * 8); // as linked: the tests map the exe elsewhere than it prefers
         var g = new JitLayout
         {
-            And = Sig.Find(Signatures.AndTrigger), Nor = Sig.Find(Signatures.NorTrigger), Or = Sig.Find(Signatures.OrTrigger),
-            Evaluation = Sig.Find(Signatures.TriggerEvaluation), CountryOfTag = Sig.Function(Sig.Find(Signatures.CountryOfTag)).Begin,
-            AlwaysFalse = Slot(Sig.VTable(Signatures.AndTriggerClass), 2), Scripted = Slot(Sig.VTable(Signatures.ScriptedTriggerClass), 22),
-            Tag = Slot(Sig.VTable(Signatures.TagTriggerClass), 22), OriginalTag = Slot(Sig.VTable(Signatures.OriginalTagTriggerClass), 22),
-            IsNeighbor = Slot(Sig.VTable(Signatures.IsNeighborTriggerClass), 22), HasWarWith = Slot(Sig.VTable(Signatures.HasWarWithTriggerClass), 22),
-            IsMajor = Slot(Sig.VTable(Signatures.IsMajorTriggerClass), 22), HasGovernment = Slot(Sig.VTable(Signatures.HasGovernmentTriggerClass), 22),
-            HasTechnology = Slot(Sig.VTable(Signatures.HasTechnologyTriggerClass), 22), HasIdea = Slot(Sig.VTable(Signatures.HasIdeaTriggerClass), 22),
+            And = Find(Signatures.AndTrigger), Nor = Find(Signatures.NorTrigger), Or = Find(Signatures.OrTrigger),
+            Evaluation = Find(Signatures.TriggerEvaluation), CountryOfTag = image.Function(Find(Signatures.CountryOfTag)).Begin,
+            AlwaysFalse = Slot(image.VTable(Signatures.AndTriggerClass), 2), Scripted = Slot(image.VTable(Signatures.ScriptedTriggerClass), 22),
+            Tag = Slot(image.VTable(Signatures.TagTriggerClass), 22), OriginalTag = Slot(image.VTable(Signatures.OriginalTagTriggerClass), 22),
+            IsNeighbor = Slot(image.VTable(Signatures.IsNeighborTriggerClass), 22), HasWarWith = Slot(image.VTable(Signatures.HasWarWithTriggerClass), 22),
+            IsMajor = Slot(image.VTable(Signatures.IsMajorTriggerClass), 22), HasGovernment = Slot(image.VTable(Signatures.HasGovernmentTriggerClass), 22),
+            HasTechnology = Slot(image.VTable(Signatures.HasTechnologyTriggerClass), 22), HasIdea = Slot(image.VTable(Signatures.HasIdeaTriggerClass), 22),
         };
-        // CCountryTag::GetCountry: mov rdi,[game state] ... mov rax,[rdi+countries]; mov rax,[rax+rcx*8]. The index comes from its callee's mov eax,[rax+rdx*4] after mov rax,[rcx+tag table].
+        // CCountryTag::GetCountry: mov rdi,[game state] ... mov rax,[rdi+countries]; mov rax,[rax+rcx*8]. The index comes from its callee's mov eax,[rax+rdx*4]
+        // after mov rax,[rcx+tag table], at +0xB8: the callee checks two logging flags first.
         g.GameState = Rip(g.CountryOfTag, [0x48, 0x8B, 0x3D], 0x140);
         g.Countries = Field(g.CountryOfTag, [0x48, 0x8B, 0x87], 0x140);
-        g.TagToIndex = Field(Callee(g.CountryOfTag, 0x100, 0x120, [0x40, 0x53, 0x48, 0x83, 0xEC, 0x30]), [0x48, 0x8B, 0x81], 0x30);
+        g.TagToIndex = Field(Callee(image, g.CountryOfTag, 0x100, 0x120, [0x40, 0x53, 0x48, 0x83, 0xEC, 0x30]), [0x48, 0x8B, 0x81], 0xC0);
+        if (g.TagToIndex == 0 || g.Countries == 0) throw new InvalidOperationException("the country lookup does not show the game state's tag table and country array");
         g.TlsIndex = ThreadLocal(g.CountryOfTag);
-        g.CountryTags = Rip(Sig.Find(Signatures.TagFromText), [0x48, 0x8B, 0x0D], 0x20);
+        g.CountryTags = Rip(Find(Signatures.TagFromText), [0x48, 0x8B, 0x0D], 0x20);
         // The trigger evaluation's `cmp byte [flag],0` (trigger logging), and the one in the function it calls first (the profiler).
         const int logCompare = 0x68, profilerCall = 0x3F;
         var evaluation = (byte*)g.Evaluation;
@@ -64,12 +71,12 @@ internal sealed unsafe class JitLayout
         g.ProfilingFlag = profiler + 0x2A + *(int*)(profiler + 0x25);
 
         // has_technology: the country's technology list is a getter (mov rax,[rcx+d]; ret), the technology is found by movsxd r8,[rdx+id] with the list's count and entries, and the entry's status is compared with 4.
-        var lookup = Callee(g.HasTechnology, 0x40, 0x80, [0x48, 0x83, 0xEC, 0x38, 0x4C, 0x63, 0x42]);
-        g.CountryTechnology = Field(Callee(g.HasTechnology, 0x30, 0x60, [0x48, 0x8B, 0x81]), [0x48, 0x8B, 0x81], 8);
+        var lookup = Callee(image, g.HasTechnology, 0x40, 0x80, [0x48, 0x83, 0xEC, 0x38, 0x4C, 0x63, 0x42]);
+        g.CountryTechnology = Field(Callee(image, g.HasTechnology, 0x30, 0x60, [0x48, 0x8B, 0x81]), [0x48, 0x8B, 0x81], 8);
         g.TechnologyId = *(sbyte*)(lookup + 3);
         g.TechnologyCount = Field(lookup, [0x3B, 0x81], 0x40);
         g.TechnologyEntries = Field(lookup, [0x48, 0x8B, 0x81], 0x40);
-        g.TechnologyStatus = Field(g.HasTechnology, [0x83, 0xB8], 0x100);
+        g.TechnologyStatus = Field(g.HasTechnology, [0x83, 0xB8], 0x100, 4); // not the list's own count, compared with 0 before the lookup
         if (g.CountryTechnology is < 0x100 or > 0x4000 || g.TechnologyId is < 0x10 or > 0x200 || g.TechnologyEntries < 0x20 || g.TechnologyCount != g.TechnologyEntries + 0xC || g.TechnologyStatus < 0x40)
             throw new InvalidOperationException("has_technology does not show the technology list's fields as expected");
 
@@ -81,10 +88,10 @@ internal sealed unsafe class JitLayout
             if (code[i] != 0xE8) continue;
             var target = g.HasIdea + i + 5 + *(int*)(code + i + 1);
             if (target == g.CountryOfTag) break;
-            if (Image.Game.InCode(target, 1)) g.IdeaIsCharacter = target;
+            if (image.InCode(target, 1)) g.IdeaIsCharacter = target;
         }
         if (g.IdeaDatabase == 0 || g.IdeaIsCharacter == 0) throw new InvalidOperationException("has_idea does not show the ideas' database and its token check");
-        ForFormulas(g);
+        ForFormulas(image, g);
         return g;
     }
 
@@ -92,22 +99,22 @@ internal sealed unsafe class JitLayout
     internal static JitLayout ForFormulas()
     {
         var g = new JitLayout();
-        ForFormulas(g);
+        ForFormulas(Image.Game, g);
         return g;
     }
 
     // The formula's evaluation calls the scope guard's constructor first and its destructor last.
-    private static void ForFormulas(JitLayout g)
+    private static void ForFormulas(Image image, JitLayout g)
     {
-        g.FormulaEvaluation = Sig.Find(Signatures.FormulaEvaluation);
-        g.ScriptedValue = Sig.Find(Signatures.ScriptedValue);
+        g.FormulaEvaluation = image.FindAll(Signatures.FormulaEvaluation)[0];
+        g.ScriptedValue = image.FindAll(Signatures.ScriptedValue)[0];
         nint first = 0;
         var code = (byte*)g.FormulaEvaluation;
         for (var i = 0; i + 5 < 0x240; i++)
         {
             if (code[i] != 0xE8) continue;
             var target = g.FormulaEvaluation + i + 5 + *(int*)(code + i + 1);
-            if (!Image.Game.InCode(target, 1)) continue;
+            if (!image.InCode(target, 1)) continue;
             if (first == 0) first = target;
             g.ScopeGuardDestructor = target;
         }
@@ -115,8 +122,6 @@ internal sealed unsafe class JitLayout
         if (first == 0 || first == g.ScopeGuardDestructor || first == g.ScriptedValue || g.ScopeGuardDestructor == g.ScriptedValue)
             throw new InvalidOperationException("the formula's evaluation does not show its scope guard");
     }
-
-    private static nint Slot(nint vtable, int index) => *(nint*)(vtable + index * 8);
 
     /// <summary>The address a rip-relative <paramref name="opcode"/> names (<c>mov reg,[rip+disp]</c>) within <paramref name="within"/> bytes of <paramref name="at"/>. 0 when there is none.</summary>
     private static nint Rip(nint at, byte[] opcode, int within)
@@ -127,25 +132,28 @@ internal sealed unsafe class JitLayout
         return 0;
     }
 
-    /// <summary>The displacement of the memory operand after <paramref name="opcode"/> (<c>mov/cmp reg,[base+disp32]</c>) within <paramref name="within"/> bytes of <paramref name="at"/>. 0 when there is none.</summary>
-    private static int Field(nint at, byte[] opcode, int within)
+    /// <summary>
+    /// The displacement after <paramref name="opcode"/> (<c>mov/cmp reg,[base+disp32]</c>: its last byte is that ModRM) within
+    /// <paramref name="within"/> bytes of <paramref name="at"/>, followed by the byte <paramref name="then"/> (-1: whatever). 0 when there is none.
+    /// </summary>
+    private static int Field(nint at, byte[] opcode, int within, int then = -1)
     {
         var code = new ReadOnlySpan<byte>((void*)at, within);
-        for (var i = 0; i + opcode.Length + 5 <= code.Length; i++)
-            if (code.Slice(i, opcode.Length).SequenceEqual(opcode) && (code[i + opcode.Length] & 0xC0) == 0x80 && (code[i + opcode.Length] & 7) is not (4 or 5))
-                return MemoryMarshal.Read<int>(code[(i + opcode.Length + 1)..]);
+        for (var i = 0; i + opcode.Length + 4 <= code.Length; i++)
+            if (code.Slice(i, opcode.Length).SequenceEqual(opcode) && (then < 0 || i + opcode.Length + 4 < code.Length && code[i + opcode.Length + 4] == then))
+                return MemoryMarshal.Read<int>(code[(i + opcode.Length)..]);
         return 0;
     }
 
     /// <summary>The first function called from [<paramref name="from"/>, <paramref name="to"/>) of <paramref name="at"/>'s code that begins with <paramref name="begins"/>. 0 when there is none.</summary>
-    private static nint Callee(nint at, int from, int to, byte[] begins)
+    private static nint Callee(Image image, nint at, int from, int to, byte[] begins)
     {
         var code = new ReadOnlySpan<byte>((void*)at, to);
         for (var i = from; i + 5 <= code.Length; i++)
         {
             if (code[i] != 0xE8) continue;
             var target = at + i + 5 + MemoryMarshal.Read<int>(code[(i + 1)..]);
-            if (Image.Game.InCode(target, begins.Length) && new ReadOnlySpan<byte>((void*)target, begins.Length).SequenceEqual(begins)) return target;
+            if (image.InCode(target, begins.Length) && new ReadOnlySpan<byte>((void*)target, begins.Length).SequenceEqual(begins)) return target;
         }
         return 0;
     }
