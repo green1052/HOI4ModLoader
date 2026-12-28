@@ -91,5 +91,8 @@ public class Performance : Plugin
         // The diplomacy's fast answers take the compiled triggers' layout for the game state and the country lookup.
         if (Config.Bind("Sim", "Diplomacy", true, "Looks for a special relation through the tag table directly, and says no at once to access and war goal questions whose lists are empty."))
             new Diplomacy().Install(Log);
+        // The variables' names take the compiled triggers' layout for the game state and the tag manager.
+        if (Config.Bind("Sim", "VariableNames", true, "Builds a variable's name, its prefix and its index included, in one string on the stack instead of five."))
+            new VariableName().Install(Log);
     }
 }

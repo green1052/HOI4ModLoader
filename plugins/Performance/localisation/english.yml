@@ -85,3 +85,5 @@
     com.green1052.perf.TechSharing.desc:0 "Counts a technology sharing group's researched members by walking the game's tables instead of asking the game for each."
     com.green1052.perf.Diplomacy:0 "Diplomacy fast answers"
     com.green1052.perf.Diplomacy.desc:0 "Looks for a special relation through the tag table directly, and says no at once to access and war goal questions whose lists are empty."
+    com.green1052.perf.VariableNames:0 "Variable names in one string"
+    com.green1052.perf.VariableNames.desc:0 "Builds a variable's name, its prefix and its index included, in one string on the stack instead of five."
