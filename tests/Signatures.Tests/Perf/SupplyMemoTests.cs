@@ -44,7 +44,8 @@ public unsafe class SupplyMemoTests
         }
         // The game state's object at +8 (its table pointer is the game state's +8): the first call gives the province.
         var table = (nint*)NativeMemory.Alloc(8);
-        var game = (byte*)NativeMemory.AllocZeroed(0x10);
+        // 0x48, not the game state's 0x10: the test writes the tag table's pointer at +0x40, which has to be inside the block.
+        var game = (byte*)NativeMemory.AllocZeroed(0x48);
         table[0] = (nint)(delegate* unmanaged<byte*, int, byte*>)&ProvinceOf;
         *(nint*)(game + 8) = (nint)table;
         state = (byte**)NativeMemory.AllocZeroed(8);
