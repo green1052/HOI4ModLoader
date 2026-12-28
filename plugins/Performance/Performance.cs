@@ -84,7 +84,10 @@ public class Performance : Plugin
         new SupplyMath().Install(Log, Config.Bind("Sim", "SupplySeries", true, "Adds up a supply score's falling steps at once instead of 100000 of the amount at a time."),
             Config.Bind("Sim", "SupplyMotorization", true, "Looks for a country's motorization four entries at a time instead of twice one by one."));
         // The pathfinders read the same layout for the game state, and watch the game world from the frames and the ticks.
-        new Pathfind().Install(Log, frames, Config.Bind("Sim", "NavalAStar", true, "Searches a fleet's way over the sea with what the thread keeps from the last search, and takes a way found this hour again."),
-            Config.Bind("Sim", "StateAStar", true, "Searches a way from state to state with what the thread keeps from the last search, without starts on other land."));
+        new Pathfind().Install(Log, frames, Config.Bind("Sim", "NavalAStar", true, "Searches a fleet's way over the sea with what the thread keeps from the last search."),
+            Config.Bind("Sim", "StateAStar", true, "Searches a way from state to state with what the thread keeps from the last search."),
+            Config.Bind("Sim", "NavalPathOpt", true, "Refuses a fleet's way at once when its waters do not touch, its goal cannot be entered or nothing lies before the goal."),
+            Config.Bind("Sim", "NavalPathMemo", true, "Takes a fleet's way found this hour again while its ports are there, and refuses a goal in a region the start's cannot reach."),
+            Config.Bind("Sim", "StatePathOpt", true, "Refuses a way from state to state at once when the start lies on other land than the goal's, and makes the game's passes check itself."));
     }
 }

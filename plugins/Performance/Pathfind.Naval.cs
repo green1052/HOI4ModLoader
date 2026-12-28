@@ -297,7 +297,7 @@ internal sealed unsafe partial class Pathfind
         map.Ports = ports != null ? *(byte**)(ports + 0x28) : null;
         map.PortMask = ports != null ? *(int*)(ports + 0x34) : -1;
         map.PortsEnd = map.Ports != null && map.PortMask >= 0 ? map.Ports + (map.PortMask + 1 + ports[0x38]) * 0x18 : null;
-        Naval(map, (byte*)ctx, *(int*)(start + Id), *(int*)(goal + Id), outPath, Volatile.Read(ref _hour), Volatile.Read(ref _session), calls);
+        Naval(map, (byte*)ctx, *(int*)(start + Id), *(int*)(goal + Id), outPath, Volatile.Read(ref _hour), Volatile.Read(ref _session), calls, _navalRefusals, _navalMemory);
     }
 
     /// <summary>
@@ -359,9 +359,11 @@ internal sealed unsafe partial class Pathfind
     /// The game's own search from province <paramref name="start"/> to <paramref name="goal"/>: least estimated cost first, every edge of
     /// the thread's graph checked for its canal, its region and its port as the game checks them. Waters that do not touch, a goal
     /// that cannot be entered and a goal in a region the start's cannot reach are refused without a search; a path found this hour is
-    /// taken again while its ports are still there. Whether a path was written to <paramref name="outPath"/>.
+    /// taken again while its ports are still there. Whether a path was written to <paramref name="outPath"/>. Without
+    /// <paramref name="refusals"/> only a land goal without a port is refused; without <paramref name="memory"/> every
+    /// canal is asked of the game and nothing is taken again.
     /// </summary>
-    internal static bool Naval(NavalMap map, byte* ctx, int start, int goal, nint outPath, ulong hour, ulong session, NavalCalls calls)
+    internal static bool Naval(NavalMap map, byte* ctx, int start, int goal, nint outPath, ulong hour, ulong session, NavalCalls calls, bool refusals = true, bool memory = true)
     {
         var ng = _graph ??= new Graph();
         if (ng.Keys != map.Provs || ng.Number != map.Count || ng.SeaObject != map.Distances || ng.First != map.Provs[0] || ng.Session != session)
@@ -377,7 +379,7 @@ internal sealed unsafe partial class Pathfind
         var access = regions ? *(byte**)(*(nint*)ctx + 0xB0) : null;
         int width = *(int*)(map.Distances + 0x40), half = width / 2;
         var ports = map.Ports != null && map.PortMask >= 0;
-        var mask = !ng.CanalOverflow;
+        var mask = memory && !ng.CanalOverflow;
         uint canals = 0;
         if (mask)
             for (var c = 0; c < ng.CanalCount; c++)
@@ -393,16 +395,19 @@ internal sealed unsafe partial class Pathfind
         }
         bool Enterable(int v) => !Closed(provs[v].Region, provs[v].RegionId) && (provs[v].Land == 0 || Port(v));
 
-        if (ng.Sea[start] != ng.Sea[goal]) return false;
-        if (!Enterable(goal)) return false;
-        if (ng.Symmetric)
+        if (refusals)
         {
-            // Every edge is there both ways: a goal with no enterable province before it has no path.
-            var last = provs[goal];
-            var before = false;
-            for (var k = 0u; k < last.Edges && !before; k++)
-                if (Canal(edges[last.Begin + k]) && (edges[last.Begin + k].To == start || Enterable(edges[last.Begin + k].To))) before = true;
-            if (!before) return false;
+            if (ng.Sea[start] != ng.Sea[goal]) return false;
+            if (!Enterable(goal)) return false;
+            if (ng.Symmetric)
+            {
+                // Every edge is there both ways: a goal with no enterable province before it has no path.
+                var last = provs[goal];
+                var before = false;
+                for (var k = 0u; k < last.Edges && !before; k++)
+                    if (Canal(edges[last.Begin + k]) && (edges[last.Begin + k].To == start || Enterable(edges[last.Begin + k].To))) before = true;
+                if (!before) return false;
+            }
         }
         else if (provs[goal].Land != 0 && !Port(goal)) return false;
 
@@ -451,7 +456,7 @@ internal sealed unsafe partial class Pathfind
             }
         }
 
-        if (regions && ng.RegionsValid)
+        if (memory && regions && ng.RegionsValid)
         {
             bool startLand = provs[start].Land != 0, goalLand = provs[goal].Land != 0;
             var seaStart = startLand ? provs[start].PortSea : start;

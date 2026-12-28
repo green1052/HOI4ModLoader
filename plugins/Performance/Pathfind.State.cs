@@ -109,7 +109,7 @@ internal sealed unsafe partial class Pathfind
             States = *(byte***)(gs + 0x2C8), Count = *(int*)(gs + 0x2D4), Distances = *(byte**)_seaDist,
             TagToIndex = *(int**)(gs + _game.TagToIndex), Countries = *(byte***)(gs + _game.Countries), Passes = _passes,
         };
-        return State(ref w, starts, count, target, outPath, maxStateId, maxDepth, predCtx, edgePred, Volatile.Read(ref _session), (delegate* unmanaged<Node40*, nint, int, void>)_reconstruct)
+        return State(ref w, starts, count, target, outPath, maxStateId, maxDepth, predCtx, edgePred, Volatile.Read(ref _session), (delegate* unmanaged<Node40*, nint, int, void>)_reconstruct, _stateRefusals)
             ? (byte)1 : (byte)0;
     }
 
@@ -159,20 +159,21 @@ internal sealed unsafe partial class Pathfind
     /// The game's own search from the states in <paramref name="starts"/> to <paramref name="target"/>: least estimated cost first, each
     /// step 100000 and the estimate the distance to the target; a state is gone over once, and not deeper than
     /// <paramref name="maxDepth"/>. Starts on other land than the target's, and a target the context's two countries may not
-    /// enter, end the search before it begins. Whether a way was written to <paramref name="outPath"/>.
+    /// enter, end the search before it begins. Without <paramref name="refusals"/> the passes check is the game's own, called
+    /// for every step. Whether a way was written to <paramref name="outPath"/>.
     /// </summary>
     internal static bool State(ref StateWorld w, nint starts, int count, nint target, nint outPath, int maxStateId, int maxDepth, nint predCtx, nint edgePred, ulong session,
-        delegate* unmanaged<Node40*, nint, int, void> reconstruct)
+        delegate* unmanaged<Node40*, nint, int, void> reconstruct, bool refusals = true)
     {
         var tls = _states ??= new StateScratch();
         var states = w.States;
         var stateCount = w.Count;
         var first = states != null && stateCount > 1 ? states[1] : null;
         var firstDefinition = first != null ? *(byte**)(first + Definition) : null;
-        if (tls.LandKeys != states || tls.LandCount != stateCount || tls.LandFirst != first || tls.LandDefinition != firstDefinition || tls.LandSession != session)
+        if (refusals && (tls.LandKeys != states || tls.LandCount != stateCount || tls.LandFirst != first || tls.LandDefinition != firstDefinition || tls.LandSession != session))
             Shared(tls, states, stateCount, first, firstDefinition, session);
         var targetId = *(int*)(target + StateId);
-        var land = tls.LandValid && targetId >= 0 && targetId < stateCount;
+        var land = refusals && tls.LandValid && targetId >= 0 && targetId < stateCount;
         var targetLand = land ? tls.Land[targetId] : 0u;
         // The starting states: the array of their pointers is behind the first pointer.
         var begin = *(byte***)starts;
@@ -189,7 +190,7 @@ internal sealed unsafe partial class Pathfind
         if (land && matching == 0) return false;
 
         // The game's own passes check, made here: each country's answer is kept for the search.
-        var inline = predCtx != 0 && edgePred == w.Passes;
+        var inline = refusals && predCtx != 0 && edgePred == w.Passes;
         uint t1 = 0, t2 = 0;
         var i1 = 0;
         var i2 = 0;

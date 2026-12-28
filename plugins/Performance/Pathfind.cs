@@ -13,6 +13,8 @@ namespace Performance;
 internal sealed unsafe partial class Pathfind
 {
     private static JitLayout _game = null!;
+    // What the searches refuse at once and what they take again, each on its own setting.
+    private static bool _navalRefusals, _navalMemory, _stateRefusals;
     private static nint _seaDist, _passes, _reconstruct;
     private static NavalCalls _calls;
     private static ulong _session = 2, _hour = 1;
@@ -22,8 +24,11 @@ internal sealed unsafe partial class Pathfind
     private IHook<StateFn>? _state;
 
     /// <summary>Installs the two pathfinders, each on its own: one whose code is not as expected stays off.</summary>
-    internal void Install(Logger log, Frames frames, bool naval, bool state)
+    internal void Install(Logger log, Frames frames, bool naval, bool state, bool navalRefusals, bool navalMemory, bool stateRefusals)
     {
+        _navalRefusals = navalRefusals;
+        _navalMemory = navalMemory;
+        _stateRefusals = stateRefusals;
         Part.Try(log, "the game's layout for the pathfinders", () => _game = TriggerJit.Game ?? JitLayout.Resolve());
         if (_game == null) return;
         if (naval) Part.Try(log, "the navy's pathfinder", () =>

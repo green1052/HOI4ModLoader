@@ -227,12 +227,12 @@ public unsafe class PathfindTests
         Assert.True(Pathfind.Naval(map, sea.Ctx(true), 0, 5, 0, 7, 2, calls));
         Assert.Equal(new[] { 0, 1, 4, 5 }, _path);
         Assert.Equal(searches + 1, Pathfind.Searches);
-        // The same hour: the goal is still asked about (twice), then the path is taken again without a search.
+        // The same hour: the goal is still asked about (twice: itself and the path's last land), then the path is taken again without a search.
         _asks = 0;
         Assert.True(Pathfind.Naval(map, sea.Ctx(true), 0, 5, 0, 7, 2, calls));
         Assert.Equal(new[] { 0, 1, 4, 5 }, _path);
         Assert.Equal(searches + 1, Pathfind.Searches);
-        Assert.Equal(3, _asks);
+        Assert.Equal(2, _asks);
         // A new hour: searched for again.
         Assert.True(Pathfind.Naval(map, sea.Ctx(true), 0, 5, 0, 8, 2, calls));
         Assert.Equal(new[] { 0, 1, 4, 5 }, _path);
@@ -242,6 +242,49 @@ public unsafe class PathfindTests
         Assert.Equal(searches + 3, Pathfind.Searches);
         Assert.True(Pathfind.Naval(map, sea.Ctx(true), 0, 5, 0, 8, 4, calls));
         Assert.Equal(searches + 3, Pathfind.Searches);
+    }
+
+    [Fact]
+    public void WithoutTheRefusalsWhatCannotBeReachedIsSearchedFor()
+    {
+        using var sea = new Sea();
+        sea.Put(1, 2, 99, 250000, 0);                     // the edge 1 → 4 leads nowhere: 4 and 5 are other waters
+        var map = sea.Map(-1);
+        var calls = new Pathfind.NavalCalls(&CanalOk, &HasPort, &NavalReconstruct);
+        var searches = Pathfind.Searches;
+        // Another game world than the other tests': the graph is taken over, not kept from them.
+        Assert.False(Pathfind.Naval(map, sea.Ctx(true), 1, 5, 0, 1, 3, calls));
+        Assert.False(Pathfind.Naval(map, sea.Ctx(true), 1, 3, 0, 1, 3, calls)); // a goal in a region closed to the fleet
+        Assert.Equal(searches, Pathfind.Searches); // both refused without a search
+        Assert.False(Pathfind.Naval(map, sea.Ctx(true), 1, 5, 0, 1, 3, calls, refusals: false));
+        Assert.Equal(searches + 1, Pathfind.Searches); // other waters: searched for and not found
+        Assert.False(Pathfind.Naval(map, sea.Ctx(true), 1, 3, 0, 1, 3, calls, memory: false));
+        Assert.Equal(searches + 1, Pathfind.Searches); // the closed region is still looked at before the search
+        Assert.False(Pathfind.Naval(map, sea.Ctx(true), 1, 3, 0, 1, 3, calls, refusals: false, memory: false));
+        Assert.Equal(searches + 2, Pathfind.Searches); // searched for, and not found all the same
+    }
+
+    [Fact]
+    public void WithoutTheMemoryNothingIsTakenAgainAndNoRegionIsLookedAtBeforeTheSearch()
+    {
+        using var sea = new Sea();
+        var map = sea.Map(-1);
+        var calls = new Pathfind.NavalCalls(&CanalOk, &HasPort, &NavalReconstruct);
+        var searches = Pathfind.Searches;
+        Assert.True(Pathfind.Naval(map, sea.Ctx(true), 0, 5, 0, 11, 2, calls, memory: false));
+        Assert.True(Pathfind.Naval(map, sea.Ctx(true), 0, 5, 0, 11, 2, calls, memory: false));
+        Assert.Equal(searches + 2, Pathfind.Searches); // the same hour: searched for again all the same
+        Assert.True(Pathfind.Naval(map, sea.Ctx(true), 0, 5, 0, 11, 2, calls));
+        Assert.True(Pathfind.Naval(map, sea.Ctx(true), 0, 5, 0, 11, 2, calls));
+        Assert.Equal(searches + 3, Pathfind.Searches); // with the memory the second is taken again
+        using var cut = new Sea();
+        cut.In(2, 1);
+        cut.In(4, 2);
+        cut.Put(1, 2, 99, 250000, 0);                    // the only sea route from 1 to 4 leads over 2, in a closed region
+        cut.Link(2, 0, 4, 100000, 0);
+        map = cut.Map(-1);
+        Assert.False(Pathfind.Naval(map, cut.Ctx(true), 1, 4, 0, 11, 2, calls, memory: false));
+        Assert.Equal(searches + 4, Pathfind.Searches); // found by the search, not before it
     }
 
     [Fact]
@@ -402,6 +445,20 @@ public unsafe class PathfindTests
         land.OwnedBy(3);                                   // the owner is one of the two asking
         Assert.True(Pathfind.State(ref w, land.Starts(1), 1, target, 1, 8, 0, ctx, w.Passes, 2, &StateReconstruct));
         Assert.Equal(new[] { 1, 2, 3, 4, 5 }, _path);
+    }
+
+    [Fact]
+    public void WithoutTheRefusalsTheStateSearchAsksTheGamesOwnCheckForEveryStep()
+    {
+        using var land = new Land();
+        var w = land.World();
+        var target = (nint)land.States[5];
+        _asks = 0;
+        Assert.True(Pathfind.State(ref w, land.Starts(1), 1, target, 1, 8, 0, land.Ctx(), AskedCheck, 2, &StateReconstruct, refusals: false));
+        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, _path);
+        Assert.Equal(4, _asks); // a context there, but the game's own check is asked for every step
+        Assert.False(Pathfind.State(ref w, land.Starts(6), 1, target, 1, 8, 0, land.Ctx(), AskedCheck, 2, &StateReconstruct, refusals: false)); // other land: searched for
+        Assert.Equal(5, _asks);
     }
 
     [Fact]
