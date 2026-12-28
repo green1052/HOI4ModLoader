@@ -8,13 +8,17 @@ namespace Performance;
 /// A variable map is a Robin-Hood hash map of 48-byte buckets over the variables' names. Its own Find hashes the name,
 /// then walks from the name's place while the buckets' probe lengths hold, comparing each name's length and then its
 /// bytes through a call. Find, HasVar and GetVar are answered by one probe instead: FNV-1a over the name, the length
-/// first, then the bytes of a name read straight from its bucket or from its heap buffer.
+/// first, then the bytes of a name read straight from its bucket or from its heap buffer. The write side (TryEmplace
+/// and InsertOrGet) probes the same way and lets the game's own code insert only what is missing, noting where it
+/// went while the map is the thread's temporary variable map.
 /// </summary>
 internal static unsafe class VarMap
 {
     [Function(CallingConventions.Microsoft)] internal delegate nint FindFn(nint map, nint outIterator, nint key);
     [Function(CallingConventions.Microsoft)] internal delegate byte HasVarFn(nint vmap, nint key);
     [Function(CallingConventions.Microsoft)] internal delegate nint GetVarFn(nint vmap, nint @out, nint key, long fallback);
+    [Function(CallingConventions.Microsoft)] internal delegate nint TryEmplaceFn(nint map, nint outResult, uint hash, nint key, nint fallback);
+    [Function(CallingConventions.Microsoft)] internal delegate nint InsertOrGetFn(nint vmap, nint key, long fallback);
 
     internal const uint Basis = 0x811C9DC5, Prime = 0x01000193;
     internal const int Bucket = 0x30, MapAt = 0x10, NameLength = 0x18, NameCapacity = 0x20, Value = 0x28;
@@ -22,6 +26,8 @@ internal static unsafe class VarMap
     private static IHook<FindFn>? _find;
     private static IHook<HasVarFn>? _has;
     private static IHook<GetVarFn>? _get;
+    internal static IHook<TryEmplaceFn>? _tryEmplace;
+    internal static IHook<InsertOrGetFn>? _insertOrGet;
 
     /// <summary>Installs each of the three on its own: what fails is logged and off.</summary>
     internal static void Install(Logger log)
@@ -29,6 +35,55 @@ internal static unsafe class VarMap
         Part.Try(log, "the variable map's find", () => _find = Patches.Hook<FindFn>(Sig.Find(Signatures.VarMapFind), Find));
         Part.Try(log, "the variable map's has-variable", () => _has = Patches.Hook<HasVarFn>(Sig.Find(Signatures.VarMapHasVar), Has));
         Part.Try(log, "the variable map's get-variable", () => _get = Patches.Hook<GetVarFn>(Sig.Find(Signatures.VarMapGetVar), Get));
+    }
+
+    /// <summary>Installs the write side, the map's TryEmplace first: InsertOrGet's miss goes through its trampoline.</summary>
+    internal static void InstallWrites(Logger log)
+    {
+        Part.Try(log, "the variable map's try-emplace", () => _tryEmplace = Patches.Hook<TryEmplaceFn>(Sig.Find(Signatures.VarMapTryEmplace), TryEmplace));
+        Part.Try(log, "the variable map's insert-or-get", () => _insertOrGet = Patches.Hook<InsertOrGetFn>(Sig.Find(Signatures.VarMapInsertOrGet), InsertOrGet));
+    }
+
+    // ---- the thread's temporary variable map ----
+
+    /// <summary>How many places inserted into the thread's temporary map are remembered; beyond that the list is overflowed.</summary>
+    internal const int MostTempSlots = 64;
+
+    /// <summary>
+    /// The thread's temporary variable map as it was taken (its buckets, mask and longest drift) and the places inserted
+    /// into it since, at most 64. Only the temporary map's own writes are noted; anything else that may have changed it
+    /// (a rehash, a write through a path that does not note, more than 64 inserts) marks it overflowed.
+    /// </summary>
+    internal sealed unsafe class TempVars
+    {
+        internal nint Map, Buckets;
+        internal int Mask, Count;
+        internal byte MaxPsl;
+        internal bool Overflowed;
+        internal readonly uint[] Slots = new uint[MostTempSlots];
+    }
+
+    [ThreadStatic] private static TempVars? _temp;
+
+    /// <summary>The thread's temporary map, opened by whoever takes one (the game's AcquireTempVarMap) and read by the writes.</summary>
+    internal static TempVars? Temp { get => _temp; set => _temp = value; }
+
+    /// <summary>
+    /// Notes that <paramref name="bucket"/> was inserted into the map: its place, when the map is the thread's temporary
+    /// map and still laid out as it was taken; overflowed otherwise. Nothing when the thread has no temporary map.
+    /// </summary>
+    internal static void NoteInsert(nint map, nint bucket)
+    {
+        var temp = _temp;
+        if (temp == null || map != temp.Map + MapAt) return;
+        var buckets = *(nint*)(map + 8);
+        if (bucket == 0 || buckets == 0 || buckets != temp.Buckets || *(int*)(map + 0x14) != temp.Mask || *(byte*)(map + 0x18) != temp.MaxPsl ||
+            bucket < buckets || temp.Count >= MostTempSlots)
+        {
+            temp.Overflowed = true;
+            return;
+        }
+        temp.Slots[temp.Count++] = (uint)((bucket - buckets) / Bucket);
     }
 
     // ---- the map ----
@@ -106,5 +161,52 @@ internal static unsafe class VarMap
         var hit = Lookup(vmap + MapAt, *(byte**)key, *(ulong*)(key + 8));
         *(long*)@out = hit != 0 ? *(long*)(hit + Value) : fallback;
         return @out;
+    }
+
+    // ---- the write side: what is there is found by the probe, only what is missing goes to the game's own insert ----
+
+    /// <summary>
+    /// The map's TryEmplace(map, out result, hash, key, fallback) -> result (the bucket, and whether it was inserted):
+    /// a bucket that holds the key is found by the probe at the given hash; otherwise the game's own code inserts it,
+    /// and the new bucket's place is noted.
+    /// </summary>
+    internal static nint TryEmplace(nint map, nint outResult, uint hash, nint key, nint fallback)
+    {
+        var hit = Probe(map, *(byte**)key, *(ulong*)(key + 8), hash);
+        if (hit != 0)
+        {
+            *(nint*)outResult = hit;
+            *(byte*)(outResult + 8) = 0;
+            return outResult;
+        }
+        var result = _tryEmplace!.OriginalFunction(map, outResult, hash, key, fallback);
+        if (result != 0 && *(byte*)(result + 8) != 0) NoteInsert(map, *(nint*)result);
+        return result;
+    }
+
+    /// <summary>
+    /// CVariableMap::InsertOrGet(variable map, key, fallback) -> the place of the variable's value (inserted with the
+    /// fallback when missing): found by the probe when there, else the game's TryEmplace, which inserts and notes the place.
+    /// </summary>
+    internal static nint InsertOrGet(nint vmap, nint key, long fallback)
+    {
+        var map = vmap + MapAt;
+        var text = *(byte**)key;
+        var length = (int)*(ulong*)(key + 8);
+        var hash = length > 0 ? Hash(text, length) : Basis;
+        var hit = Probe(map, text, (ulong)length, hash);
+        if (hit != 0) return hit + Value;
+        if (_tryEmplace != null)
+        {
+            // The game's own result on the stack: the bucket, then a byte for whether it was inserted.
+            var room = stackalloc byte[16];
+            new Span<byte>(room, 16).Clear();
+            _tryEmplace.OriginalFunction(map, (nint)room, hash, key, (nint)(&fallback));
+            if (room[8] != 0) NoteInsert(map, *(nint*)room);
+            return *(nint*)room + Value;
+        }
+        // Without the emplace's hook the game's own path inserts without a note: the temporary map cannot trust its list.
+        if (_temp != null && _temp.Map == vmap) _temp.Overflowed = true;
+        return _insertOrGet!.OriginalFunction(vmap, key, fallback);
     }
 }
