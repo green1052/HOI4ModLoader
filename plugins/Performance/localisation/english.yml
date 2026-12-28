@@ -71,3 +71,5 @@
     com.green1052.perf.EquipStockpile.desc:0 "Reads a country's equipment stockpile two entries at a time when asked what is in it."
     com.green1052.perf.IdeaScan:0 "Four-at-a-time idea lookup"
     com.green1052.perf.IdeaScan.desc:0 "Looks for the idea a has_idea trigger names in the country's ideas four at a time."
+    com.green1052.perf.TradeCoalescer:0 "Offsite buildings' trade updates"
+    com.green1052.perf.TradeCoalescer.desc:0 "A loop of offsite building effects updates each state's trade once at its end, not after every level."

@@ -71,3 +71,5 @@
     com.green1052.perf.EquipStockpile.desc:0 "나라의 장비 재고에 무엇이 있는지 물을 때 두 항목씩 묶어 읽습니다."
     com.green1052.perf.IdeaScan:0 "4개씩 묶어 찾는 이념 조회"
     com.green1052.perf.IdeaScan.desc:0 "has_idea 트리거가 가리키는 이념을 나라의 이념 목록에서 네 개씩 묶어 찾습니다."
+    com.green1052.perf.TradeCoalescer:0 "외부 건물의 무역 갱신"
+    com.green1052.perf.TradeCoalescer.desc:0 "외부 건물을 추가하는 효과의 반복문은 각 주의 무역을 매 단계마다가 아니라 끝에서 한 번 갱신합니다."
