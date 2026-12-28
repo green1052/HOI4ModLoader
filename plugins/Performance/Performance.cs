@@ -159,5 +159,24 @@ public class Performance : Plugin
             new AttritionLoss().Install(Log);
         if (Config.Bind("Sim", "AreaRebuild", true, "Looks a province up in an area two at a time, matches new areas' entries to the existing ones through an index, and finds a shared pair through one."))
             new AreaRebuild().Install(Log);
+        // The leaves take the compiled triggers' layout for the game state: they come after them.
+        if (Config.Bind("Sim", "LeafBypass", true, "Answers four small asks of the game without the checks around them: a tag's index and country, a cached trade influence and a supply entry."))
+            new LeafBypass().Install(Log);
+        if (Config.Bind("Sim", "ControllerMatch", true, "Says whether a state's owner is in a sorted list of controllers, and whether two tags name one country, without the checks around them."))
+            new ControllerMatch().Install(Log);
+        if (Config.Bind("Sim", "FlipDir", true, "Turns the direction across a border around without the check around it."))
+            new FlipDir().Install(Log);
+        // The blocking order takes the same layout for the order's country.
+        if (Config.Bind("Sim", "BlockingOrder", true, "Says whether a unit's orders block it without the checks around the country lookup."))
+            new BlockingOrder().Install(Log);
+        if (Config.Bind("Sim", "AirBaseCount", true, "Adds up the planes in a country's air bases in one pass instead of asking each wing group."))
+            new AirBaseCount().Install(Log);
+        // The state's values take the compiled triggers' layout for a tag's index.
+        if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
+            new StateValues().Install(Log);
+        if (Config.Bind("Sim", "ActiveResource", true, "Says whether a state has an active resource item without the game's calls."))
+            new ActiveResource().Install(Log);
+        if (Config.Bind("Sim", "BuildingHealth", true, "Works a building's health out without the game's division instruction."))
+            new BuildingHealth().Install(Log);
     }
 }
