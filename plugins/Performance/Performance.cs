@@ -105,6 +105,9 @@ public class Performance : Plugin
         }
         if (Config.Bind("Sim", "TradeCoalescer", true, "A loop of offsite building effects updates each state's trade once at its end, not after every level."))
             new TradeCoalescer().Install(Log);
+        // The state trade sync takes the compiled triggers' layout for the game state and the tag table.
+        new StateTradeSync().Install(Log, Config.Bind("Sim", "StateTradeHashSync", true, "Finds a state among a country's trade items through a hash table instead of a scan over them all for every state."),
+            Config.Bind("Sim", "StateTradeOpt", true, "Keeps the states of a country's trade items on the thread, so one already there is known at once and its eligibility not asked."));
         if (Config.Bind("Sim", "VariableMapLookup", true, "Finds a variable in a variable map, asks whether it is there and reads it with one probe of the map's buckets instead of the game's walk."))
             VarMap.Install(Log);
         if (Config.Bind("Sim", "TargetedDecisions", true, "The targeted decisions are not gone through again when nothing is queued for them."))

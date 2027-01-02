@@ -217,3 +217,7 @@
     com.green1052.perf.SupplyCountryRatio.desc:0 "보급 노드의 몫을 소비하는 국가들에게 나눌 때 게임의 나눗셈 명령을 쓰지 않고, 비교마다 호출 없이 각 국가의 항목을 찾습니다."
     com.green1052.perf.SupplyMotorSearch:0 "두 키를 한 번에 비교하는 보급 노드 수요"
     com.green1052.perf.SupplyMotorSearch.desc:0 "보급 노드의 차량화 수요를 계산할 때 기록의 두 키를 한 번에 비교해 찾고, 각 국가를 게임에 묻지 않고 태그 표에서 읽습니다."
+    com.green1052.perf.StateTradeHashSync:0 "해시 표로 맞추는 주 무역 목록"
+    com.green1052.perf.StateTradeHashSync.desc:0 "국가의 무역 항목 중 주를 찾을 때마다 모두 훑지 않고 해시 표에서 찾습니다."
+    com.green1052.perf.StateTradeOpt:0 "스레드에 남는 무역 항목의 주"
+    com.green1052.perf.StateTradeOpt.desc:0 "국가의 무역 항목에 있는 주를 스레드에 남겨 두어, 이미 있는 주는 바로 알아내고 무역 가능 여부를 묻지 않습니다."

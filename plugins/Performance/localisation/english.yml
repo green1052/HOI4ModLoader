@@ -217,3 +217,7 @@
     com.green1052.perf.SupplyCountryRatio.desc:0 "Works a supply node's shares to the countries consuming from it out without the game's division instruction, finding each country's entry without a call per comparison."
     com.green1052.perf.SupplyMotorSearch:0 "Supply node need with a two-key search"
     com.green1052.perf.SupplyMotorSearch.desc:0 "Works a supply node's motorization need out with a search over its records that compares both keys at once, and each country read from the tag table instead of asked of the game."
+    com.green1052.perf.StateTradeHashSync:0 "State trade list through a hash table"
+    com.green1052.perf.StateTradeHashSync.desc:0 "Finds a state among a country's trade items through a hash table instead of a scan over them all for every state."
+    com.green1052.perf.StateTradeOpt:0 "Trade items' states kept on the thread"
+    com.green1052.perf.StateTradeOpt.desc:0 "Keeps the states of a country's trade items on the thread, so one already there is known at once and its eligibility not asked."
