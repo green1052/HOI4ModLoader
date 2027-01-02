@@ -215,3 +215,5 @@
     com.green1052.perf.FixedSqrtWrap.desc:0 "Works a fixed-point square root over the game's whole range out from the memoised root, as the game's wrapper does."
     com.green1052.perf.OverlayGather:0 "Overlay widgets gathered with a look ahead"
     com.green1052.perf.OverlayGather.desc:0 "Gathers the overlay widgets of a window's objects in one pass that reads ahead, instead of one object at a time."
+    com.green1052.perf.RenderTree:0 "GUI tree walked in one thread"
+    com.green1052.perf.RenderTree.desc:0 "Walks a window's tree of widgets level by level in one thread, instead of through the parallel patterns library."

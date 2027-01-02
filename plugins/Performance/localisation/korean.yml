@@ -215,3 +215,5 @@
     com.green1052.perf.FixedSqrtWrap.desc:0 "게임의 래퍼처럼 메모에 담긴 제곱근으로 게임의 전 범위에 걸친 고정소수점 제곱근을 구합니다."
     com.green1052.perf.OverlayGather:0 "앞을 미리 읽는 오버레이 위젯 수집"
     com.green1052.perf.OverlayGather.desc:0 "창의 객체들에서 오버레이 위젯을 하나씩이 아니라 앞을 미리 읽으며 한 번에 모읍니다."
+    com.green1052.perf.RenderTree:0 "한 스레드로 걷는 GUI 트리"
+    com.green1052.perf.RenderTree.desc:0 "창의 위젯 트리를 병렬 패턴 라이브러리 대신 한 스레드에서 층별로 걷습니다."
