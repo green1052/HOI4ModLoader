@@ -225,6 +225,8 @@ public class Performance : Plugin
             new BlockingOrder().Install(Log);
         if (Config.Bind("Sim", "AirBaseCount", true, "Adds up the planes in a country's air bases in one pass instead of asking each wing group."))
             new AirBaseCount().Install(Log);
+        if (Config.Bind("Sim", "SubUnitMatch", true, "Says whether a unit type is in a list of unit types by comparing four entries at a time and asking for the type's categories once."))
+            new SubUnitMatch().Install(Log);
         // The state's values take the compiled triggers' layout for a tag's index.
         if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
             new StateValues().Install(Log);

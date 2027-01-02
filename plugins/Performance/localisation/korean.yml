@@ -215,3 +215,5 @@
     com.green1052.perf.FixedSqrtWrap.desc:0 "게임의 래퍼처럼 메모에 담긴 제곱근으로 게임의 전 범위에 걸친 고정소수점 제곱근을 구합니다."
  com.green1052.perf.OrderOwner:0 "명령의 소유 그룹을 두 개씩 찾기"
  com.green1052.perf.OrderOwner.desc:0 "명령을 가진 그룹을 찾을 때 각 그룹의 명령을 하나씩이 아니라 두 개씩 비교합니다."
+ com.green1052.perf.SubUnitMatch:0 "부대 유형 목록 일치 네 개씩 비교"
+ com.green1052.perf.SubUnitMatch.desc:0 "부대 유형이 목록에 있는지를 네 개씩 비교하고, 유형의 범주는 한 번만 물어 봅니다."
