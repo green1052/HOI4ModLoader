@@ -229,3 +229,5 @@
     com.green1052.perf.ProvinceEdgeTarget.desc:0 "지방의 경계가 이어지는 지방을 두 번의 읽기 주변의 게임 검사 없이 구합니다."
     com.green1052.perf.SortedEntryFind:0 "정렬된 항목 항목별 이진 검색"
     com.green1052.perf.SortedEntryFind.desc:0 "12바이트 항목의 정렬된 배열에서 바이트 길이를 나누는 대신 항목을 걸어 8바이트 키를 찾습니다."
+    com.green1052.perf.TwoDTreeTransform:0 "2D 트리 변환 재귀 없이"
+    com.green1052.perf.TwoDTreeTransform.desc:0 "2D 트리의 모든 위젯을 재귀 대신 프레임 스택으로 부모의 위치와 알파에 맞춥니다."

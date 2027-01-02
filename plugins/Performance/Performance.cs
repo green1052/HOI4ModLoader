@@ -145,6 +145,8 @@ public class Performance : Plugin
             new ProvinceEdgeTarget().Install(Log);
         if (Config.Bind("Sim", "SortedEntryFind", true, "Finds an 8-byte key in a sorted array of 12-byte entries by stepping through entries instead of dividing the byte length."))
             new SortedEntryFind().Install(Log);
+        if (Config.Bind("Sim", "TwoDTreeTransform", true, "Puts every widget of a 2D tree on its parent's place and alpha from a stack of frames instead of by recursion."))
+            new TwoDTreeTransform().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

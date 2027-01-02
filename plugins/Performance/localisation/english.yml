@@ -229,3 +229,5 @@
     com.green1052.perf.ProvinceEdgeTarget.desc:0 "Gives the province an edge of a province leads to without the game's checks around the two reads."
     com.green1052.perf.SortedEntryFind:0 "Sorted entries found by stepping through entries"
     com.green1052.perf.SortedEntryFind.desc:0 "Finds an 8-byte key in a sorted array of 12-byte entries by stepping through entries instead of dividing the byte length."
+    com.green1052.perf.TwoDTreeTransform:0 "2D tree transforms without recursion"
+    com.green1052.perf.TwoDTreeTransform.desc:0 "Puts every widget of a 2D tree on its parent's place and alpha from a stack of frames instead of by recursion."
