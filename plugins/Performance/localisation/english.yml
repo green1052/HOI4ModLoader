@@ -223,3 +223,5 @@
  com.green1052.perf.FrontDebugSkip.desc:0 "Skips the text a front's update builds for a log the game ships without and throws away."
  com.green1052.perf.UnitStrCap:0 "Unit strength cap without the handle's calls"
  com.green1052.perf.UnitStrCap.desc:0 "Works a unit's strength cap out with its strength handle resolved through the game's tables without the game's two calls."
+ com.green1052.perf.SupRouteMinVals:0 "Supply routes' least values without the calls"
+ com.green1052.perf.SupRouteMinVals.desc:0 "Brings each supply route's node down to the route's value without asking the game for the sentinel at every route."

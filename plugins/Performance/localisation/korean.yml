@@ -223,3 +223,5 @@
  com.green1052.perf.FrontDebugSkip.desc:0 "전선을 갱신할 때 게임에 없는 로그를 위해 만들었다가 버리는 텍스트를 만들지 않습니다."
  com.green1052.perf.UnitStrCap:0 "부대 전력 상한 핸들 호출 없이"
  com.green1052.perf.UnitStrCap.desc:0 "부대의 전력 상한을 게임의 두 번의 호출 없이 핸들 표에서 그 전력 핸들이 가리키는 나라를 찾아 계산합니다."
+ com.green1052.perf.SupRouteMinVals:0 "보급 경로 최솟값 호출 없이"
+ com.green1052.perf.SupRouteMinVals.desc:0 "각 보급 경로의 노드 값을 경로의 값까지 낮춥니다. 경로마다 게임에 기준값을 묻지 않습니다."
