@@ -213,3 +213,5 @@
     com.green1052.perf.NavalSupplyAdj.desc:0 "보급이 인접 경계를 건널 수 있는지를 게임이 매번 여는 로그 범위 없이 결정합니다."
     com.green1052.perf.FixedSqrtWrap:0 "메모에서 구하는 전 범위의 고정소수점 제곱근"
     com.green1052.perf.FixedSqrtWrap.desc:0 "게임의 래퍼처럼 메모에 담긴 제곱근으로 게임의 전 범위에 걸친 고정소수점 제곱근을 구합니다."
+    com.green1052.perf.OverlayGather:0 "앞을 미리 읽는 오버레이 위젯 수집"
+    com.green1052.perf.OverlayGather.desc:0 "창의 객체들에서 오버레이 위젯을 하나씩이 아니라 앞을 미리 읽으며 한 번에 모읍니다."

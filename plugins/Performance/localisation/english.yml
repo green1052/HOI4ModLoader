@@ -213,3 +213,5 @@
     com.green1052.perf.NavalSupplyAdj.desc:0 "Decides whether supply may cross an adjacency without the log scope the game opens for every ask."
     com.green1052.perf.FixedSqrtWrap:0 "Fixed-point square root over the whole range from the memo"
     com.green1052.perf.FixedSqrtWrap.desc:0 "Works a fixed-point square root over the game's whole range out from the memoised root, as the game's wrapper does."
+    com.green1052.perf.OverlayGather:0 "Overlay widgets gathered with a look ahead"
+    com.green1052.perf.OverlayGather.desc:0 "Gathers the overlay widgets of a window's objects in one pass that reads ahead, instead of one object at a time."
