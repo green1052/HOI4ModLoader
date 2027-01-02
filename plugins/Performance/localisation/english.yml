@@ -221,3 +221,5 @@
  com.green1052.perf.FrontFlags.desc:0 "Updates each front's province flags and the list of fronts with flagged provinces as the game does, with masks in place of its single-bit instructions."
  com.green1052.perf.FrontDebugSkip:0 "Front debug text skipped"
  com.green1052.perf.FrontDebugSkip.desc:0 "Skips the text a front's update builds for a log the game ships without and throws away."
+ com.green1052.perf.UnitStrCap:0 "Unit strength cap without the handle's calls"
+ com.green1052.perf.UnitStrCap.desc:0 "Works a unit's strength cap out with its strength handle resolved through the game's tables without the game's two calls."

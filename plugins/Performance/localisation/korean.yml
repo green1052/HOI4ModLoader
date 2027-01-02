@@ -221,3 +221,5 @@
  com.green1052.perf.FrontFlags.desc:0 "각 전선의 주 깃발과 깃발이 달린 주가 있는 전선의 목록을 게임과 같이 갱신합니다."
  com.green1052.perf.FrontDebugSkip:0 "전선 디버그 텍스트 건너뛰기"
  com.green1052.perf.FrontDebugSkip.desc:0 "전선을 갱신할 때 게임에 없는 로그를 위해 만들었다가 버리는 텍스트를 만들지 않습니다."
+ com.green1052.perf.UnitStrCap:0 "부대 전력 상한 핸들 호출 없이"
+ com.green1052.perf.UnitStrCap.desc:0 "부대의 전력 상한을 게임의 두 번의 호출 없이 핸들 표에서 그 전력 핸들이 가리키는 나라를 찾아 계산합니다."
