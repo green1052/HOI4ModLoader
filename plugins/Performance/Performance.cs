@@ -119,6 +119,52 @@ public class Performance : Plugin
             new SparseRemove().Install(Log);
         if (Config.Bind("Sim", "HashAccel", true, "Hashes data faster: four MurmurHash3 blocks at a time, and MD5's block words read at once."))
             new HashAccel().Install(Log);
+        if (Config.Bind("Sim", "ScopeTreeClear", true, "Clears a scope tree's children without a hard delete from here, an empty one at once."))
+            new ScopeTreeClear().Install(Log);
+        if (Config.Bind("Sim", "Rh160Emplace", true, "Finds a key that is already in a 160-byte Robin-Hood map without the game's walk to the insert."))
+            new Rh160Emplace().Install(Log);
+        if (Config.Bind("Sim", "ObjectByIdCache", true, "Remembers where an object was found by its id the time before, on the thread that asks, and looks there first."))
+            new ObjectById().Install(Log);
+        if (Config.Bind("Sim", "GsFindInt32Arr", true, "Reads the game state's int array eight at a time when asked where a value is in it."))
+            new Int32ArrayFind().Install(Log);
+        if (Config.Bind("Sim", "Pair64Find", true, "Finds a pair of words in a Robin-Hood map of 24-byte buckets by one walk of its buckets."))
+            new Pair64Find().Install(Log);
+        if (Config.Bind("Sim", "CountrySlotClear", true, "Clears a country slot's eight bytes with the tag's index read from the tag table directly."))
+            new CountrySlotClear().Install(Log);
+        if (Config.Bind("Sim", "CiRobinHood", true, "Finds a string without regard to case in a Robin-Hood map of strings with its own hash and compare."))
+            new CiRobinHood().Install(Log);
+        if (Config.Bind("Sim", "RefPtrFastReturn", true, "Two reference-pointer getters return their pointer at once while the debug assert flag is off."))
+            RefPtrFast.Install(Log);
+        if (Config.Bind("Sim", "PairPreFilter", true, "Checks a border pair's distance before the start-up's known-pair lookup, and skips the lookup for a pair too far."))
+            PairPreFilter.Install(Log);
+        if (Config.Bind("Sim", "WorkerFrustum", true, "Tests a province's four corners against a camera plane with one vector sum per corner instead of three scalar ones."))
+            WorkerFrustum.Install(Log);
+        if (Config.Bind("Sim", "PtrArrayRemove", true, "Finds the first copy of a pointer in a pointer array two at a time when it is removed from the array."))
+            new PtrArrayRemove().Install(Log);
+        if (Config.Bind("Sim", "TwoDObjectDelete", true, "Deletes a 2D object with the manager's list searched two at a time, re-read after the unregistering as the game does."))
+            new TwoDObjectDelete().Install(Log);
+        if (Config.Bind("Sim", "LockedPtrRemove", true, "Swaps every copy of a pointer out of a locked pointer array from the first place holding it, found two at a time."))
+            new LockedPtrRemove().Install(Log);
+        if (Config.Bind("Sim", "RelationStateScan", true, "Tells whether any country has the relation state 2 with one, reading each country's index from the tag table directly."))
+            new RelationStateScan().Install(Log);
+        if (Config.Bind("Sim", "ProvinceEdgeTarget", true, "Gives the province an edge of a province leads to without the game's checks around the two reads."))
+            new ProvinceEdgeTarget().Install(Log);
+        if (Config.Bind("Sim", "SortedEntryFind", true, "Finds an 8-byte key in a sorted array of 12-byte entries by stepping through entries instead of dividing the byte length."))
+            new SortedEntryFind().Install(Log);
+        if (Config.Bind("Sim", "TwoDTreeTransform", true, "Puts every widget of a 2D tree on its parent's place and alpha from a stack of frames instead of by recursion."))
+            new TwoDTreeTransform().Install(Log);
+        if (Config.Bind("Sim", "SortItem16", true, "Sorts 16-byte items stably, by insertion up to 32 of them and by a merge sort beyond."))
+            new SortItem16().Install(Log);
+        if (Config.Bind("Sim", "FillU16", true, "Fills a range of 16-bit words 32 at a time, or a byte at a time when both bytes of the value are the same."))
+            new FillU16().Install(Log);
+        if (Config.Bind("Sim", "RingBufAccum64", true, "Adds a ring buffer's rows into an array of 64-bit words without a division at every row."))
+            new RingBufAccum64().Install(Log);
+        if (Config.Bind("Sim", "GaussMulLeaf", true, "Scales a supply value by the falling series of -100000, remembered on the thread while its three constants stand."))
+            new GaussMulLeaf().Install(Log);
+        if (Config.Bind("Sim", "CrtMemcmp", true, "Compares memory 16 bytes at a time instead of the CRT's 8, in code put over the game's memcmp."))
+            CrtMemcmp.Install(Log);
+        if (Config.Bind("Sim", "CountryTagMatch", true, "Finds a target's entry for a country without making a scope for every entry's tag, and asks for the next entry's tag ahead."))
+            new CountryTagMatch().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
