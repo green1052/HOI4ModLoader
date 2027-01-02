@@ -318,11 +318,29 @@ public class Performance : Plugin
             new AirBaseCount().Install(Log);
         if (Config.Bind("Sim", "SubUnitMatch", true, "Says whether a unit type is in a list of unit types by comparing four entries at a time and asking for the type's categories once."))
             new SubUnitMatch().Install(Log);
+        if (Config.Bind("Sim", "AirBaseUpdate", true, "Works an air base's weighted planes and supply out in one pass over its wings instead of two calls per wing group."))
+            new AirBaseUpdate().Install(Log);
+        if (Config.Bind("Sim", "AirBaseMetric", true, "Reads an air base widget's two flags directly instead of through two calls when its metric is asked."))
+            new AirBaseMetric().Install(Log);
+        if (Config.Bind("Sim", "AirScore", true, "Works a country's air score out from its air bases' wings without the game's calls; a tooltip is left to the game."))
+            new AirScore().Install(Log);
+        if (Config.Bind("Sim", "AirWingFlagSum", true, "Sums the planes of a country's wing groups whose definition has a flag without the game's calls."))
+            new AirWingFlagSum().Install(Log);
+        if (Config.Bind("Sim", "StrategicAirInvert", true, "Turns the strategic air's hourly loops around: a chunk of countries against each region's wings at once, with the same results."))
+            new StrategicAirInvert().Install(Log);
+        if (Config.Bind("Sim", "WeatherMath", true, "Works the weather's hourly value out without the game's division instruction; with the weather log on, the game's own pass runs."))
+            new WeatherMath().Install(Log);
         // The state's values take the compiled triggers' layout for a tag's index.
         if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
             new StateValues().Install(Log);
         if (Config.Bind("Sim", "ActiveResource", true, "Says whether a state has an active resource item without the game's calls."))
             new ActiveResource().Install(Log);
+        if (Config.Bind("Sim", "StateResourceOutput", true, "Works a state's resource output out from its arrays and the game static's slot without the game's calls."))
+            new StateResourceOutput().Install(Log);
+        if (Config.Bind("Sim", "StateResourceAmount", true, "Works how much of a resource a state produces and may export out without the game's calls."))
+            new StateResourceAmount().Install(Log);
+        if (Config.Bind("Sim", "ResourceOverride", true, "Finds a building's override of a resource's value without the game's copies, and works a country's resources out in one pass."))
+            new ResourceOverride().Install(Log);
         if (Config.Bind("Sim", "BuildingHealth", true, "Works a building's health out without the game's division instruction."))
             new BuildingHealth().Install(Log);
         // The modifier's shadow takes the same layout for the game state, and watches the game world from the frames too.
