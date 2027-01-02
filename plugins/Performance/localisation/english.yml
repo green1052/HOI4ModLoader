@@ -229,3 +229,5 @@
  com.green1052.perf.StrengthRatio.desc:0 "Works a country's strength ratio out as the game does, without the leaf's stores on the way."
  com.green1052.perf.EntityDirtyCheck:0 "Units around a unit marked with one lookup"
  com.green1052.perf.EntityDirtyCheck.desc:0 "Marks the units around a unit as the game does, looking its country's index up once instead of asking a leaf twice for every unit."
+ com.green1052.perf.BurningToggle:0 "Burning toggle without the clearing calls"
+ com.green1052.perf.BurningToggle.desc:0 "Switches a map object's burning on and off as the game does, clearing each item where the game's loop is instead of through a call."

@@ -229,3 +229,5 @@
  com.green1052.perf.StrengthRatio.desc:0 "나라의 전력 비율을 게임과 같이 계산합니다. 중간의 리프 함수가 하던 저장은 하지 않습니다."
  com.green1052.perf.EntityDirtyCheck:0 "주변 부대 표시 한 번의 조회로"
  com.green1052.perf.EntityDirtyCheck.desc:0 "부대 주변의 부대들을 게임과 같이 표시합니다. 나라의 인덱스를 부대마다 두 번 묻지 않고 한 번만 찾습니다."
+ com.green1052.perf.BurningToggle:0 "화재 전환 정리 호출 없이"
+ com.green1052.perf.BurningToggle.desc:0 "지도 물체의 화재를 게임과 같이 켜고 끕니다. 각 항목의 정리는 호출이 아니라 게임의 반복 안에서 합니다."
