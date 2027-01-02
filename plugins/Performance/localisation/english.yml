@@ -217,3 +217,5 @@
     com.green1052.perf.VariableMapWrite.desc:0 "Finds the place a variable goes into in a variable map with one probe of the map's buckets when it is there, and lets the game insert only what is missing."
     com.green1052.perf.VariableMapClear:0 "Variable map cleared in place"
     com.green1052.perf.VariableMapClear.desc:0 "Clears a variable map's names where they are and frees their buffers through the game's allocator, without the game's call for each."
+    com.green1052.perf.ScriptConstFastPath:0 "Scripted values without the game's evaluation"
+    com.green1052.perf.ScriptConstFastPath.desc:0 "Answers a scripted value that is a constant, a formula without nodes or a variable without the game's own evaluation, looking a variable up with one probe."

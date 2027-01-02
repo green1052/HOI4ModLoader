@@ -217,3 +217,5 @@
     com.green1052.perf.VariableMapWrite.desc:0 "이미 있는 변수는 버킷을 한 번만 훑어 그 자리를 찾고, 없는 변수만 게임이 넣도록 합니다."
     com.green1052.perf.VariableMapClear:0 "제자리에서 변수 맵 비우기"
     com.green1052.perf.VariableMapClear.desc:0 "변수 맵의 이름을 제자리에서 비우고 그 버퍼는 게임의 할당자로 놓아주며, 이름마다 게임의 호출을 거치지 않습니다."
+    com.green1052.perf.ScriptConstFastPath:0 "게임의 평가를 거치지 않는 스크립트 값"
+    com.green1052.perf.ScriptConstFastPath.desc:0 "상수이거나 노드가 없는 수식인 스크립트 값, 혹은 변수를 게임의 평가 없이 구하고, 변수는 한 번의 탐색으로 찾습니다."

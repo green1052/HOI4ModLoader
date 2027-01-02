@@ -300,7 +300,7 @@ internal sealed unsafe class VariableName
     private static nint Text(nint text) => *(ulong*)(text + 0x18) > 0xF ? *(nint*)text : text;
 
     /// <summary>A number in decimal (a minus sign when negative), the way the game's writes it; how many bytes were written.</summary>
-    private static int Write(Span<byte> destination, int number) =>
+    internal static int Write(Span<byte> destination, int number) =>
         number.TryFormat(destination, out var written, default, CultureInfo.InvariantCulture) ? written : 0;
 
     private static int Write(Span<byte> destination, uint number) =>
