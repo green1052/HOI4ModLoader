@@ -271,3 +271,7 @@
     com.green1052.perf.SupplyReset.desc:0 "보급 체계의 희소 맵과 보급 갱신의 작업 배열을 게임 자체 함수로 초기화하되, 매 단계마다 하는 점검은 하지 않습니다."
     com.green1052.perf.OverlayGather:0 "앞을 미리 읽는 오버레이 위젯 수집"
     com.green1052.perf.OverlayGather.desc:0 "창의 객체들에서 오버레이 위젯을 하나씩이 아니라 앞을 미리 읽으며 한 번에 모읍니다."
+    com.green1052.perf.OrderOwner:0 "명령의 소유 그룹을 두 개씩 찾기"
+    com.green1052.perf.OrderOwner.desc:0 "명령을 가진 그룹을 찾을 때 각 그룹의 명령을 하나씩이 아니라 두 개씩 비교합니다."
+    com.green1052.perf.SubUnitMatch:0 "부대 유형 목록 일치 네 개씩 비교"
+    com.green1052.perf.SubUnitMatch.desc:0 "부대 유형이 목록에 있는지를 네 개씩 비교하고, 유형의 범주는 한 번만 물어 봅니다."
