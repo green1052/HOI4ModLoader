@@ -239,3 +239,5 @@
     com.green1052.perf.RingBufAccum64.desc:0 "Adds a ring buffer's rows into an array of 64-bit words without a division at every row."
     com.green1052.perf.GaussMulLeaf:0 "Supply value scaled with the series remembered"
     com.green1052.perf.GaussMulLeaf.desc:0 "Scales a supply value by the falling series of -100000, remembered on the thread while its three constants stand."
+    com.green1052.perf.CrtMemcmp:0 "Memory compared 16 bytes at a time"
+    com.green1052.perf.CrtMemcmp.desc:0 "Compares memory 16 bytes at a time instead of the CRT's 8, in code put over the game's memcmp."

@@ -155,6 +155,8 @@ public class Performance : Plugin
             new RingBufAccum64().Install(Log);
         if (Config.Bind("Sim", "GaussMulLeaf", true, "Scales a supply value by the falling series of -100000, remembered on the thread while its three constants stand."))
             new GaussMulLeaf().Install(Log);
+        if (Config.Bind("Sim", "CrtMemcmp", true, "Compares memory 16 bytes at a time instead of the CRT's 8, in code put over the game's memcmp."))
+            CrtMemcmp.Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

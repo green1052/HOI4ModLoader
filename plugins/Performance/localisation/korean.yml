@@ -239,3 +239,5 @@
     com.green1052.perf.RingBufAccum64.desc:0 "링 버퍼의 행들을 매 행마다 나눗셈 없이 64비트 단어 배열에 더합니다."
     com.green1052.perf.GaussMulLeaf:0 "급수를 기억해 보급값 조정"
     com.green1052.perf.GaussMulLeaf.desc:0 "-100000의 감소 급수로 보급값을 조정하며, 세 상수가 같은 동안 그 급수를 스레드에 기억합니다."
+    com.green1052.perf.CrtMemcmp:0 "16바이트씩 메모리 비교"
+    com.green1052.perf.CrtMemcmp.desc:0 "CRT의 8바이트 대신 16바이트씩 메모리를 비교하며, 게임의 memcmp 위에 놓인 코드로 합니다."
