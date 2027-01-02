@@ -269,3 +269,5 @@
     com.green1052.perf.StateTradeOpt.desc:0 "국가의 무역 항목에 있는 주를 스레드에 남겨 두어, 이미 있는 주는 바로 알아내고 무역 가능 여부를 묻지 않습니다."
     com.green1052.perf.SupplyReset:0 "단계마다의 점검 없는 보급 초기화"
     com.green1052.perf.SupplyReset.desc:0 "보급 체계의 희소 맵과 보급 갱신의 작업 배열을 게임 자체 함수로 초기화하되, 매 단계마다 하는 점검은 하지 않습니다."
+    com.green1052.perf.OverlayGather:0 "앞을 미리 읽는 오버레이 위젯 수집"
+    com.green1052.perf.OverlayGather.desc:0 "창의 객체들에서 오버레이 위젯을 하나씩이 아니라 앞을 미리 읽으며 한 번에 모읍니다."

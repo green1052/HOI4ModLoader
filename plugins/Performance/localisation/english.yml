@@ -269,3 +269,5 @@
     com.green1052.perf.StateTradeOpt.desc:0 "Keeps the states of a country's trade items on the thread, so one already there is known at once and its eligibility not asked."
     com.green1052.perf.SupplyReset:0 "Supply reset without the checks around every step"
     com.green1052.perf.SupplyReset.desc:0 "Resets the supply system's sparse maps and an update's work arrays through the game's own functions, without the checks it makes around every step."
+    com.green1052.perf.OverlayGather:0 "Overlay widgets gathered with a look ahead"
+    com.green1052.perf.OverlayGather.desc:0 "Gathers the overlay widgets of a window's objects in one pass that reads ahead, instead of one object at a time."

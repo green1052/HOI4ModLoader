@@ -90,6 +90,8 @@ public class Performance : Plugin
         }
         if (Config.Bind("Sim", "GuiCleanupShield", true, "Passes over what is not there when the GUI sweeps its widgets marked for deletion, instead of following it."))
             new GuiCleanup().Install(Log);
+        if (Config.Bind("Sim", "OverlayGather", true, "Gathers the overlay widgets of a window's objects in one pass that reads ahead, instead of one object at a time."))
+            new OverlayGather().Install(Log);
         if (Config.Bind("Sim", "StatAccumulation", true, "Adds a unit's statistics four shares at a time, passing over the groups that are all zero."))
             new StatAccumulation().Install(Log);
         if (Config.Bind("Sim", "FastFill", true, "Fills the supply's 0xFFFF words a byte at a time with one rep stosb."))
