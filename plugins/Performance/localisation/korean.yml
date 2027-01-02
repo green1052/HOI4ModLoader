@@ -171,6 +171,8 @@
     com.green1052.perf.StateResourceOutput.desc:0 "지역의 배열과 게임 정적 객체의 슬롯에서 게임의 호출 없이 지역의 자원 산출량을 계산합니다."
     com.green1052.perf.StateResourceAmount:0 "호출 없는 지역 자원 생산량"
     com.green1052.perf.StateResourceAmount.desc:0 "지역의 자원 생산량과 수출량을 게임의 호출 없이 계산합니다."
+    com.green1052.perf.ResourceOverride:0 "복사 없는 자원 재정의"
+    com.green1052.perf.ResourceOverride.desc:0 "게임의 복사 없이 건물의 자원 값 재정의를 찾고, 나라의 자원을 한 번에 계산합니다."
     com.green1052.perf.BuildingHealth:0 "나눗셈 없는 건물 내구도"
     com.green1052.perf.BuildingHealth.desc:0 "건물의 내구도를 게임의 나눗셈 명령 없이 계산합니다."
     com.green1052.perf.SupplyLambdaBatch:0 "보급 갱신의 람다가 더 큰 몫을 가져감"

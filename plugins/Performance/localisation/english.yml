@@ -171,6 +171,8 @@
     com.green1052.perf.StateResourceOutput.desc:0 "Works a state's resource output out from its arrays and the game static's slot without the game's calls."
     com.green1052.perf.StateResourceAmount:0 "State resource amount without calls"
     com.green1052.perf.StateResourceAmount.desc:0 "Works how much of a resource a state produces and may export out without the game's calls."
+    com.green1052.perf.ResourceOverride:0 "Resource overrides without copies"
+    com.green1052.perf.ResourceOverride.desc:0 "Finds a building's override of a resource's value without the game's copies, and works a country's resources out in one pass."
     com.green1052.perf.BuildingHealth:0 "Building health without a division"
     com.green1052.perf.BuildingHealth.desc:0 "Works a building's health out without the game's division instruction."
     com.green1052.perf.SupplyLambdaBatch:0 "Larger shares for the supply update's lambdas"

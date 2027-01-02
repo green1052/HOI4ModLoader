@@ -214,6 +214,8 @@ public class Performance : Plugin
             new StateResourceOutput().Install(Log);
         if (Config.Bind("Sim", "StateResourceAmount", true, "Works how much of a resource a state produces and may export out without the game's calls."))
             new StateResourceAmount().Install(Log);
+        if (Config.Bind("Sim", "ResourceOverride", true, "Finds a building's override of a resource's value without the game's copies, and works a country's resources out in one pass."))
+            new ResourceOverride().Install(Log);
         if (Config.Bind("Sim", "BuildingHealth", true, "Works a building's health out without the game's division instruction."))
             new BuildingHealth().Install(Log);
         // The modifier's shadow takes the same layout for the game state, and watches the game world from the frames too.
