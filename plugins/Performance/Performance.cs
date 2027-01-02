@@ -147,6 +147,14 @@ public class Performance : Plugin
             new SortedEntryFind().Install(Log);
         if (Config.Bind("Sim", "TwoDTreeTransform", true, "Puts every widget of a 2D tree on its parent's place and alpha from a stack of frames instead of by recursion."))
             new TwoDTreeTransform().Install(Log);
+        if (Config.Bind("Sim", "SortItem16", true, "Sorts 16-byte items stably, by insertion up to 32 of them and by a merge sort beyond."))
+            new SortItem16().Install(Log);
+        if (Config.Bind("Sim", "FillU16", true, "Fills a range of 16-bit words 32 at a time, or a byte at a time when both bytes of the value are the same."))
+            new FillU16().Install(Log);
+        if (Config.Bind("Sim", "RingBufAccum64", true, "Adds a ring buffer's rows into an array of 64-bit words without a division at every row."))
+            new RingBufAccum64().Install(Log);
+        if (Config.Bind("Sim", "GaussMulLeaf", true, "Scales a supply value by the falling series of -100000, remembered on the thread while its three constants stand."))
+            new GaussMulLeaf().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))

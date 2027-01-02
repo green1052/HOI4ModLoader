@@ -63,10 +63,15 @@ internal sealed unsafe class SupplyMath
     /// <summary>The three globals the series reads: the floor (mov rax,[..]), then the step (mov r10,[..]) and the rate (mov r8,[..]).</summary>
     private void ReadSeriesGlobals(nint at)
     {
-        _floor = Global(at, 0x0F, [0x48, 0x8B, 0x05]);
-        _step = (long*)Global(at, 0x26, [0x4C, 0x8B, 0x15]);
-        _rate = Global(at, 0x32, [0x4C, 0x8B, 0x05]);
+        var (floor, step, rate) = SeriesGlobals(at);
+        _floor = floor;
+        _step = (long*)step;
+        _rate = rate;
     }
+
+    /// <summary>The same three globals of the series at <paramref name="at"/> (the floor, the step, the rate), for the parts that work the series out themselves.</summary>
+    internal static (nint Floor, nint Step, nint Rate) SeriesGlobals(nint at) =>
+        (Global(at, 0x0F, [0x48, 0x8B, 0x05]), Global(at, 0x26, [0x4C, 0x8B, 0x15]), Global(at, 0x32, [0x4C, 0x8B, 0x05]));
 
     /// <summary>The global a rip-relative instruction at <paramref name="offset"/> of <paramref name="at"/> names, when its opcode is as expected.</summary>
     private static nint Global(nint at, int offset, byte[] opcode)
