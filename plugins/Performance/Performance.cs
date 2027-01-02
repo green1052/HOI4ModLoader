@@ -114,6 +114,10 @@ public class Performance : Plugin
             Config.Bind("Sim", "StateTradeOpt", true, "Keeps the states of a country's trade items on the thread, so one already there is known at once and its eligibility not asked."));
         if (Config.Bind("Sim", "VariableMapLookup", true, "Finds a variable in a variable map, asks whether it is there and reads it with one probe of the map's buckets instead of the game's walk."))
             VarMap.Install(Log);
+        if (Config.Bind("Sim", "VariableMapWrite", true, "Finds the place a variable goes into in a variable map with one probe of the map's buckets when it is there, and lets the game insert only what is missing."))
+            VarMap.InstallWrites(Log);
+        if (Config.Bind("Sim", "VariableMapClear", true, "Clears a variable map's names where they are and frees their buffers through the game's allocator, without the game's call for each."))
+            VarMap.InstallClear(Log);
         if (Config.Bind("Sim", "TargetedDecisions", true, "The targeted decisions are not gone through again when nothing is queued for them."))
             new TargetedDecisions().Install(Log);
         new TreeClear().Install(Log, Config.Bind("Sim", "TreeClear", true, "Clears a tree of its nodes one by one down its left branches, instead of by recursion."),
@@ -248,7 +252,34 @@ public class Performance : Plugin
         // The variables' names take the compiled triggers' layout for the game state and the tag manager.
         if (Config.Bind("Sim", "VariableNames", true, "Builds a variable's name, its prefix and its index included, in one string on the stack instead of five."))
             new VariableName().Install(Log);
+        // The scripted values' evaluation takes the same layout for the game state and the tag manager: it comes after the names.
+        if (Config.Bind("Sim", "ScriptConstFastPath", true, "Answers a scripted value that is a constant, a formula without nodes or a variable without the game's own evaluation, looking a variable up with one probe."))
+        {
+            new ScriptValue().Install(Log);
+            // The remembered names watch the game world from the frames: another one loaded drops what was remembered.
+            if (Config.Bind("Sim", "ScriptValueMicro", true, "Finds a scripted value's variable through the hash of its name, remembered, and the dynamic names it is not in, remembered too."))
+            {
+                ScriptValueMicro.Install(Log);
+                frames.Watched += ScriptValueMicro.Poll;
+            }
+        }
         // The bundle takes the compiled triggers' layout for the slot of the game state.
+        if (Config.Bind("Sim", "IsInArray", true, "Asks whether an array variable holds a value by looking each element's name up directly, instead of asking the game for each."))
+            new IsInArray().Install(Log);
+        if (Config.Bind("Sim", "StackVariables", true, "Gets, creates and clears a variable by its name built once on the stack and the map's own insert or erase, instead of the game's string per part."))
+            new StackVariables().Install(Log);
+        // The inline resolution of a scope's variable map takes the triggers' layout for the game state's tables.
+        if (Config.Bind("Sim", "VariableMapInline", true, "Finds a scripted value's variable map in the scope from the value's own fields and the game state's tables, without the game's resolution."))
+            VariableMapInline.Install(Log);
+        if (Config.Bind("Sim", "TempVariableMap", true, "Takes the thread's temporary variable map without the game's assert paths, clearing it only when it holds anything."))
+            new TempVariableMap().Install(Log);
+        // The triggers' evaluation under the map's guard takes the triggers' layout for the flags and the thread storage's slot; it comes after the formulas, whose guard it uses.
+        if (Config.Bind("Sim", "TriggerGuard", true, "Evaluates a trigger under the temporary variable map's guard without the game's scope check and guard calls."))
+            new TriggerGuard().Install(Log);
+        if (Config.Bind("Sim", "ScopeGuard", true, "Makes and drops the temporary variable map's guard without the game's calls when the map is taken already or only released."))
+            new ScopeGuard().Install(Log);
+        if (Config.Bind("Sim", "StringHashCache", true, "Finds a hashed string in its hash map by the hash of its key remembered on the thread, instead of the game's hash and walk."))
+            new StringHashMap().Install(Log);
         if (Config.Bind("Sim", "TheatreBundle", true, "Runs an event fired at once, a chosen event option and a peace conference's handovers of provinces in the game's theatre bundle, so its theatres are rebuilt once."))
             new TheatreBatch().Install(Log);
         // The enemies' areas' rebuild is kept by the bundle's closures too: it comes right after the bundle, and takes the same layout.
@@ -297,6 +328,9 @@ public class Performance : Plugin
         // The modifier's shadow takes the same layout for the game state, and watches the game world from the frames too.
         if (Config.Bind("Sim", "ModifierShadow", true, "Finds a modifier's value through a shadow of a country's modifier and what is remembered of its definitions, instead of the game's search."))
             new ModifierShadow().Install(Log, frames);
+        // The scan reads what the shadow remembers of the definitions: it comes after it.
+        if (Config.Bind("Sim", "UnitSupplyScan", true, "Finds the army's unit that needs supply through what is remembered of the modifier definitions, without the game's call per unit."))
+            new UnitSupplyScan().Install(Log);
         BodyContracts.Report(Log);
         bench.Install();
     }
