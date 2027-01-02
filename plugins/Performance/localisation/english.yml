@@ -163,6 +163,8 @@
     com.green1052.perf.BlockingOrder.desc:0 "Says whether a unit's orders block it without the checks around the country lookup."
     com.green1052.perf.AirBaseCount:0 "One-pass plane count"
     com.green1052.perf.AirBaseCount.desc:0 "Adds up the planes in a country's air bases in one pass instead of asking each wing group."
+    com.green1052.perf.AirBaseUpdate:0 "Air base sums in one pass"
+    com.green1052.perf.AirBaseUpdate.desc:0 "Works an air base's weighted planes and supply out in one pass over its wings instead of two calls per wing group."
     com.green1052.perf.StateValues:0 "State values without calls"
     com.green1052.perf.StateValues.desc:0 "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."
     com.green1052.perf.ActiveResource:0 "Active resource without calls"
