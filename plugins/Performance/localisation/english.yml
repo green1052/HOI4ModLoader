@@ -219,3 +219,5 @@
  com.green1052.perf.SubUnitMatch.desc:0 "Says whether a unit type is in a list of unit types by comparing four entries at a time and asking for the type's categories once."
  com.green1052.perf.FrontFlags:0 "Fronts' province flags and list"
  com.green1052.perf.FrontFlags.desc:0 "Updates each front's province flags and the list of fronts with flagged provinces as the game does, with masks in place of its single-bit instructions."
+ com.green1052.perf.FrontDebugSkip:0 "Front debug text skipped"
+ com.green1052.perf.FrontDebugSkip.desc:0 "Skips the text a front's update builds for a log the game ships without and throws away."

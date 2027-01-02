@@ -229,6 +229,8 @@ public class Performance : Plugin
             new SubUnitMatch().Install(Log);
         if (Config.Bind("Sim", "FrontFlags", true, "Updates each front's province flags and the list of fronts with flagged provinces as the game does, with masks in place of its single-bit instructions."))
             new FrontFlags().Install(Log);
+        if (Config.Bind("Sim", "FrontDebugSkip", true, "Skips the text a front's update builds for a log the game ships without and throws away."))
+            new FrontDebugSkip().Install(Log);
         // The state's values take the compiled triggers' layout for a tag's index.
         if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
             new StateValues().Install(Log);

@@ -219,3 +219,5 @@
  com.green1052.perf.SubUnitMatch.desc:0 "부대 유형이 목록에 있는지를 네 개씩 비교하고, 유형의 범주는 한 번만 물어 봅니다."
  com.green1052.perf.FrontFlags:0 "전선 깃발 갱신"
  com.green1052.perf.FrontFlags.desc:0 "각 전선의 주 깃발과 깃발이 달린 주가 있는 전선의 목록을 게임과 같이 갱신합니다."
+ com.green1052.perf.FrontDebugSkip:0 "전선 디버그 텍스트 건너뛰기"
+ com.green1052.perf.FrontDebugSkip.desc:0 "전선을 갱신할 때 게임에 없는 로그를 위해 만들었다가 버리는 텍스트를 만들지 않습니다."
