@@ -15,7 +15,7 @@ public unsafe class StrategicAirInvertTests
     /// <summary>A random world: regions with wings over the countries, their flags set at random; built from a seed twice, once for the game's loops and once for the part's.</summary>
     private sealed class World : IDisposable
     {
-        private readonly nint _memory = (nint)NativeMemory.AllocZeroed(0x20000);
+        private readonly nint _memory = (nint)NativeMemory.AllocZeroed(0x30000);
         private readonly byte[][] _flags;
         internal readonly nint Function;
         internal readonly int Step;
