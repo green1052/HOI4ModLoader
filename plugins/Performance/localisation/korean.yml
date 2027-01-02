@@ -221,3 +221,5 @@
     com.green1052.perf.DecisionBuckets.desc:0 "결정 범주의 알림을 정할 때 모든 결정 대신 그 범주의 결정만 취할 수 있는지 물습니다."
     com.green1052.perf.LocHashMemo:0 "착지한 자리를 기억하는 현지화 조회"
     com.green1052.perf.LocHashMemo.desc:0 "매번 표를 절반씩 줄이는 대신, 해시가 지난번에 착지한 자리를 양옆 이웃으로 확인하여 현지화 키의 글을 다시 찾습니다."
+    com.green1052.perf.QuadtreeEmpty:0 "쿼드트리의 빈 노드를 건너뜀"
+    com.green1052.perf.QuadtreeEmpty.desc:0 "쿼드트리의 마지막 깊이에 있는 빈 노드의 가시성을 구하거나 갱신을 부르지 않고 건너뜁니다."

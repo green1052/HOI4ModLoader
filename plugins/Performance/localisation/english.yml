@@ -221,3 +221,5 @@
     com.green1052.perf.DecisionBuckets.desc:0 "Asks only a category's own decisions whether one can be taken when a decision category's alert is worked out, instead of every decision."
     com.green1052.perf.LocHashMemo:0 "Localisation lookups remembered by where they land"
     com.green1052.perf.LocHashMemo.desc:0 "Finds a localisation key's text again from where its hash landed last time, checked against its two neighbours, instead of halving the table every time."
+    com.green1052.perf.QuadtreeEmpty:0 "Quadtree's empty nodes passed over"
+    com.green1052.perf.QuadtreeEmpty.desc:0 "Passes over the quadtree's empty nodes of the last depth without working out their visibility or calling their update."

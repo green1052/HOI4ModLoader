@@ -98,6 +98,8 @@ public class Performance : Plugin
             new DecisionBuckets().Install(Log);
         if (Config.Bind("Sim", "LocHashMemo", true, "Finds a localisation key's text again from where its hash landed last time, checked against its two neighbours, instead of halving the table every time."))
             new LocHashMemo().Install(Log);
+        if (Config.Bind("Sim", "QuadtreeEmpty", true, "Passes over the quadtree's empty nodes of the last depth without working out their visibility or calling their update."))
+            new QuadtreeEmpty().Install(Log);
         if (Config.Bind("Sim", "StatAccumulation", true, "Adds a unit's statistics four shares at a time, passing over the groups that are all zero."))
             new StatAccumulation().Install(Log);
         if (Config.Bind("Sim", "FastFill", true, "Fills the supply's 0xFFFF words a byte at a time with one rep stosb."))
