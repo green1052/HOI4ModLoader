@@ -237,3 +237,5 @@
  com.green1052.perf.AiRoleTemplates.desc:0 "Scores the AI's division templates for a role as the game does, asking each role entry's three questions once instead of once per template."
  com.green1052.perf.ArmyLoopShield:0 "Army loop without the crash on an army gone meanwhile"
  com.green1052.perf.ArmyLoopShield.desc:0 "A country's hourly loop over its armies reads the list again at every army, so one destroyed or moved meanwhile does not crash the game."
+ com.green1052.perf.TfComposition:0 "Task force compositions on the stack"
+ com.green1052.perf.TfComposition.desc:0 "Works a task force composition's subtraction, a mission's missing check and the reinforcement search out on the stack when at most 64 entries are involved, without the game's allocations."
