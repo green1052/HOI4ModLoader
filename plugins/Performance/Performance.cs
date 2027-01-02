@@ -264,6 +264,9 @@ public class Performance : Plugin
         // The modifier's shadow takes the same layout for the game state, and watches the game world from the frames too.
         if (Config.Bind("Sim", "ModifierShadow", true, "Finds a modifier's value through a shadow of a country's modifier and what is remembered of its definitions, instead of the game's search."))
             new ModifierShadow().Install(Log, frames);
+        // The scan reads what the shadow remembers of the definitions: it comes after it.
+        if (Config.Bind("Sim", "UnitSupplyScan", true, "Finds the army's unit that needs supply through what is remembered of the modifier definitions, without the game's call per unit."))
+            new UnitSupplyScan().Install(Log);
         BodyContracts.Report(Log);
         bench.Install();
     }

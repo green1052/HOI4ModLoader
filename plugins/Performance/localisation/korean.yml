@@ -235,3 +235,5 @@
     com.green1052.perf.ScopeGuard.desc:0 "맵이 이미 가져져 있거나 놓기만 하면 될 때, 임시 변수 맵의 가드를 게임의 호출 없이 만들고 놓습니다."
     com.green1052.perf.StringHashCache:0 "기억한 해시로 해시된 문자열 찾기"
     com.green1052.perf.StringHashCache.desc:0 "게임의 해시와 탐색 대신 스레드에 기억해 둔 키의 해시로 해시 맵에서 해시된 문자열을 찾습니다."
+    com.green1052.perf.UnitSupplyScan:0 "게임의 호출 없이 보급이 필요한 부대 찾기"
+    com.green1052.perf.UnitSupplyScan.desc:0 "기억해 둔 수정자 정의로 부대마다 게임에 묻지 않고 보급이 필요한 부대를 찾습니다."
