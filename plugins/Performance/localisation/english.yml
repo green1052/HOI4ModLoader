@@ -217,3 +217,5 @@
     com.green1052.perf.OverlayGather.desc:0 "Gathers the overlay widgets of a window's objects in one pass that reads ahead, instead of one object at a time."
     com.green1052.perf.RenderTree:0 "GUI tree walked in one thread"
     com.green1052.perf.RenderTree.desc:0 "Walks a window's tree of widgets level by level in one thread, instead of through the parallel patterns library."
+    com.green1052.perf.DecisionBuckets:0 "Decision categories' alerts through an index"
+    com.green1052.perf.DecisionBuckets.desc:0 "Asks only a category's own decisions whether one can be taken when a decision category's alert is worked out, instead of every decision."
