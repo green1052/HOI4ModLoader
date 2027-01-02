@@ -221,3 +221,5 @@
     com.green1052.perf.StateTradeHashSync.desc:0 "Finds a state among a country's trade items through a hash table instead of a scan over them all for every state."
     com.green1052.perf.StateTradeOpt:0 "Trade items' states kept on the thread"
     com.green1052.perf.StateTradeOpt.desc:0 "Keeps the states of a country's trade items on the thread, so one already there is known at once and its eligibility not asked."
+    com.green1052.perf.SupplyReset:0 "Supply reset without the checks around every step"
+    com.green1052.perf.SupplyReset.desc:0 "Resets the supply system's sparse maps and an update's work arrays through the game's own functions, without the checks it makes around every step."

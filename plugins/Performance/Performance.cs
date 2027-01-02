@@ -176,6 +176,9 @@ public class Performance : Plugin
             new SupplyMap().Install(Log);
         if (Config.Bind("Sim", "SupplyListResize", true, "Fills the added entries of a supply list made longer all at once."))
             new SupplyArray().Install(Log);
+        // The reset goes through the lists' resize as the game calls it, hooked or not.
+        if (Config.Bind("Sim", "SupplyReset", true, "Resets the supply system's sparse maps and an update's work arrays through the game's own functions, without the checks it makes around every step."))
+            new SupplyReset().Install(Log);
         if (Config.Bind("Sim", "SupplyMaxValue", true, "Finds a province list's greatest supply node value with the node table read once, not for every province."))
             new SupplyMaxValue().Install(Log);
         // The supply shares take the compiled triggers' layout for the game state and the tag table.
