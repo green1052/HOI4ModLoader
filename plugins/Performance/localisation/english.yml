@@ -215,3 +215,5 @@
     com.green1052.perf.FixedSqrtWrap.desc:0 "Works a fixed-point square root over the game's whole range out from the memoised root, as the game's wrapper does."
     com.green1052.perf.SupplyCountryRatio:0 "Supply shares without the division instruction"
     com.green1052.perf.SupplyCountryRatio.desc:0 "Works a supply node's shares to the countries consuming from it out without the game's division instruction, finding each country's entry without a call per comparison."
+    com.green1052.perf.SupplyMotorSearch:0 "Supply node need with a two-key search"
+    com.green1052.perf.SupplyMotorSearch.desc:0 "Works a supply node's motorization need out with a search over its records that compares both keys at once, and each country read from the tag table instead of asked of the game."

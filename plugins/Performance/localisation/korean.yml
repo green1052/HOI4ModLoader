@@ -215,3 +215,5 @@
     com.green1052.perf.FixedSqrtWrap.desc:0 "게임의 래퍼처럼 메모에 담긴 제곱근으로 게임의 전 범위에 걸친 고정소수점 제곱근을 구합니다."
     com.green1052.perf.SupplyCountryRatio:0 "나눗셈 명령 없는 보급 몫"
     com.green1052.perf.SupplyCountryRatio.desc:0 "보급 노드의 몫을 소비하는 국가들에게 나눌 때 게임의 나눗셈 명령을 쓰지 않고, 비교마다 호출 없이 각 국가의 항목을 찾습니다."
+    com.green1052.perf.SupplyMotorSearch:0 "두 키를 한 번에 비교하는 보급 노드 수요"
+    com.green1052.perf.SupplyMotorSearch.desc:0 "보급 노드의 차량화 수요를 계산할 때 기록의 두 키를 한 번에 비교해 찾고, 각 국가를 게임에 묻지 않고 태그 표에서 읽습니다."

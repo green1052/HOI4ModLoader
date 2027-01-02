@@ -178,6 +178,9 @@ public class Performance : Plugin
         // The supply shares take the compiled triggers' layout for the game state and the tag table.
         if (Config.Bind("Sim", "SupplyCountryRatio", true, "Works a supply node's shares to the countries consuming from it out without the game's division instruction, finding each country's entry without a call per comparison."))
             new SupplyCountryRatio().Install(Log);
+        // The motorization need takes the same layout.
+        if (Config.Bind("Sim", "SupplyMotorSearch", true, "Works a supply node's motorization need out with a search over its records that compares both keys at once, and each country read from the tag table instead of asked of the game."))
+            new SupplyMotorSearch().Install(Log);
         if (Config.Bind("Sim", "AddToModifier", true, "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."))
             new AddToModifier().Install(Log);
         // The technology sharing groups take the compiled triggers' layout for the game state.
