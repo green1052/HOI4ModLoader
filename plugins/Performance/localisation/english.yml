@@ -217,3 +217,5 @@
  com.green1052.perf.OrderOwner.desc:0 "Finds the group that owns an order by comparing each group's orders with it two at a time instead of one by one."
  com.green1052.perf.SubUnitMatch:0 "Unit type list match four entries at a time"
  com.green1052.perf.SubUnitMatch.desc:0 "Says whether a unit type is in a list of unit types by comparing four entries at a time and asking for the type's categories once."
+ com.green1052.perf.FrontFlags:0 "Fronts' province flags and list"
+ com.green1052.perf.FrontFlags.desc:0 "Updates each front's province flags and the list of fronts with flagged provinces as the game does, with masks in place of its single-bit instructions."

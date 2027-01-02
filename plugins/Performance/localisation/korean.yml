@@ -217,3 +217,5 @@
  com.green1052.perf.OrderOwner.desc:0 "명령을 가진 그룹을 찾을 때 각 그룹의 명령을 하나씩이 아니라 두 개씩 비교합니다."
  com.green1052.perf.SubUnitMatch:0 "부대 유형 목록 일치 네 개씩 비교"
  com.green1052.perf.SubUnitMatch.desc:0 "부대 유형이 목록에 있는지를 네 개씩 비교하고, 유형의 범주는 한 번만 물어 봅니다."
+ com.green1052.perf.FrontFlags:0 "전선 깃발 갱신"
+ com.green1052.perf.FrontFlags.desc:0 "각 전선의 주 깃발과 깃발이 달린 주가 있는 전선의 목록을 게임과 같이 갱신합니다."
