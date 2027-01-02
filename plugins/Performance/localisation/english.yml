@@ -227,3 +227,5 @@
     com.green1052.perf.StackVariables.desc:0 "Gets, creates and clears a variable by its name built once on the stack and the map's own insert or erase, instead of the game's string per part."
     com.green1052.perf.VariableMapInline:0 "Variable map found without the game's resolution"
     com.green1052.perf.VariableMapInline.desc:0 "Finds a scripted value's variable map in the scope from the value's own fields and the game state's tables, without the game's resolution."
+    com.green1052.perf.TempVariableMap:0 "Temporary variable map taken without the game's checks"
+    com.green1052.perf.TempVariableMap.desc:0 "Takes the thread's temporary variable map without the game's assert paths, clearing it only when it holds anything."
