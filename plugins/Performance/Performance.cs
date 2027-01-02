@@ -211,6 +211,8 @@ public class Performance : Plugin
             new AirBaseMetric().Install(Log);
         if (Config.Bind("Sim", "AirScore", true, "Works a country's air score out from its air bases' wings without the game's calls; a tooltip is left to the game."))
             new AirScore().Install(Log);
+        if (Config.Bind("Sim", "AirWingFlagSum", true, "Sums the planes of a country's wing groups whose definition has a flag without the game's calls."))
+            new AirWingFlagSum().Install(Log);
         // The state's values take the compiled triggers' layout for a tag's index.
         if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
             new StateValues().Install(Log);

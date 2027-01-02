@@ -169,6 +169,8 @@
     com.green1052.perf.AirBaseMetric.desc:0 "공군 기지 위젯의 지표를 물을 때 두 깃발을 두 번의 호출 대신 바로 읽습니다."
     com.green1052.perf.AirScore:0 "호출 없는 공군 점수"
     com.green1052.perf.AirScore.desc:0 "나라의 공군 점수를 공군 기지의 항공기에서 게임의 호출 없이 계산합니다. 툴팁은 게임에 맡깁니다."
+    com.green1052.perf.AirWingFlagSum:0 "호출 없는 공군 편대 깃발 합계"
+    com.green1052.perf.AirWingFlagSum.desc:0 "정의에 깃발이 있는 나라의 비행단 항공기 수를 게임의 호출 없이 더합니다."
     com.green1052.perf.StateValues:0 "호출 없는 지역 값"
     com.green1052.perf.StateValues.desc:0 "태그의 수정자 값과 자원의 기본량을 게임의 호출 없이 지역에서 바로 찾습니다."
     com.green1052.perf.ActiveResource:0 "호출 없는 활성 자원"
