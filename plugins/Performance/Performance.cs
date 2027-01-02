@@ -213,6 +213,8 @@ public class Performance : Plugin
             new AirScore().Install(Log);
         if (Config.Bind("Sim", "AirWingFlagSum", true, "Sums the planes of a country's wing groups whose definition has a flag without the game's calls."))
             new AirWingFlagSum().Install(Log);
+        if (Config.Bind("Sim", "StrategicAirInvert", true, "Turns the strategic air's hourly loops around: a chunk of countries against each region's wings at once, with the same results."))
+            new StrategicAirInvert().Install(Log);
         // The state's values take the compiled triggers' layout for a tag's index.
         if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
             new StateValues().Install(Log);
