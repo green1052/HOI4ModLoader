@@ -229,3 +229,5 @@
     com.green1052.perf.VariableMapInline.desc:0 "Finds a scripted value's variable map in the scope from the value's own fields and the game state's tables, without the game's resolution."
     com.green1052.perf.TempVariableMap:0 "Temporary variable map taken without the game's checks"
     com.green1052.perf.TempVariableMap.desc:0 "Takes the thread's temporary variable map without the game's assert paths, clearing it only when it holds anything."
+    com.green1052.perf.TriggerGuard:0 "Triggers under the map's guard without the game's calls"
+    com.green1052.perf.TriggerGuard.desc:0 "Evaluates a trigger under the temporary variable map's guard without the game's scope check and guard calls."
