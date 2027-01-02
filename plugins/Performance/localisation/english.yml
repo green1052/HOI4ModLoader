@@ -241,3 +241,5 @@
     com.green1052.perf.GaussMulLeaf.desc:0 "Scales a supply value by the falling series of -100000, remembered on the thread while its three constants stand."
     com.green1052.perf.CrtMemcmp:0 "Memory compared 16 bytes at a time"
     com.green1052.perf.CrtMemcmp.desc:0 "Compares memory 16 bytes at a time instead of the CRT's 8, in code put over the game's memcmp."
+    com.green1052.perf.CountryTagMatch:0 "Target entry found for a country with fewer scopes"
+    com.green1052.perf.CountryTagMatch.desc:0 "Finds a target's entry for a country without making a scope for every entry's tag, and asks for the next entry's tag ahead."

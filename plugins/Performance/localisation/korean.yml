@@ -241,3 +241,5 @@
     com.green1052.perf.GaussMulLeaf.desc:0 "-100000의 감소 급수로 보급값을 조정하며, 세 상수가 같은 동안 그 급수를 스레드에 기억합니다."
     com.green1052.perf.CrtMemcmp:0 "16바이트씩 메모리 비교"
     com.green1052.perf.CrtMemcmp.desc:0 "CRT의 8바이트 대신 16바이트씩 메모리를 비교하며, 게임의 memcmp 위에 놓인 코드로 합니다."
+    com.green1052.perf.CountryTagMatch:0 "국가의 대상 항목을 더 적은 범위로 찾기"
+    com.green1052.perf.CountryTagMatch.desc:0 "모든 항목의 태그마다 범위를 만들지 않고 국가의 대상 항목을 찾으며, 다음 항목의 태그를 미리 요청합니다."

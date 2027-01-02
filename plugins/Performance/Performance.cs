@@ -157,6 +157,8 @@ public class Performance : Plugin
             new GaussMulLeaf().Install(Log);
         if (Config.Bind("Sim", "CrtMemcmp", true, "Compares memory 16 bytes at a time instead of the CRT's 8, in code put over the game's memcmp."))
             CrtMemcmp.Install(Log);
+        if (Config.Bind("Sim", "CountryTagMatch", true, "Finds a target's entry for a country without making a scope for every entry's tag, and asks for the next entry's tag ahead."))
+            new CountryTagMatch().Install(Log);
 
         // The compiled triggers and formulas read the game's code: they come last; the triggers watch the game world from the frames.
         if (Config.Bind("Sim", "TriggerJit", true, "Evaluates and, nor and or triggers that are met often with generated code, looking their simple parts up without a call."))
