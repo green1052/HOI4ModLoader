@@ -207,6 +207,8 @@ public class Performance : Plugin
             new AirBaseCount().Install(Log);
         if (Config.Bind("Sim", "AirBaseUpdate", true, "Works an air base's weighted planes and supply out in one pass over its wings instead of two calls per wing group."))
             new AirBaseUpdate().Install(Log);
+        if (Config.Bind("Sim", "AirBaseMetric", true, "Reads an air base widget's two flags directly instead of through two calls when its metric is asked."))
+            new AirBaseMetric().Install(Log);
         // The state's values take the compiled triggers' layout for a tag's index.
         if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
             new StateValues().Install(Log);
