@@ -213,3 +213,5 @@
     com.green1052.perf.NavalSupplyAdj.desc:0 "보급이 인접 경계를 건널 수 있는지를 게임이 매번 여는 로그 범위 없이 결정합니다."
     com.green1052.perf.FixedSqrtWrap:0 "메모에서 구하는 전 범위의 고정소수점 제곱근"
     com.green1052.perf.FixedSqrtWrap.desc:0 "게임의 래퍼처럼 메모에 담긴 제곱근으로 게임의 전 범위에 걸친 고정소수점 제곱근을 구합니다."
+    com.green1052.perf.SupplyCountryRatio:0 "나눗셈 명령 없는 보급 몫"
+    com.green1052.perf.SupplyCountryRatio.desc:0 "보급 노드의 몫을 소비하는 국가들에게 나눌 때 게임의 나눗셈 명령을 쓰지 않고, 비교마다 호출 없이 각 국가의 항목을 찾습니다."

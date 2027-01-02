@@ -175,6 +175,9 @@ public class Performance : Plugin
             new SupplyArray().Install(Log);
         if (Config.Bind("Sim", "SupplyMaxValue", true, "Finds a province list's greatest supply node value with the node table read once, not for every province."))
             new SupplyMaxValue().Install(Log);
+        // The supply shares take the compiled triggers' layout for the game state and the tag table.
+        if (Config.Bind("Sim", "SupplyCountryRatio", true, "Works a supply node's shares to the countries consuming from it out without the game's division instruction, finding each country's entry without a call per comparison."))
+            new SupplyCountryRatio().Install(Log);
         if (Config.Bind("Sim", "AddToModifier", true, "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."))
             new AddToModifier().Install(Log);
         // The technology sharing groups take the compiled triggers' layout for the game state.
