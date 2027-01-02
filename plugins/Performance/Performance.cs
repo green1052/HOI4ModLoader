@@ -96,6 +96,8 @@ public class Performance : Plugin
             new RenderTree().Install(Log);
         if (Config.Bind("Sim", "DecisionBuckets", true, "Asks only a category's own decisions whether one can be taken when a decision category's alert is worked out, instead of every decision."))
             new DecisionBuckets().Install(Log);
+        if (Config.Bind("Sim", "LocHashMemo", true, "Finds a localisation key's text again from where its hash landed last time, checked against its two neighbours, instead of halving the table every time."))
+            new LocHashMemo().Install(Log);
         if (Config.Bind("Sim", "StatAccumulation", true, "Adds a unit's statistics four shares at a time, passing over the groups that are all zero."))
             new StatAccumulation().Install(Log);
         if (Config.Bind("Sim", "FastFill", true, "Fills the supply's 0xFFFF words a byte at a time with one rep stosb."))
