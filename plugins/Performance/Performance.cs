@@ -105,6 +105,9 @@ public class Performance : Plugin
         }
         if (Config.Bind("Sim", "TradeCoalescer", true, "A loop of offsite building effects updates each state's trade once at its end, not after every level."))
             new TradeCoalescer().Install(Log);
+        // The state trade sync takes the compiled triggers' layout for the game state and the tag table.
+        new StateTradeSync().Install(Log, Config.Bind("Sim", "StateTradeHashSync", true, "Finds a state among a country's trade items through a hash table instead of a scan over them all for every state."),
+            Config.Bind("Sim", "StateTradeOpt", true, "Keeps the states of a country's trade items on the thread, so one already there is known at once and its eligibility not asked."));
         if (Config.Bind("Sim", "VariableMapLookup", true, "Finds a variable in a variable map, asks whether it is there and reads it with one probe of the map's buckets instead of the game's walk."))
             VarMap.Install(Log);
         if (Config.Bind("Sim", "TargetedDecisions", true, "The targeted decisions are not gone through again when nothing is queued for them."))
@@ -219,8 +222,17 @@ public class Performance : Plugin
             new SupplyMap().Install(Log);
         if (Config.Bind("Sim", "SupplyListResize", true, "Fills the added entries of a supply list made longer all at once."))
             new SupplyArray().Install(Log);
+        // The reset goes through the lists' resize as the game calls it, hooked or not.
+        if (Config.Bind("Sim", "SupplyReset", true, "Resets the supply system's sparse maps and an update's work arrays through the game's own functions, without the checks it makes around every step."))
+            new SupplyReset().Install(Log);
         if (Config.Bind("Sim", "SupplyMaxValue", true, "Finds a province list's greatest supply node value with the node table read once, not for every province."))
             new SupplyMaxValue().Install(Log);
+        // The supply shares take the compiled triggers' layout for the game state and the tag table.
+        if (Config.Bind("Sim", "SupplyCountryRatio", true, "Works a supply node's shares to the countries consuming from it out without the game's division instruction, finding each country's entry without a call per comparison."))
+            new SupplyCountryRatio().Install(Log);
+        // The motorization need takes the same layout.
+        if (Config.Bind("Sim", "SupplyMotorSearch", true, "Works a supply node's motorization need out with a search over its records that compares both keys at once, and each country read from the tag table instead of asked of the game."))
+            new SupplyMotorSearch().Install(Log);
         if (Config.Bind("Sim", "AddToModifier", true, "Adds a country's dynamic modifiers to its modifier without building a tooltip text for each when none is shown."))
             new AddToModifier().Install(Log);
         // The technology sharing groups take the compiled triggers' layout for the game state.
