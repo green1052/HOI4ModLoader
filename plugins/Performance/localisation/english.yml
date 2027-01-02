@@ -231,3 +231,5 @@
     com.green1052.perf.TempVariableMap.desc:0 "Takes the thread's temporary variable map without the game's assert paths, clearing it only when it holds anything."
     com.green1052.perf.TriggerGuard:0 "Triggers under the map's guard without the game's calls"
     com.green1052.perf.TriggerGuard.desc:0 "Evaluates a trigger under the temporary variable map's guard without the game's scope check and guard calls."
+    com.green1052.perf.ScopeGuard:0 "The map's guard made and dropped without the game's calls"
+    com.green1052.perf.ScopeGuard.desc:0 "Makes and drops the temporary variable map's guard without the game's calls when the map is taken already or only released."

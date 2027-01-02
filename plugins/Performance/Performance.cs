@@ -214,6 +214,8 @@ public class Performance : Plugin
         // The triggers' evaluation under the map's guard takes the triggers' layout for the flags and the thread storage's slot; it comes after the formulas, whose guard it uses.
         if (Config.Bind("Sim", "TriggerGuard", true, "Evaluates a trigger under the temporary variable map's guard without the game's scope check and guard calls."))
             new TriggerGuard().Install(Log);
+        if (Config.Bind("Sim", "ScopeGuard", true, "Makes and drops the temporary variable map's guard without the game's calls when the map is taken already or only released."))
+            new ScopeGuard().Install(Log);
         if (Config.Bind("Sim", "TheatreBundle", true, "Runs an event fired at once, a chosen event option and a peace conference's handovers of provinces in the game's theatre bundle, so its theatres are rebuilt once."))
             new TheatreBatch().Install(Log);
         // The enemies' areas' rebuild is kept by the bundle's closures too: it comes right after the bundle, and takes the same layout.
