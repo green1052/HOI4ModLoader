@@ -212,6 +212,8 @@ public class Performance : Plugin
             new ActiveResource().Install(Log);
         if (Config.Bind("Sim", "StateResourceOutput", true, "Works a state's resource output out from its arrays and the game static's slot without the game's calls."))
             new StateResourceOutput().Install(Log);
+        if (Config.Bind("Sim", "StateResourceAmount", true, "Works how much of a resource a state produces and may export out without the game's calls."))
+            new StateResourceAmount().Install(Log);
         if (Config.Bind("Sim", "BuildingHealth", true, "Works a building's health out without the game's division instruction."))
             new BuildingHealth().Install(Log);
         // The modifier's shadow takes the same layout for the game state, and watches the game world from the frames too.

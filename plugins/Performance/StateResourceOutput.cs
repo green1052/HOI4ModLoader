@@ -37,20 +37,29 @@ internal sealed unsafe class StateResourceOutput
         if (_game == null) return;
         Part.Try(log, "the state's resource output", () =>
         {
-            var at = Sig.Find(Signatures.StateResourceOutput);
-            var whole = (int)(Sig.Function(at).End - at);
-            var code = (byte*)at;
-            var getValue = Sig.Find(Signatures.ModifierGetValue);
-            var call = StateValues.Called(code, whole, getValue);
-            // lea rcx,[rax+the modifier]: the owner's country is named with its modifier right before the call.
-            if (call[-7] != 0x48 || call[-6] != 0x8D || call[-5] != 0x88) throw new InvalidOperationException("the owner's modifier is not named before its value is asked");
-            _world = new World(_game.GameState, _game.TagToIndex, _game.Countries, StaticSlot(Image.Game, code, whole), *(int*)(call - 4), (delegate* unmanaged<nint, nint, uint, nint>)getValue);
-            _hook = Patches.Hook<OutputFn>(at, (state, result, resource, ratio, scale, useSmall) =>
+            _world = Resolve(_game);
+            _hook = Patches.Hook<OutputFn>(Sig.Find(Signatures.StateResourceOutput), (state, result, resource, ratio, scale, useSmall) =>
             {
                 *(long*)result = Calc(state, resource, ratio, scale, useSmall, _world);
                 return result;
             });
         });
+    }
+
+    /// <summary>
+    /// What the output is worked out from, read from the game's code: the game's layout, the game static's slot, the
+    /// modifier within a country and CModifier::GetValue.
+    /// </summary>
+    internal static World Resolve(JitLayout game)
+    {
+        var at = Sig.Find(Signatures.StateResourceOutput);
+        var whole = (int)(Sig.Function(at).End - at);
+        var code = (byte*)at;
+        var getValue = Sig.Find(Signatures.ModifierGetValue);
+        var call = StateValues.Called(code, whole, getValue);
+        // lea rcx,[rax+the modifier]: the owner's country is named with its modifier right before the call.
+        if (call[-7] != 0x48 || call[-6] != 0x8D || call[-5] != 0x88) throw new InvalidOperationException("the owner's modifier is not named before its value is asked");
+        return new World(game.GameState, game.TagToIndex, game.Countries, StaticSlot(Image.Game, code, whole), *(int*)(call - 4), (delegate* unmanaged<nint, nint, uint, nint>)getValue);
     }
 
     /// <summary>
@@ -104,7 +113,7 @@ internal sealed unsafe class StateResourceOutput
     }
 
     /// <summary>A modifier's value as CModifier::GetValue gives it: through the shadow when it is installed, else the game's function.</summary>
-    private static long Value(nint modifier, uint id, delegate* unmanaged<nint, nint, uint, nint> getValue)
+    internal static long Value(nint modifier, uint id, delegate* unmanaged<nint, nint, uint, nint> getValue)
     {
         if (ModifierShadow.Table != null) return ModifierShadow.Of(modifier, id);
         long value = 0;
