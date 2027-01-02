@@ -221,3 +221,5 @@
     com.green1052.perf.ScriptConstFastPath.desc:0 "Answers a scripted value that is a constant, a formula without nodes or a variable without the game's own evaluation, looking a variable up with one probe."
     com.green1052.perf.ScriptValueMicro:0 "Scripted values' names remembered"
     com.green1052.perf.ScriptValueMicro.desc:0 "Finds a scripted value's variable through the hash of its name, remembered, and the dynamic names it is not in, remembered too."
+    com.green1052.perf.IsInArray:0 "Array trigger without the game's evaluation"
+    com.green1052.perf.IsInArray.desc:0 "Asks whether an array variable holds a value by looking each element's name up directly, instead of asking the game for each."
