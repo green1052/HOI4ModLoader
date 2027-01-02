@@ -213,3 +213,5 @@
     com.green1052.perf.NavalSupplyAdj.desc:0 "Decides whether supply may cross an adjacency without the log scope the game opens for every ask."
     com.green1052.perf.FixedSqrtWrap:0 "Fixed-point square root over the whole range from the memo"
     com.green1052.perf.FixedSqrtWrap.desc:0 "Works a fixed-point square root over the game's whole range out from the memoised root, as the game's wrapper does."
+ com.green1052.perf.OrderOwner:0 "Orders' owner found two orders at a time"
+ com.green1052.perf.OrderOwner.desc:0 "Finds the group that owns an order by comparing each group's orders with it two at a time instead of one by one."
