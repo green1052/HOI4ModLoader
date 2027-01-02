@@ -262,11 +262,14 @@ internal sealed unsafe class ScriptValue
     /// <summary>The thread's storage of the game's local variables, or 0 without the slot.</summary>
     internal static nint Storage() => TlsIndex != 0 ? (*(nint**)(Instructions.ThreadBlock() + 0x58))[(uint)*(nint*)TlsIndex] : 0;
 
+    /// <summary>The scope's variable map of a scripted value: found without the game where the value allows it, else through its resolution.</summary>
+    internal static nint ResolveFast(byte* value, nint scope) => VariableMapInline.Ready ? VariableMapInline.Resolve(value, scope) : ResolveVanilla(value, scope);
+
     /// <summary>
     /// The scope's variable map of a scripted value through the game's resolution, with room for the two counts and
     /// what it finds of the scope.
     /// </summary>
-    internal static nint ResolveFast(byte* value, nint scope)
+    internal static nint ResolveVanilla(byte* value, nint scope)
     {
         int a = 0, b = 0;
         var words = stackalloc long[6];

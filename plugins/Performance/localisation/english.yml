@@ -225,3 +225,5 @@
     com.green1052.perf.IsInArray.desc:0 "Asks whether an array variable holds a value by looking each element's name up directly, instead of asking the game for each."
     com.green1052.perf.StackVariables:0 "Variables by their names on the stack"
     com.green1052.perf.StackVariables.desc:0 "Gets, creates and clears a variable by its name built once on the stack and the map's own insert or erase, instead of the game's string per part."
+    com.green1052.perf.VariableMapInline:0 "Variable map found without the game's resolution"
+    com.green1052.perf.VariableMapInline.desc:0 "Finds a scripted value's variable map in the scope from the value's own fields and the game state's tables, without the game's resolution."

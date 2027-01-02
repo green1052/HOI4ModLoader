@@ -225,3 +225,5 @@
     com.green1052.perf.IsInArray.desc:0 "배열 변수에 값이 있는지 각 원소의 이름을 직접 찾아 묻고, 원소마다 게임에 묻지 않습니다."
     com.green1052.perf.StackVariables:0 "스택에서 만든 이름으로 변수를 구하고 비우기"
     com.green1052.perf.StackVariables.desc:0 "이름을 스택에서 한 번만 만들어 맵 자체의 삽입이나 삭제로 변수를 구하고, 만들고, 비우며, 부분마다 게임의 문자열을 만들지 않습니다."
+    com.green1052.perf.VariableMapInline:0 "게임의 해석 없이 변수 맵 찾기"
+    com.green1052.perf.VariableMapInline.desc:0 "스크립트 값의 변수 맵을 게임의 해석 대신 값 자신의 필드와 게임 상태의 표에서 찾습니다."
