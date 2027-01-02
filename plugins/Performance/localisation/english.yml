@@ -167,6 +167,8 @@
     com.green1052.perf.AirBaseUpdate.desc:0 "Works an air base's weighted planes and supply out in one pass over its wings instead of two calls per wing group."
     com.green1052.perf.AirBaseMetric:0 "Air base metric without flag calls"
     com.green1052.perf.AirBaseMetric.desc:0 "Reads an air base widget's two flags directly instead of through two calls when its metric is asked."
+    com.green1052.perf.AirScore:0 "Air score without calls"
+    com.green1052.perf.AirScore.desc:0 "Works a country's air score out from its air bases' wings without the game's calls; a tooltip is left to the game."
     com.green1052.perf.StateValues:0 "State values without calls"
     com.green1052.perf.StateValues.desc:0 "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."
     com.green1052.perf.ActiveResource:0 "Active resource without calls"
