@@ -225,3 +225,5 @@
  com.green1052.perf.UnitStrCap.desc:0 "부대의 전력 상한을 게임의 두 번의 호출 없이 핸들 표에서 그 전력 핸들이 가리키는 나라를 찾아 계산합니다."
  com.green1052.perf.SupRouteMinVals:0 "보급 경로 최솟값 호출 없이"
  com.green1052.perf.SupRouteMinVals.desc:0 "각 보급 경로의 노드 값을 경로의 값까지 낮춥니다. 경로마다 게임에 기준값을 묻지 않습니다."
+ com.green1052.perf.StrengthRatio:0 "전력 비율 리프의 저장 없이"
+ com.green1052.perf.StrengthRatio.desc:0 "나라의 전력 비율을 게임과 같이 계산합니다. 중간의 리프 함수가 하던 저장은 하지 않습니다."

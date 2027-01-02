@@ -225,3 +225,5 @@
  com.green1052.perf.UnitStrCap.desc:0 "Works a unit's strength cap out with its strength handle resolved through the game's tables without the game's two calls."
  com.green1052.perf.SupRouteMinVals:0 "Supply routes' least values without the calls"
  com.green1052.perf.SupRouteMinVals.desc:0 "Brings each supply route's node down to the route's value without asking the game for the sentinel at every route."
+ com.green1052.perf.StrengthRatio:0 "Strength ratio without the leaf's stores"
+ com.green1052.perf.StrengthRatio.desc:0 "Works a country's strength ratio out as the game does, without the leaf's stores on the way."
