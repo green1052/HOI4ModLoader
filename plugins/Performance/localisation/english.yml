@@ -233,3 +233,5 @@
  com.green1052.perf.BurningToggle.desc:0 "Switches a map object's burning on and off as the game does, clearing each item where the game's loop is instead of through a call."
  com.green1052.perf.ScriptedDiplo:0 "Scripted diplomacy's empty answers at once"
  com.green1052.perf.ScriptedDiplo.desc:0 "Answers a scripted diplomatic action's empty-list and free-action questions at once instead of after the game's own scopes."
+ com.green1052.perf.AiRoleTemplates:0 "AI role templates with each entry asked once"
+ com.green1052.perf.AiRoleTemplates.desc:0 "Scores the AI's division templates for a role as the game does, asking each role entry's three questions once instead of once per template."
