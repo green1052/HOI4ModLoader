@@ -227,3 +227,5 @@
  com.green1052.perf.SupRouteMinVals.desc:0 "Brings each supply route's node down to the route's value without asking the game for the sentinel at every route."
  com.green1052.perf.StrengthRatio:0 "Strength ratio without the leaf's stores"
  com.green1052.perf.StrengthRatio.desc:0 "Works a country's strength ratio out as the game does, without the leaf's stores on the way."
+ com.green1052.perf.EntityDirtyCheck:0 "Units around a unit marked with one lookup"
+ com.green1052.perf.EntityDirtyCheck.desc:0 "Marks the units around a unit as the game does, looking its country's index up once instead of asking a leaf twice for every unit."

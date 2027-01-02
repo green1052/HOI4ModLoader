@@ -227,3 +227,5 @@
  com.green1052.perf.SupRouteMinVals.desc:0 "각 보급 경로의 노드 값을 경로의 값까지 낮춥니다. 경로마다 게임에 기준값을 묻지 않습니다."
  com.green1052.perf.StrengthRatio:0 "전력 비율 리프의 저장 없이"
  com.green1052.perf.StrengthRatio.desc:0 "나라의 전력 비율을 게임과 같이 계산합니다. 중간의 리프 함수가 하던 저장은 하지 않습니다."
+ com.green1052.perf.EntityDirtyCheck:0 "주변 부대 표시 한 번의 조회로"
+ com.green1052.perf.EntityDirtyCheck.desc:0 "부대 주변의 부대들을 게임과 같이 표시합니다. 나라의 인덱스를 부대마다 두 번 묻지 않고 한 번만 찾습니다."

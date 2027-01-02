@@ -237,6 +237,8 @@ public class Performance : Plugin
             new SupRouteMinVals().Install(Log);
         if (Config.Bind("Sim", "StrengthRatio", true, "Works a country's strength ratio out as the game does, without the leaf's stores on the way."))
             new StrengthRatio().Install(Log);
+        if (Config.Bind("Sim", "EntityDirtyCheck", true, "Marks the units around a unit as the game does, looking its country's index up once instead of asking a leaf twice for every unit."))
+            new EntityDirtyCheck().Install(Log);
         // The state's values take the compiled triggers' layout for a tag's index.
         if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
             new StateValues().Install(Log);
