@@ -1,4 +1,4 @@
-﻿l_english:
+﻿﻿l_english:
     com.green1052.perf.name:0 "Performance"
     com.green1052.perf.desc:0 "Makes the game faster by running its task threads in smarter ways.\nNothing it does changes the game rules or reaches other players."
     com.green1052.perf.TaskWaitBackoff:0 "Task wait spin"
@@ -219,3 +219,5 @@
     com.green1052.perf.VariableMapClear.desc:0 "Clears a variable map's names where they are and frees their buffers through the game's allocator, without the game's call for each."
     com.green1052.perf.ScriptConstFastPath:0 "Scripted values without the game's evaluation"
     com.green1052.perf.ScriptConstFastPath.desc:0 "Answers a scripted value that is a constant, a formula without nodes or a variable without the game's own evaluation, looking a variable up with one probe."
+    com.green1052.perf.ScriptValueMicro:0 "Scripted values' names remembered"
+    com.green1052.perf.ScriptValueMicro.desc:0 "Finds a scripted value's variable through the hash of its name, remembered, and the dynamic names it is not in, remembered too."

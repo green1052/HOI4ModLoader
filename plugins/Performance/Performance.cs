@@ -192,7 +192,15 @@ public class Performance : Plugin
             new VariableName().Install(Log);
         // The scripted values' evaluation takes the same layout for the game state and the tag manager: it comes after the names.
         if (Config.Bind("Sim", "ScriptConstFastPath", true, "Answers a scripted value that is a constant, a formula without nodes or a variable without the game's own evaluation, looking a variable up with one probe."))
+        {
             new ScriptValue().Install(Log);
+            // The remembered names watch the game world from the frames: another one loaded drops what was remembered.
+            if (Config.Bind("Sim", "ScriptValueMicro", true, "Finds a scripted value's variable through the hash of its name, remembered, and the dynamic names it is not in, remembered too."))
+            {
+                ScriptValueMicro.Install(Log);
+                frames.Watched += ScriptValueMicro.Poll;
+            }
+        }
         // The bundle takes the compiled triggers' layout for the slot of the game state.
         if (Config.Bind("Sim", "TheatreBundle", true, "Runs an event fired at once, a chosen event option and a peace conference's handovers of provinces in the game's theatre bundle, so its theatres are rebuilt once."))
             new TheatreBatch().Install(Log);

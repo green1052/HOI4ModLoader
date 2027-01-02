@@ -1,4 +1,4 @@
-﻿l_korean:
+﻿﻿l_korean:
     com.green1052.perf.name:0 "성능"
     com.green1052.perf.desc:0 "게임의 작업 스레드를 더 똑똑하게 돌려 게임을 빠르게 합니다.\n게임 규칙을 바꾸지 않고, 다른 플레이어에게도 보이지 않습니다."
     com.green1052.perf.TaskWaitBackoff:0 "작업 대기 스핀"
@@ -219,3 +219,5 @@
     com.green1052.perf.VariableMapClear.desc:0 "변수 맵의 이름을 제자리에서 비우고 그 버퍼는 게임의 할당자로 놓아주며, 이름마다 게임의 호출을 거치지 않습니다."
     com.green1052.perf.ScriptConstFastPath:0 "게임의 평가를 거치지 않는 스크립트 값"
     com.green1052.perf.ScriptConstFastPath.desc:0 "상수이거나 노드가 없는 수식인 스크립트 값, 혹은 변수를 게임의 평가 없이 구하고, 변수는 한 번의 탐색으로 찾습니다."
+    com.green1052.perf.ScriptValueMicro:0 "기억된 스크립트 값의 이름"
+    com.green1052.perf.ScriptValueMicro.desc:0 "기억해 둔 이름의 해시와 그 이름이 들어 있지 않은 동적 이름도 기억해 두어, 스크립트 값의 변수를 찾습니다."

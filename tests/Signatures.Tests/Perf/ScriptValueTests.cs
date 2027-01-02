@@ -10,6 +10,7 @@ namespace Signatures.Tests.Perf;
 /// the stack and looked up in the thread's temporary map and in the scope's map; what goes to the game's own function;
 /// the temporary map from the thread storage; and the fields as the installed game's own code shows them.
 /// </summary>
+[Collection("ScriptValues")] // with the micro-optimised evaluation: they share the scripted value's statics
 public unsafe class ScriptValueTests
 {
     private static readonly Lazy<Image> Game = new(() => Image.Load(Path.Combine(InstalledGame.Dir, "hoi4.exe")));
@@ -38,10 +39,10 @@ public unsafe class ScriptValueTests
     }
 
     /// <summary>Everything the evaluation asks, as test doubles: a scripted value, its prefix and index, a scope with a country.</summary>
-    private sealed class Doubles : IDisposable
+    internal sealed class Doubles : IDisposable
     {
         private readonly nint _m = (nint)NativeMemory.AllocZeroed(0x4000);
-        internal readonly nint Value, Prefix, Index, Scope, Country, Manager, Table, Formula;
+        internal readonly nint Value, Prefix, Index, Default, Scope, Country, Manager, Table, Formula;
         private readonly List<nint> _allocated = [];
 
         internal Doubles()
@@ -49,6 +50,7 @@ public unsafe class ScriptValueTests
             Value = _m + 0x100;
             Prefix = _m + 0x200;
             Index = _m + 0x300;
+            Default = _m + 0x1400;
             Scope = _m + 0x400;
             Country = _m + 0x500;
             Manager = _m + 0x600;
@@ -94,10 +96,11 @@ public unsafe class ScriptValueTests
 
         /// <summary>
         /// The scripted value anew, named <paramref name="name"/> with its own index, prefix and default, evaluated under
-        /// the scope; long.MinValue when the game's own function has to say.
+        /// the scope, by the micro-optimised path with <paramref name="micro"/>; long.MinValue when the game's own
+        /// function has to say.
         /// </summary>
         internal long Evaluate(string name, nint scope, nint index = 0, byte fifth = 0, bool temporaryOnly = false, nint prefix = 0,
-            bool skipTemporary = false, byte flag = 0, nint fallback = 0)
+            bool skipTemporary = false, byte flag = 0, nint fallback = 0, bool micro = false)
         {
             new Span<byte>((void*)Value, 0xC0).Clear();
             // No military industrial organisation and no special project: the tokens the game leaves unset.
@@ -110,7 +113,9 @@ public unsafe class ScriptValueTests
             *(byte*)(Value + 0xE) = temporaryOnly ? (byte)1 : (byte)0;
             if (skipTemporary) *(int*)(Value + 0x64) = 1;
             long output = -1;
-            return ScriptValue.TryEvaluate((byte*)Value, (nint)(&output), scope, null, fifth) ? output : long.MinValue;
+            var value = (byte*)Value;
+            return micro ? ScriptValueMicro.TryEvaluate(value, (nint)(&output), scope, null, fifth) ? output : long.MinValue
+                : ScriptValue.TryEvaluate(value, (nint)(&output), scope, null, fifth) ? output : long.MinValue;
         }
 
         public void Dispose()
@@ -122,12 +127,14 @@ public unsafe class ScriptValueTests
     }
 
     /// <summary>A variable map (its map at +0x10, its count at +0x20, its dynamic names at +0x30) with the given names.</summary>
-    private sealed class Variables : IDisposable
+    internal sealed class Variables : IDisposable
     {
         private readonly nint _m = (nint)NativeMemory.AllocZeroed(0x400);
         private readonly nint _buckets = (nint)NativeMemory.AllocZeroed((nuint)(0x30 * 16));
         private readonly List<nint> _heap = [];
         internal readonly nint Object;
+        /// <summary>The table of the dynamic-names map's buckets (16 bytes each), once Dynamic built it.</summary>
+        internal nint Buckets => _m + 0x180;
 
         internal Variables(params (string Name, long Value)[] entries)
         {
@@ -166,12 +173,13 @@ public unsafe class ScriptValueTests
             *(byte*)(_buckets + (longest + 1 + 7) * 0x30 + 4) = 0xFF;
         }
 
-        /// <summary>A dynamic-names map (an MSVC unordered_map of strings) holding the texts, at the map's +0x30.</summary>
-        internal void Dynamic(params string[] texts)
+        /// <summary>A dynamic-names map (an MSVC unordered_map of strings) holding the texts, at the map's +0x30: its first node in <paramref name="first"/>.</summary>
+        internal void Dynamic(out nint first, params string[] texts)
         {
             var end = _m + 0x100;
             var buckets = _m + 0x180;
             var heap = _m + 0x200;
+            first = heap;
             for (var b = 0; b < 8; b++) { *(nint*)(buckets + b * 16) = end; *(nint*)(buckets + b * 16 + 8) = end; }
             foreach (var text in texts)
             {
@@ -309,9 +317,9 @@ public unsafe class ScriptValueTests
         _temporary = empty.Object;
         Assert.Equal(long.MinValue, d.Evaluate("", d.Scope));
         // A dynamic variable is the game's: once the temporary map (kept empty here) has had its look first.
-        scopeMap.Dynamic("myvar");
+        scopeMap.Dynamic(out _, "myvar");
         Assert.Equal(long.MinValue, d.Evaluate("myvar", d.Scope));                  // a dynamic variable
-        scopeMap.Dynamic("else");
+        scopeMap.Dynamic(out _, "else");
         Assert.Equal(11L, d.Evaluate("myvar", d.Scope));
     }
 

@@ -158,6 +158,8 @@ internal sealed unsafe class ScriptValue
             *(long*)output = project != 0 ? *(uint*)(project + 0xC) | SpFlag : 0;
             return true;
         }
+        // The micro-optimised path knows a constant default and a special token; what it leaves goes to the fallback.
+        if (ScriptValueMicro.Ready && ScriptValueMicro.TryEvaluate(value, output, scope, index, fifth)) return true;
         return Variable(value, output, scope, index, fifth);
     }
 
@@ -212,7 +214,7 @@ internal sealed unsafe class ScriptValue
         var temporaryOk = true;
         if (checkTemporary)
         {
-            var temporary = Temporary(TlsIndex != 0 ? (*(nint**)(Instructions.ThreadBlock() + 0x58))[(uint)*(nint*)TlsIndex] : 0);
+            var temporary = Temporary(Storage());
             if (temporary == 0) temporaryOk = false;
             else
             {
@@ -235,11 +237,7 @@ internal sealed unsafe class ScriptValue
             }
         }
         if (!temporaryOk || !canScope) return false;
-        // The six words are the game's to fill with what it finds of the scope: they have to be there.
-        int a = 0, b = 0;
-        var words = stackalloc long[6];
-        new Span<long>(words, 6).Clear();
-        var map = Resolve((nint)value, scope, &a, &b, (nint)words, (nint)(words + 1), (nint)(words + 2), (nint)(words + 3), (nint)(words + 4), (nint)(words + 5));
+        var map = ResolveFast(value, scope);
         if (map == 0)
         {
             *(long*)output = 0;
@@ -261,8 +259,23 @@ internal sealed unsafe class ScriptValue
         return true;
     }
 
+    /// <summary>The thread's storage of the game's local variables, or 0 without the slot.</summary>
+    internal static nint Storage() => TlsIndex != 0 ? (*(nint**)(Instructions.ThreadBlock() + 0x58))[(uint)*(nint*)TlsIndex] : 0;
+
+    /// <summary>
+    /// The scope's variable map of a scripted value through the game's resolution, with room for the two counts and
+    /// what it finds of the scope.
+    /// </summary>
+    internal static nint ResolveFast(byte* value, nint scope)
+    {
+        int a = 0, b = 0;
+        var words = stackalloc long[6];
+        new Span<long>(words, 6).Clear();
+        return Resolve((nint)value, scope, &a, &b, (nint)words, (nint)(words + 1), (nint)(words + 2), (nint)(words + 3), (nint)(words + 4), (nint)(words + 5));
+    }
+
     /// <summary>A scripted value's number: its constant, or what the evaluation answers for it under the scope.</summary>
-    private static long Number(byte* value, nint scope)
+    internal static long Number(byte* value, nint scope)
     {
         if (value[Constant] != 0) return *(long*)(value + NumberAt);
         long number = 0;

@@ -131,9 +131,10 @@ internal static unsafe class VarMap
 
     /// <summary>
     /// The bucket holding the name at <paramref name="text"/> in the map, or 0. The first bucket is the one at the
-    /// hash's place; the walk goes on while a bucket sits at least as far from its place as the walk has come.
+    /// hash's place; the walk goes on while a bucket sits at least as far from its place as the walk has come. With
+    /// <paramref name="hashFirst"/>, a bucket's own hash is compared first, and its name only when it is the same.
     /// </summary>
-    internal static nint Probe(nint map, byte* text, ulong length, uint hash)
+    internal static nint Probe(nint map, byte* text, ulong length, uint hash, bool hashFirst = false)
     {
         if (map == 0) return 0;
         var buckets = *(nint*)(map + 8);
@@ -145,7 +146,7 @@ internal static unsafe class VarMap
         if (drift < psl || drift == 0xFF) return 0;
         do
         {
-            if (*(ulong*)(bucket + NameLength) == length)
+            if ((!hashFirst || *(uint*)bucket == hash) && *(ulong*)(bucket + NameLength) == length)
             {
                 if (length == 0) return bucket;
                 var name = *(ulong*)(bucket + NameCapacity) > 15 ? *(byte**)(bucket + 8) : (byte*)(bucket + 8);
