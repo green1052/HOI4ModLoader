@@ -233,3 +233,5 @@
     com.green1052.perf.TriggerGuard.desc:0 "Evaluates a trigger under the temporary variable map's guard without the game's scope check and guard calls."
     com.green1052.perf.ScopeGuard:0 "The map's guard made and dropped without the game's calls"
     com.green1052.perf.ScopeGuard.desc:0 "Makes and drops the temporary variable map's guard without the game's calls when the map is taken already or only released."
+    com.green1052.perf.StringHashCache:0 "Hashed strings found by a remembered hash"
+    com.green1052.perf.StringHashCache.desc:0 "Finds a hashed string in its hash map by the hash of its key remembered on the thread, instead of the game's hash and walk."

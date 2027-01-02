@@ -216,6 +216,8 @@ public class Performance : Plugin
             new TriggerGuard().Install(Log);
         if (Config.Bind("Sim", "ScopeGuard", true, "Makes and drops the temporary variable map's guard without the game's calls when the map is taken already or only released."))
             new ScopeGuard().Install(Log);
+        if (Config.Bind("Sim", "StringHashCache", true, "Finds a hashed string in its hash map by the hash of its key remembered on the thread, instead of the game's hash and walk."))
+            new StringHashMap().Install(Log);
         if (Config.Bind("Sim", "TheatreBundle", true, "Runs an event fired at once, a chosen event option and a peace conference's handovers of provinces in the game's theatre bundle, so its theatres are rebuilt once."))
             new TheatreBatch().Install(Log);
         // The enemies' areas' rebuild is kept by the bundle's closures too: it comes right after the bundle, and takes the same layout.
