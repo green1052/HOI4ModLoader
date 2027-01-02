@@ -17,7 +17,7 @@ internal static unsafe class ScriptValueMicro
     private const int Constant = 9, Formula = 0xA8, Mio = 0x34, Sp = 0x38, TemporaryOnly = 0xE, Default = 0x48, Chain = 0x64,
         Name = 0x70, NameLength = 0x80, NameCapacity = 0x88, Prefix = 0x90, Index = 0xA0, IsNum = 0x98, Number = 0x40, Dynamic = 0x30;
     private const uint NoToken = 0x4C17;
-    private const int LongestBase = 191, NameRoom = 240, IndexRoom = 24;
+    private const int LongestBase = 192, NameRoom = 240, IndexRoom = 24;
 
     /// <summary>The count of dynamic-names maps remembered at most, each with its bit.</summary>
     internal const int MostMaps = 8;
@@ -111,7 +111,7 @@ internal static unsafe class ScriptValueMicro
     /// <summary>
     /// The value of the scripted variable in <paramref name="output"/>: false when the plain path has to say. A name
     /// without prefix and index is the base itself, hashed from what is remembered of it; one with is built on the
-    /// stack (a base up to 190 bytes, the prefix, a caret and the index's number or "num") and the remembered hash is
+    /// stack (a base under 192 bytes, the prefix, a caret and the index's number or "num") and the remembered hash is
     /// continued over what was added.
     /// </summary>
     internal static bool TryEvaluate(byte* value, nint output, nint scope, byte* index, byte fifth)
@@ -127,18 +127,45 @@ internal static unsafe class ScriptValueMicro
         var checkTemporary = temporaryOnly || *(int*)(value + Chain) == 0;
         var canScope = !temporaryOnly && ScriptValue.Resolve != null;
         if (!checkTemporary && !canScope) return false;
-        var baseLength = *(long*)(value + NameLength);
-        if (baseLength == 0 || baseLength >= LongestBase) return false;
-        var basePointer = *(ulong*)(value + NameCapacity) > 15 ? *(byte**)(value + Name) : value + Name;
-        if (basePointer == null) return false;
-        var prefix = *(byte**)(value + Prefix);
-        var indexValue = index != null ? index : *(byte**)(value + Index);
+        if (!Base(value, out var basePointer, out var baseLength)) return false;
+        Parts(value, index, out var prefix, out var indexValue);
         if (prefix == null && indexValue == null)
             return Evaluate(value, output, scope, fifth, temporaryOnly, checkTemporary, canScope, def, basePointer, baseLength, basePointer, (ulong)baseLength, true);
 
         byte* room = stackalloc byte[NameRoom];
-        var length = (int)baseLength;
+        if (!BuildName(value, scope, indexValue, room, out var length)) return false;
+        return Evaluate(value, output, scope, fifth, temporaryOnly, checkTemporary, canScope, def, basePointer, baseLength, room, (ulong)length, false);
+    }
+
+    /// <summary>The base of a scripted variable's name: 1 to 191 bytes, where its string keeps them. False otherwise.</summary>
+    internal static bool Base(byte* value, out byte* text, out long length)
+    {
+        length = *(long*)(value + NameLength);
+        text = null;
+        if (length == 0 || length >= LongestBase) return false;
+        text = *(ulong*)(value + NameCapacity) > 15 ? *(byte**)(value + Name) : value + Name;
+        return text != null;
+    }
+
+    /// <summary>The prefix (+0x90) and the index: the one given, else the value's own (+0xA0).</summary>
+    internal static void Parts(byte* value, byte* index, out byte* prefix, out byte* indexValue)
+    {
+        prefix = *(byte**)(value + Prefix);
+        indexValue = index != null ? index : *(byte**)(value + Index);
+    }
+
+    /// <summary>
+    /// A name with its parts in <paramref name="room"/> (240 bytes): the base, what the prefix evaluates to (with 24
+    /// bytes kept for the index), a caret and the index's number or "num"; <paramref name="length"/> is what was
+    /// written. False when the base is not 1 to 190 bytes, the prefix is none of the three kinds, or it does not fit.
+    /// </summary>
+    internal static bool BuildName(byte* value, nint scope, byte* indexValue, byte* room, out int length)
+    {
+        length = 0;
+        if (!Base(value, out var basePointer, out var baseLength)) return false;
+        length = (int)baseLength;
         new ReadOnlySpan<byte>(basePointer, length).CopyTo(new Span<byte>(room, NameRoom));
+        var prefix = *(byte**)(value + Prefix);
         if (prefix != null)
         {
             var gameState = VariableName.GameStateSlot != 0 ? *(nint*)VariableName.GameStateSlot : 0;
@@ -159,8 +186,7 @@ internal static unsafe class ScriptValueMicro
             }
             else length += VariableName.Write(new Span<byte>(room + length, NameRoom - length), (int)(ScriptValue.Number(indexValue, scope) / 100000));
         }
-        if (length >= NameRoom) return false;
-        return Evaluate(value, output, scope, fifth, temporaryOnly, checkTemporary, canScope, def, basePointer, baseLength, room, (ulong)length, false);
+        return length < NameRoom;
     }
 
     /// <summary>

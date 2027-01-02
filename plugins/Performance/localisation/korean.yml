@@ -223,3 +223,5 @@
     com.green1052.perf.ScriptValueMicro.desc:0 "기억해 둔 이름의 해시와 그 이름이 들어 있지 않은 동적 이름도 기억해 두어, 스크립트 값의 변수를 찾습니다."
     com.green1052.perf.IsInArray:0 "게임의 평가를 거치지 않는 배열 트리거"
     com.green1052.perf.IsInArray.desc:0 "배열 변수에 값이 있는지 각 원소의 이름을 직접 찾아 묻고, 원소마다 게임에 묻지 않습니다."
+    com.green1052.perf.StackVariables:0 "스택에서 만든 이름으로 변수를 구하고 비우기"
+    com.green1052.perf.StackVariables.desc:0 "이름을 스택에서 한 번만 만들어 맵 자체의 삽입이나 삭제로 변수를 구하고, 만들고, 비우며, 부분마다 게임의 문자열을 만들지 않습니다."

@@ -223,3 +223,5 @@
     com.green1052.perf.ScriptValueMicro.desc:0 "Finds a scripted value's variable through the hash of its name, remembered, and the dynamic names it is not in, remembered too."
     com.green1052.perf.IsInArray:0 "Array trigger without the game's evaluation"
     com.green1052.perf.IsInArray.desc:0 "Asks whether an array variable holds a value by looking each element's name up directly, instead of asking the game for each."
+    com.green1052.perf.StackVariables:0 "Variables by their names on the stack"
+    com.green1052.perf.StackVariables.desc:0 "Gets, creates and clears a variable by its name built once on the stack and the map's own insert or erase, instead of the game's string per part."

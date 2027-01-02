@@ -204,6 +204,8 @@ public class Performance : Plugin
         // The bundle takes the compiled triggers' layout for the slot of the game state.
         if (Config.Bind("Sim", "IsInArray", true, "Asks whether an array variable holds a value by looking each element's name up directly, instead of asking the game for each."))
             new IsInArray().Install(Log);
+        if (Config.Bind("Sim", "StackVariables", true, "Gets, creates and clears a variable by its name built once on the stack and the map's own insert or erase, instead of the game's string per part."))
+            new StackVariables().Install(Log);
         if (Config.Bind("Sim", "TheatreBundle", true, "Runs an event fired at once, a chosen event option and a peace conference's handovers of provinces in the game's theatre bundle, so its theatres are rebuilt once."))
             new TheatreBatch().Install(Log);
         // The enemies' areas' rebuild is kept by the bundle's closures too: it comes right after the bundle, and takes the same layout.

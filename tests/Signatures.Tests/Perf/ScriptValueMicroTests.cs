@@ -113,11 +113,11 @@ public unsafe class ScriptValueMicroTests
         Assert.Equal(long.MinValue, d.Evaluate("myvar", d.Scope, fallback: d.Default, micro: true));
         *w.Log = 0;
 
-        // A base of 191 bytes or more: the plain path; one of 190 is answered.
-        using var longMaps = new ScriptValueTests.Variables((new string('y', 190), 18L), (new string('y', 191), 19L));
+        // A base of 192 bytes or more: the plain path; one of 191 is answered.
+        using var longMaps = new ScriptValueTests.Variables((new string('y', 191), 18L), (new string('y', 192), 19L));
         *(nint*)d.Scope = longMaps.Object;
-        Assert.Equal(18L, d.Evaluate(new string('y', 190), d.Scope, micro: true));
-        Assert.Equal(long.MinValue, d.Evaluate(new string('y', 191), d.Scope, micro: true));
+        Assert.Equal(18L, d.Evaluate(new string('y', 191), d.Scope, micro: true));
+        Assert.Equal(long.MinValue, d.Evaluate(new string('y', 192), d.Scope, micro: true));
     }
 
     [Fact]
