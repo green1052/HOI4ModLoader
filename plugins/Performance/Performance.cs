@@ -215,6 +215,8 @@ public class Performance : Plugin
             new AirWingFlagSum().Install(Log);
         if (Config.Bind("Sim", "StrategicAirInvert", true, "Turns the strategic air's hourly loops around: a chunk of countries against each region's wings at once, with the same results."))
             new StrategicAirInvert().Install(Log);
+        if (Config.Bind("Sim", "WeatherMath", true, "Works the weather's hourly value out without the game's division instruction; with the weather log on, the game's own pass runs."))
+            new WeatherMath().Install(Log);
         // The state's values take the compiled triggers' layout for a tag's index.
         if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
             new StateValues().Install(Log);

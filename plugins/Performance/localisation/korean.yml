@@ -173,6 +173,8 @@
     com.green1052.perf.AirWingFlagSum.desc:0 "정의에 깃발이 있는 나라의 비행단 항공기 수를 게임의 호출 없이 더합니다."
     com.green1052.perf.StrategicAirInvert:0 "뒤집은 전략 공군 루프"
     com.green1052.perf.StrategicAirInvert.desc:0 "전략 공군의 시간당 루프를 뒤집어 나라 묶음을 각 지역의 편대에 한 번에 대조합니다. 결과는 같습니다."
+    com.green1052.perf.WeatherMath:0 "나눗셈 없는 날씨 시간당 값"
+    com.green1052.perf.WeatherMath.desc:0 "날씨의 시간당 값을 게임의 나눗셈 명령 없이 계산합니다. 날씨 기록이 켜지면 게임의 계산이 돌아갑니다."
     com.green1052.perf.StateValues:0 "호출 없는 지역 값"
     com.green1052.perf.StateValues.desc:0 "태그의 수정자 값과 자원의 기본량을 게임의 호출 없이 지역에서 바로 찾습니다."
     com.green1052.perf.ActiveResource:0 "호출 없는 활성 자원"

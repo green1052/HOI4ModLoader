@@ -173,6 +173,8 @@
     com.green1052.perf.AirWingFlagSum.desc:0 "Sums the planes of a country's wing groups whose definition has a flag without the game's calls."
     com.green1052.perf.StrategicAirInvert:0 "Strategic air loops turned around"
     com.green1052.perf.StrategicAirInvert.desc:0 "Turns the strategic air's hourly loops around: a chunk of countries against each region's wings at once, with the same results."
+    com.green1052.perf.WeatherMath:0 "Weather's hourly value without division"
+    com.green1052.perf.WeatherMath.desc:0 "Works the weather's hourly value out without the game's division instruction; with the weather log on, the game's own pass runs."
     com.green1052.perf.StateValues:0 "State values without calls"
     com.green1052.perf.StateValues.desc:0 "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."
     com.green1052.perf.ActiveResource:0 "Active resource without calls"
