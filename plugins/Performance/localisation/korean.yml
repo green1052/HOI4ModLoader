@@ -235,3 +235,5 @@
  com.green1052.perf.ScriptedDiplo.desc:0 "스크립트 외교 행동의 빈 목록과 무료 행동 질문에 게임의 범위를 만든 뒤가 아니라 바로 답합니다."
  com.green1052.perf.AiRoleTemplates:0 "AI 역할 템플릿을 항목당 한 번만 묻어 평가"
  com.green1052.perf.AiRoleTemplates.desc:0 "AI의 사단 템플릿을 역할에 맞게 게임과 같이 평가하되, 각 역할 항목의 세 가지 질문을 템플릿마다 한 번이 아니라 한 번만 묻습니다."
+ com.green1052.perf.ArmyLoopShield:0 "사이에 없어진 사단에도 멈추지 않는 사단 순환"
+ com.green1052.perf.ArmyLoopShield.desc:0 "국가의 사단 시간당 순환이 사단마다 목록을 다시 읽어, 그 사이에 없어지거나 옮겨진 사단이 게임을 멈추게 하지 않습니다."

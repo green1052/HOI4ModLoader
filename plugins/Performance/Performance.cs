@@ -245,6 +245,8 @@ public class Performance : Plugin
             new ScriptedDiplo().Install(Log);
         if (Config.Bind("Sim", "AiRoleTemplates", true, "Scores the AI's division templates for a role as the game does, asking each role entry's three questions once instead of once per template."))
             new AiRoleTemplates().Install(Log);
+        if (Config.Bind("Sim", "ArmyLoopShield", true, "A country's hourly loop over its armies reads the list again at every army, so one destroyed or moved meanwhile does not crash the game."))
+            new ArmyLoopShield().Install(Log);
         // The state's values take the compiled triggers' layout for a tag's index.
         if (Config.Bind("Sim", "StateValues", true, "Finds a tag's modifier value and a resource's base amount in a state without the game's calls."))
             new StateValues().Install(Log);
