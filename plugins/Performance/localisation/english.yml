@@ -231,3 +231,5 @@
  com.green1052.perf.EntityDirtyCheck.desc:0 "Marks the units around a unit as the game does, looking its country's index up once instead of asking a leaf twice for every unit."
  com.green1052.perf.BurningToggle:0 "Burning toggle without the clearing calls"
  com.green1052.perf.BurningToggle.desc:0 "Switches a map object's burning on and off as the game does, clearing each item where the game's loop is instead of through a call."
+ com.green1052.perf.ScriptedDiplo:0 "Scripted diplomacy's empty answers at once"
+ com.green1052.perf.ScriptedDiplo.desc:0 "Answers a scripted diplomatic action's empty-list and free-action questions at once instead of after the game's own scopes."

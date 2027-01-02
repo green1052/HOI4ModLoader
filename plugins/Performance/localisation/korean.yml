@@ -231,3 +231,5 @@
  com.green1052.perf.EntityDirtyCheck.desc:0 "부대 주변의 부대들을 게임과 같이 표시합니다. 나라의 인덱스를 부대마다 두 번 묻지 않고 한 번만 찾습니다."
  com.green1052.perf.BurningToggle:0 "화재 전환 정리 호출 없이"
  com.green1052.perf.BurningToggle.desc:0 "지도 물체의 화재를 게임과 같이 켜고 끕니다. 각 항목의 정리는 호출이 아니라 게임의 반복 안에서 합니다."
+ com.green1052.perf.ScriptedDiplo:0 "스크립트 외교의 빈 답변 즉시"
+ com.green1052.perf.ScriptedDiplo.desc:0 "스크립트 외교 행동의 빈 목록과 무료 행동 질문에 게임의 범위를 만든 뒤가 아니라 바로 답합니다."
